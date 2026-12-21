@@ -64,7 +64,10 @@ function openProject(id) {
   projectDialog.dataset.projectTheme = project.id;
   $('#project-dialog-content').innerHTML = `
     <img class="project-dialog-art${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" />
-    <div class="project-dialog-body"><div class="eyebrow">${escapeHTML(project.category)}</div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" class="button button-primary">${escapeHTML(project.linkLabel)} <span aria-hidden="true">↗</span></a>` : `<p class="project-demo-note">${project.wip ? 'WORK IN PROGRESS · Currently in active prototype development.' : 'DEVELOPMENT PROJECT · Get in touch for a walkthrough.'}</p><a href="#contact" class="button button-secondary" data-close-project>Ask about this project <span aria-hidden="true">↗</span></a>`}</div>`;
+    <div class="project-dialog-body"><div class="eyebrow">${escapeHTML(project.category)}</div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p>
+      <section class="project-highlights"><h3>Technical highlights</h3>
+        <ul>${project.highlights.map(item => '<li>' + escapeHTML(item) + '</li>').join('')}</ul>
+      </section><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" class="button button-primary">${escapeHTML(project.linkLabel)} <span aria-hidden="true">↗</span></a>` : `<p class="project-demo-note">${project.wip ? 'WORK IN PROGRESS · Currently in active prototype development.' : 'DEVELOPMENT PROJECT · Get in touch for a walkthrough.'}</p><a href="#contact" class="button button-secondary" data-close-project>Ask about this project <span aria-hidden="true">↗</span></a>`}</div>`;
   closeOtherDialogs(projectDialog);
   if (!projectDialog.open) projectDialog.showModal();
   on($('[data-close-project]', projectDialog), 'click', () => projectDialog.close());
@@ -73,8 +76,13 @@ on(projectGrid, 'click', event => {
   const button = event.target.closest('[data-project]');
   if (button) openProject(button.dataset.project);
 });
+function matchesProject(project, filter) {
+  if (filter === 'live') return project.liveDemo;
+  if (filter === 'wip') return project.wip;
+  return filter === 'all' || project.group === filter;
+}
 for (const button of $$('[data-filter]')) {
-  const count = button.dataset.filter === 'all' ? projects.length : projects.filter(project => project.group === button.dataset.filter).length;
+  const count = projects.filter(project => matchesProject(project, button.dataset.filter)).length;
   const badge = $('span', button);
   if (badge) badge.textContent = String(count).padStart(2, '0');
   on(button, 'click', () => {
@@ -85,7 +93,8 @@ for (const button of $$('[data-filter]')) {
     }
     let count = 0;
     for (const article of $$('.project-card')) {
-      article.hidden = filter !== 'all' && article.dataset.category !== filter;
+      const project = projects.find(item => item.id === article.dataset.projectTheme);
+      article.hidden = !matchesProject(project, filter);
       if (!article.hidden) {count++; article.classList.add('visible');}
     }
     if ($('#filter-status')) $('#filter-status').textContent = `${count} projects shown.`;
@@ -114,19 +123,25 @@ function notify(message) {
   toast.classList.add('show');
   toastTimer = later(() => toast.classList.remove('show'), 3200);
 }
-on($('#copy-email'), 'click', async () => {
-  try {
-    await navigator.clipboard.writeText(profile.email);
-    notify('Email copied.');
-  } catch {
-    // Keep the real address usable when clipboard permissions are unavailable.
-    const selection = getSelection();
-    const range = document.createRange();
-    const address = $('.email-link');
-    if (address && selection) {range.selectNodeContents(address); selection.removeAllRanges(); selection.addRange(range);}
-    notify('Email selected. Press Ctrl/Cmd + C to copy.');
-  }
-});
+for (const link of document.querySelectorAll('.hero-socials [data-profile="email"], .footer-email-link')) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'copy-email';
+  button.title = 'Copy email';
+  button.setAttribute('aria-label', 'Copy email');
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg><span>Copy email</span>';
+  link.after(button);
+  on(button, 'click', async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      if (lifecycle.active) notify('Email copied.');
+    } catch {
+      if (!lifecycle.active) return;
+      notify(profile.email);
+      getSelection()?.selectAllChildren($('#toast'));
+    }
+  });
+}
 
 const menuToggle = $('.menu-toggle');
 const mobileNav = $('#mobile-nav');
@@ -138,7 +153,15 @@ on(menuToggle, 'click', () => {
   if (mobileNav) mobileNav.hidden = !expanded;
 });
 if (mobileNav) for (const link of $$('a', mobileNav)) on(link, 'click', closeMenu);
-on(document, 'keydown', event => {if (event.key === 'Escape') closeMenu();});
+on(document, 'keydown', event => {
+  if (event.key === 'Escape' && menuToggle?.getAttribute('aria-expanded') === 'true') {
+    closeMenu();
+    menuToggle.focus({preventScroll:true});
+  }
+});
+on(document, 'pointerdown', event => {
+  if (!mobileNav?.contains(event.target) && !menuToggle?.contains(event.target)) closeMenu();
+});
 on(matchMedia('(min-width:761px)'), 'change', event => {if (event.matches) closeMenu();});
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -150,16 +173,27 @@ function updateMotion() {
 on(reducedMotion, 'change', updateMotion);
 updateMotion();
 function showReactorFallback() {
-  if (lifecycle.active && $('#reactor')) mountDysonFallback($('#reactor'));
+  const stage = $('#reactor');
+  if (lifecycle.active && stage && !stage.querySelector('svg')) mountDysonFallback(stage);
 }
 // Import failure never prevents navigation, project dossiers, or the terminal.
 if ($('#reactor')) {
   mountDysonFallback($('#reactor'));
-  import('./reactor.js').then(({ mountReactor }) => {
+  const loadReactor = () => import('./reactor.js').then(({ mountReactor }) => {
     if (!lifecycle.active) return;
     reactor = mountReactor($('#reactor'));
     updateMotion();
   }).catch(showReactorFallback);
+  // Reserve the stage immediately, defer Three.js until the lab approaches.
+  if ('IntersectionObserver' in window) {
+    const nearLab = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      nearLab.disconnect();
+      if (lifecycle.active) loadReactor();
+    }, {rootMargin:'380px'});
+    nearLab.observe($('#reactor'));
+    lifecycle.cleanup(() => nearLab.disconnect());
+  } else loadReactor();
 }
 import('./ambient.js').then(({ mountAmbient }) => {if (lifecycle.active) lifecycle.cleanup(mountAmbient({ reducedMotion }));}).catch(() => {});
 if ($('#portrait')) import('./portrait.js').then(({ mountPortrait }) => {
@@ -365,6 +399,21 @@ updateChatControls();
 
 const terminal = $('#terminal-dialog');
 const terminalOutput = $('#terminal-output');
+// Cosmetic recognition only. Never used for permissions or challenge progress.
+const distinctions = {ctf: 'CTF complete', sky: 'Stargazer'};
+const earned = new Set();
+const distinction = document.createElement('small');
+distinction.className = 'terminal-distinction';
+$('#terminal-dialog-title').append(distinction);
+function recognize(key) {
+  if (earned.has(key)) return;
+  earned.add(key);
+  distinction.textContent = [...earned].map(id => distinctions[id]).join(' · ');
+  try { localStorage.setItem('portfolio-award-' + key, '1'); } catch {}
+}
+for (const key of Object.keys(distinctions)) {
+  try { if (localStorage.getItem('portfolio-award-' + key) === '1') recognize(key); } catch {}
+}
 const terminalInput = $('#terminal-input');
 let gamePanel, terminalGame;
 lifecycle.cleanup(() => terminalGame?.dispose());
@@ -520,7 +569,7 @@ for (const [command, name, controls] of [['flappy', 'Flappy Orbit', 'Space / cli
 function showTerminalStartMenu(introduction = false) {
   if (introduction) terminalPrint('EVAN BARTKOWSKI / PUBLIC PORTFOLIO\nBrowse my work, read my background, or ask a question.\nYour files live in this browser workspace.\nType help for commands.');
   terminalOutput.append(gameHint);
-  if (introduction) terminalPrint('Tab completes · ↑ ↓ history · Ctrl+L clears.', 'terminal-shortcuts');
+  if (introduction) terminalPrint('Tab completes · ↑ ↓ history · Ctrl+L clears. Look up to stargaze.', 'terminal-shortcuts');
   terminalOutput.scrollTop = terminalOutput.scrollHeight;
 }
 showTerminalStartMenu(true);
@@ -541,7 +590,7 @@ for (const menu of terminalMenus) {
     if (event.key === 'Escape' && menu.open) {event.preventDefault();menu.open = false;menu.querySelector('summary').focus();}
   });
 }
-const cyberChallenge = $$('.cyber-challenge-launch').length ? mountCyberChallenge({beforeOpen: dialog => {
+const cyberChallenge = $$('.cyber-challenge-launch').length ? mountCyberChallenge({onComplete: () => recognize('ctf'), beforeOpen: dialog => {
   closeMenu();closeTerminalMenus();closeOtherDialogs(dialog);
 }}) : null;
 lifecycle.cleanup(() => cyberChallenge?.dispose());
@@ -639,6 +688,10 @@ on($('#terminal-form'), 'submit', event => {
   }
   switch (command) {
     case 'help': terminalPrint(terminalHelp(argument)); break;
+    case 'stargaze':
+      recognize('sky');
+      terminalPrint('✦   ·       ✧       ·   ✦   ·       ✧\nYou found the hidden constellation. Stargazer unlocked.');
+      break;
     case 'ls':
       if (argument && normalizeTopic(argument) === 'projects') listProjects();
       else if (argument && !['', '.'].includes(normalizeTopic(argument))) readTopic(argument);
@@ -702,7 +755,7 @@ on(terminalInput, 'keydown', event => {
 
 // A tab identifies the current document, independent of scrolling within it.
 const normalizedPage = pathname => pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '') || '/';
-const currentPage = normalizedPage(location.pathname);
+const currentPage = document.body.classList.contains('blog-page') ? '/blog.html' : normalizedPage(location.pathname);
 for (const link of $$('.desktop-nav a, #mobile-nav a, .blog-tab')) {
   if (link.origin === location.origin && normalizedPage(link.pathname) === currentPage) link.setAttribute('aria-current', 'page');
   else link.removeAttribute('aria-current');

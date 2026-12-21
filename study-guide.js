@@ -114,14 +114,59 @@ export function mountStudyGuidePage() {
   const checked = new Map(); // id -> boolean (whether answer has been checked)
   const correctness = new Map(); // id -> boolean
 
+  const storageKey = 'evan-study-sc401-quiz-v1';
+  let retryIds = null;
+
+  function saveProgress() {
+    if (!allQuestions.length || !lifecycle.active) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        topic: activeTopic, current: filteredQuestions[currentIndex]?.id, final: showFinalScore,
+        selections: Object.fromEntries(selections), checked: [...checked.keys()],
+        retry: retryIds && [...retryIds],
+      }));
+    } catch { /* Keep practice usable when storage is blocked. */ }
+  }
+
+  function restoreProgress() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { return; }
+    if (!saved || typeof saved !== 'object') return;
+    if (allQuestions.some(q => q.topic === saved.topic)) activeTopic = saved.topic;
+    for (const q of allQuestions) {
+      const value = saved.selections?.[q.id];
+      const options = q.type === 'yesno' ? ['Yes', 'No'] : getChoiceList(q);
+      const valid = Array.isArray(q.statements)
+        ? Array.isArray(value) && value.length === q.statements.length && value.every(v => v === '' || options.includes(v))
+        : q.type === 'multiselect'
+          ? Array.isArray(value) && new Set(value).size === value.length && value.every(v => options.includes(v))
+          : options.includes(value);
+      if (!valid) continue;
+      selections.set(q.id, value);
+      if (Array.isArray(saved.checked) && saved.checked.includes(q.id) && hasSelection(q, value)) {
+        checked.set(q.id, true);
+        correctness.set(q.id, evaluateAnswer(q, value));
+      }
+    }
+    if (Array.isArray(saved.retry)) {
+      const ids = allQuestions.filter(q => saved.retry.includes(q.id)).map(q => q.id);
+      if (ids.length) retryIds = new Set(ids);
+    }
+    applyFilter();
+    currentIndex = Math.max(0, filteredQuestions.findIndex(q => q.id === saved.current));
+    showFinalScore = saved.final === true;
+  }
+
   function applyFilter() {
-    filteredQuestions = activeTopic === 'all'
+    filteredQuestions = retryIds ? allQuestions.filter(q => retryIds.has(q.id))
+      : activeTopic === 'all'
       ? [...allQuestions]
       : allQuestions.filter(q => q.topic === activeTopic);
     if (currentIndex >= filteredQuestions.length) currentIndex = 0;
   }
 
   function setActiveTopic(topic) {
+    retryIds = null;
     activeTopic = topic;
     currentIndex = 0;
     showFinalScore = false;
@@ -142,14 +187,15 @@ export function mountStudyGuidePage() {
     for (const topic of topics) {
       const count = topic === 'all' ? allQuestions.length : counts.get(topic);
       const label = topic === 'all' ? 'All Topics' : topic;
-      const btn = createNode('button', `quiz-topic-btn${activeTopic === topic ? ' active' : ''}`);
+      const btn = createNode('button', `quiz-topic-btn${!retryIds && activeTopic === topic ? ' active' : ''}`);
       btn.type = 'button';
       btn.dataset.quizTopic = topic;
-      btn.setAttribute('aria-pressed', String(activeTopic === topic));
+      btn.setAttribute('aria-pressed', String(!retryIds && activeTopic === topic));
       btn.append(document.createTextNode(`${label} `), createNode('span', '', String(count)));
       on(btn, 'click', () => setActiveTopic(topic));
       bar.append(btn);
     }
+    if (retryIds) bar.prepend(createNode('span', 'quiz-retrying', 'Retrying incorrect questions · ' + retryIds.size));
   }
 
   function renderNavigator() {
@@ -193,7 +239,7 @@ export function mountStudyGuidePage() {
     const hero = createNode('div', 'quiz-results-hero');
     const left = createNode('div');
     left.append(
-      createNode('span', 'blog-kicker', activeTopic === 'all' ? 'PRACTICE EXAM SUMMARY' : `${activeTopic.toUpperCase()} TOPIC SUMMARY`),
+      createNode('span', 'blog-kicker', retryIds ? 'RETRY SUMMARY' : activeTopic === 'all' ? 'PRACTICE EXAM SUMMARY' : `${activeTopic.toUpperCase()} TOPIC SUMMARY`),
       createNode('div', 'quiz-results-score', `${correctCount} / ${total} Correct`),
       createNode('p', 'quiz-results-sub', `You answered ${correctCount} out of ${total} questions correctly across the selected set.`),
     );
@@ -234,11 +280,33 @@ export function mountStudyGuidePage() {
     resetBtn.type = 'button';
     on(resetBtn, 'click', resetQuiz);
 
-    actions.append(reviewBtn, resetBtn);
+    actions.append(reviewBtn);
+    const missed = filteredQuestions.filter(q => correctness.get(q.id) === false);
+    if (missed.length) {
+      const retry = createNode('button', 'quiz-btn quiz-btn-accent', 'Retry Incorrect Questions');
+      retry.type = 'button';
+      on(retry, 'click', () => {
+        retryIds = new Set(missed.map(q => q.id));
+        for (const id of retryIds) {
+          checked.delete(id);
+          correctness.delete(id);
+          selections.delete(id);
+        }
+        currentIndex = 0;
+        showFinalScore = false;
+        applyFilter();
+        renderTopicFilters();
+        renderQuiz();
+        cardEl.scrollIntoView({block: 'start'});
+      });
+      actions.append(retry);
+    }
+    actions.append(resetBtn);
     resultsEl.append(actions);
   }
 
   function renderQuiz() {
+    saveProgress();
     const progressText = $('#quiz-progress-text');
     const scorePill = $('#quiz-score-pill');
     const progressFill = $('#quiz-progress-fill');
@@ -253,7 +321,7 @@ export function mountStudyGuidePage() {
 
     if (progressText) {
       progressText.textContent = showFinalScore
-        ? `Completed ${total} of ${total}`
+        ? `Checked ${checkedCount} of ${total}`
         : `Question ${total ? currentIndex + 1 : 0} of ${total}`;
     }
     if (scorePill) {
@@ -484,6 +552,9 @@ export function mountStudyGuidePage() {
     selections.clear();
     checked.clear();
     correctness.clear();
+    retryIds = null;
+    applyFilter();
+    renderTopicFilters();
     currentIndex = 0;
     showFinalScore = false;
     renderQuiz();
@@ -494,7 +565,18 @@ export function mountStudyGuidePage() {
 
   async function initialize() {
     const studyContainer = $('#study-topics-container');
-    const studyTask = mountStudyGuideReader(studyContainer, '/data/sc401-study-guide.json', { lifecycle })
+    const studyTask = mountStudyGuideReader(studyContainer, '/data/sc401-study-guide.json', {
+      lifecycle,
+      async onPractice(topic) {
+        await quizTask;
+        if (!lifecycle.active) return;
+        if (allQuestions.some(q => q.topic === topic)) setActiveTopic(topic);
+        const practice = $('#practice');
+        practice.tabIndex = -1;
+        practice.focus({preventScroll: true});
+        practice.scrollIntoView({block: 'start'});
+      },
+    })
       .catch(() => {
         if (studyContainer) studyContainer.textContent = 'Could not load SC-401 study guide.';
       });
@@ -506,6 +588,7 @@ export function mountStudyGuidePage() {
         const data = await response.json();
         if (!lifecycle.active) return;
         allQuestions = Array.isArray(data) ? data : [];
+        restoreProgress();
         applyFilter();
         renderTopicFilters();
         renderQuiz();
@@ -519,9 +602,6 @@ export function mountStudyGuidePage() {
   }
 
   const ready = initialize();
-  import('./ambient.js').then(({ mountAmbient }) => {
-    if (lifecycle.active) lifecycle.cleanup(mountAmbient());
-  }).catch(() => {});
 
   return {
     ready,

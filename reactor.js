@@ -368,7 +368,8 @@ export function mountReactor(container, { onStatus } = {}) {
   const coreProjection = new THREE.Vector3();
   const coreEdge = new THREE.Vector3();
   const cameraRight = new THREE.Vector3();
-  const isPaused = () => requestedPause || motionQuery.matches;
+  let reduceMotion = motionQuery.matches;
+  const isPaused = () => requestedPause || reduceMotion;
   const schedule = () => { if (!disposed && !lost && !animation) animation = requestAnimationFrame(frame); };
   function updateSunGlow(delta, active) {
     // Proximity is measured against the projected star rather than the panel.
@@ -481,6 +482,7 @@ export function mountReactor(container, { onStatus } = {}) {
   }, { rootMargin: '80px' }) : null;
   intersectionObserver?.observe(container);
   const visibility = () => {
+    reduceMotion = motionQuery.matches;
     inView = isElementInViewport();
     lastTime = 0;
     schedule();

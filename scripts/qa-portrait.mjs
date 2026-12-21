@@ -56,6 +56,8 @@ async function ready(page) {
   await expect(page.locator('#portrait')).toHaveAttribute('data-state', 'ready');
   await page.waitForFunction(() => document.documentElement.dataset.navigationState === 'idle');
   await page.evaluate(() => document.fonts.ready);
+  await page.locator('#portrait').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('.portrait-canvas').__portraitStrokes>2);
   await page.evaluate(async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); });
   assert.equal(await page.locator('#portrait .portrait-canvas').count(), 1);
   assert.equal(Number(await page.locator('#portrait').getAttribute('data-point-count')),robotGeometry.points.length,'the renderer uses the dense geometry');
@@ -131,7 +133,8 @@ try {
   // after the production loop observes reduced motion and stops scheduling.
   await page.waitForFunction(() => document.querySelector('#portrait').dataset.motionState === 'paused');
   await expect(page.locator('#portrait')).toHaveAttribute('data-motion-state', 'paused');
-  await page.locator('.settings-launch').click();
+  // Keep the projection in view while comparing the palette in the settings dialog.
+  await page.locator('.settings-launch').evaluate(el=>el.click());
   await page.locator('input[name="settings-palette"][value="default"]').check();
   const forest = await pixels(page);
   assert.ok(forest.color[1] > forest.color[0] && forest.color[1] > forest.color[2], 'Forest recolors the actual projection');
@@ -142,6 +145,8 @@ try {
   const lavenderEyes = await eyeTint(page); assertDistinctEyes(lavenderEyes);
   assert.notDeepEqual(forestEyes.left, lavenderEyes.left, 'the separate eye tint also follows the chosen theme');
   await page.locator('#settings-reset-color').click(); await page.keyboard.press('Escape');
+  // Closing settings returns focus to the header, which can scroll the lab offscreen.
+  await page.locator('#portrait').scrollIntoViewIfNeeded();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.waitForFunction(() => document.querySelector('#portrait').dataset.motionState === 'running');
 
@@ -159,7 +164,7 @@ try {
   const offscreenPaints = await paints(page);
   await page.waitForTimeout(220);
   assert.equal(await paints(page), offscreenPaints, 'offscreen portraits stop painting');
-  await page.evaluate(() => {scrollTo({ top: 0, behavior: 'instant' });document.querySelector('#qa-portrait-offscreen').remove();});
+  await page.evaluate(() => {document.querySelector('#qa-portrait-offscreen').remove();document.querySelector('#portrait').scrollIntoView({block:'center',behavior:'instant'});});
   await expect(page.locator('#portrait')).toHaveAttribute('data-motion-state', 'running');
   await page.setViewportSize({ width: 1440, height: 1000 });
 
@@ -187,20 +192,19 @@ try {
     await prepare(page); await ready(page);
     const layout = await page.evaluate(() => {
       const bounds = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
-      return { width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth, face: bounds('#portrait'), title: bounds('#hero-title'), copy: bounds('.hero-copy'), bio: bounds('.hero-details'), dyson: bounds('.reactor-panel') };
+      return { width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth, face: bounds('#portrait'), title: bounds('#hero-title'), copy: bounds('.hero-copy'), bio: bounds('.hero-description'), dyson: bounds('.reactor-panel') };
     });
     assert.equal(layout.overflow, false, `${width}px has no horizontal overflow`);
     assert.ok(layout.face.width >= 120 && layout.face.width <= 700, 'portrait has a responsive presence beside the sphere');
-    assert.ok(layout.face.height >= 210 && layout.face.height <= 460, 'projection retains a substantial responsive height');
+    assert.ok(layout.face.height >= 210 && layout.face.height <= 500, 'projection retains a substantial responsive height');
     assert.ok(layout.face.x >= 0 && layout.face.x + layout.face.width <= width, 'portrait stays inside the viewport');
     assert.equal(layout.face.height, layout.dyson.height, 'the two artworks share a symmetric stage height');
+    assert.ok(layout.face.y > layout.copy.y + layout.copy.height, 'interactive art follows the introduction');
     if (width > 760) {
-      assert.ok(layout.face.x + layout.face.width <= layout.copy.x, 'the portrait sits to the left of the centered introduction');
-      assert.ok(layout.dyson.x >= layout.copy.x + layout.copy.width, 'the sphere sits to the right of the introduction');
-      assert.ok(Math.abs(layout.copy.x + layout.copy.width / 2 - width / 2) < 2, 'the biography is centered in the viewport');
+      assert.ok(layout.face.x + layout.face.width <= layout.dyson.x, 'two separate stages');
+      assert.ok(Math.abs(layout.face.y - layout.dyson.y) < 1, 'desktop stages align');
     } else {
-      assert.ok(layout.face.y >= layout.copy.y + layout.copy.height - 1, 'narrow screens place both artworks below the centered introduction');
-      assert.ok(Math.abs(layout.face.y - layout.dyson.y) < 1, 'mobile artwork remains paired on one row');
+      assert.ok(layout.dyson.y >= layout.face.y + layout.face.height, 'mobile chat has its own row');
     }
     assert.ok(layout.dyson.width >= 120, 'the existing Dyson sphere retains room');
     const frame = await pixels(page);

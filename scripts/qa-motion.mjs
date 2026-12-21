@@ -53,10 +53,10 @@ async function instrumentMotion(page) {
       if(this.canvas.parentElement?.classList.contains('ambient-field')&&String(this.strokeStyle).startsWith('rgba(155, 191, 226,')){window.__constellationPaints=(window.__constellationPaints||0)+1;}
       return stroke.apply(this,args);
     };
-    const fillRect=CanvasRenderingContext2D.prototype.fillRect,arc=CanvasRenderingContext2D.prototype.arc;
-    CanvasRenderingContext2D.prototype.fillRect=function(...args){
+    const clearRect=CanvasRenderingContext2D.prototype.clearRect,arc=CanvasRenderingContext2D.prototype.arc;
+    CanvasRenderingContext2D.prototype.clearRect=function(...args){
       if(this.canvas.parentElement?.classList.contains('ambient-field')&&args[0]===0&&args[1]===0)window.__paintedStars=[];
-      return fillRect.apply(this,args);
+      return clearRect.apply(this,args);
     };
     CanvasRenderingContext2D.prototype.arc=function(...args){
       if(this.canvas.parentElement?.classList.contains('ambient-field')&&args[2]>=.3&&args[2]<=1.1)(window.__paintedStars||=[]).push({x:args[0],y:args[1],radius:args[2]});
@@ -261,7 +261,7 @@ try {
         else if(draws[index].x<draws[index-1].x-.05)backwardFrames++;
       }
       const canvas=field.querySelector('canvas'),pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
-      let brightPixels=0;for(let index=0;index<pixels.length;index+=4)if(Math.max(pixels[index],pixels[index+1],pixels[index+2])>30)brightPixels++;
+      let brightPixels=0;for(let index=0;index<pixels.length;index+=4)if(Math.max(pixels[index],pixels[index+1],pixels[index+2])*pixels[index+3]/255>30)brightPixels++;
       return {
         ship:{draws:draws.length,passages,firstAppearanceSeconds:(draws[0]?.time-window.__shipClockStart)/1000,quietTailSeconds:(window.__skyNow-draws.at(-1)?.time)/1000,state:JSON.parse(field.dataset.spacecraftPassages)[0].state,span:Math.max(...draws.map(draw=>draw.x))-Math.min(...draws.map(draw=>draw.x)),backwardFrames,minAlpha:Math.min(...draws.map(draw=>draw.alpha)),maxAlpha:Math.max(...draws.map(draw=>draw.alpha))},
         rare:{events:[...window.__observedRare],cometPaints:(after['comet-nucleus']||0)-(before['comet-nucleus']||0),astronautPaints:(after['drifting-astronaut']||0)-(before['drifting-astronaut']||0),novaPaints:(after['distant-supernova']||0)-(before['distant-supernova']||0),darkFraction:1-brightPixels/(pixels.length/4)}

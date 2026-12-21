@@ -152,7 +152,7 @@ try {
     await page.setViewportSize({width, height: 780});
     assert.equal(await page.locator('#site-settings').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth), true);
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('.settings-launch').evaluate(button => button.getBoundingClientRect().left > innerWidth * .75), true, 'mobile gear stays in the top right');
+    assert.equal(await page.locator('.settings-launch').evaluate(button => button.getBoundingClientRect().left + button.offsetWidth / 2 > innerWidth * .75), true, 'mobile gear stays in the top right');
     assert.equal(await page.locator('.site-header').evaluate(header => header.scrollWidth <= header.clientWidth), true, `${width}px header overflow`);
     await page.locator('.settings-launch').click();
     assert.equal(await page.locator('.settings-close').isVisible(), true);

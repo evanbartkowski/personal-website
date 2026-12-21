@@ -43,13 +43,12 @@ try {
     assert.equal(await page.evaluate(() => window.__persistentDocument), true, 'the browsing document is preserved');
     assert.equal(await page.locator('#portfolio-background-music').evaluate(audio => audio.paused), false, 'music remains playing');
     assert.equal(await page.locator('#portfolio-background-music').evaluate(audio => audio.muted), true);
-    if (path !== '/blog.html') {
-      assert.equal(await page.locator('#chat-dialog').count(), 1);
-      assert.equal(await page.locator('#terminal-dialog').count(), 1);
-      await page.keyboard.press('Control+k');
-      assert.equal(await page.locator('#terminal-dialog').evaluate(dialog => dialog.open), true, 'current terminal handles the keyboard shortcut');
-      await page.keyboard.press('Escape');
-    } else assert.equal(await page.locator('#chat-dialog,#terminal-dialog').count(), 0, 'portfolio-only controls are disposed on the blog');
+
+    assert.equal(await page.locator('#chat-dialog').count(), 1);
+    assert.equal(await page.locator('#terminal-dialog').count(), 1);
+    await page.keyboard.press('Control+k');
+    assert.equal(await page.locator('#terminal-dialog').evaluate(dialog => dialog.open), true, 'current terminal handles the keyboard shortcut');
+    await page.keyboard.press('Escape');
   };
   const visit = async path => {
     const selector = path === '/' ? 'header .brand, header .blog-brand' : `header nav a[href="${path}"]`;
@@ -88,5 +87,5 @@ try {
     assert.equal(await direct.locator(pages[path]).count(), 1);
   }
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({result: 'passed', audio: 'real muted MP3 keeps identity, decoding, and uninterrupted playback across 12 page changes and history navigation', lifecycle: 'one player, settings dialog, ambient field, and current keyboard handlers; no stale portfolio dialogs on blog', routing: 'distinct page content, real URLs, browser history, direct requests, and canceled stale fetches', pageErrors: errors}));
+  console.log(JSON.stringify({result: 'passed', audio: 'real muted MP3 keeps identity, decoding, and uninterrupted playback across 12 page changes and history navigation', lifecycle: 'one player, settings dialog, ambient field, and current keyboard handlers; one active terminal and chat on each page', routing: 'distinct page content, real URLs, browser history, direct requests, and canceled stale fetches', pageErrors: errors}));
 } finally {await browser.close();}

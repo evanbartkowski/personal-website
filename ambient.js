@@ -369,14 +369,19 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
   if(document.querySelector('.ambient-field'))return;
   const pathPage=location.pathname.split('/').filter(Boolean)[0]?.replace(/\.html$/,'')||'home';
   const requestedPage=document.body.dataset.page||pathPage;
-  const page=Object.hasOwn(SCENES,requestedPage)?requestedPage:'home';
+  const page=requestedPage==='study-guide'?'blog':Object.hasOwn(SCENES,requestedPage)?requestedPage:'home';
   const scene=SCENES[page];
+  const vista=document.querySelector('.vista picture');
+  let reduceMotion=reducedMotion.matches;
+  const compact=matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4;
+  const idleFPS=compact?18:30;
   const field=document.createElement('div');field.className='ambient-field';field.setAttribute('aria-hidden','true');
+  field.classList.toggle('ambient-deep',!compact);
   field.dataset.celestialScene=scene.name;field.dataset.scene=scene.name;field.dataset.page=page;
   field.dataset.celestialLayers=JSON.stringify(scene.bodies.map(({name,kind,depth})=>({name,kind,depth})));
   field.innerHTML='<canvas></canvas>';document.body.prepend(field);
   const aura=document.createElement('div');aura.className='pointer-aura';aura.setAttribute('aria-hidden','true');document.body.append(aura);
-  const canvas=field.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
+  const canvas=field.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:true});
   if(!ctx){aura.remove();return()=>field.remove();}
   const lunar=scene.bodies.some(body=>body.kind==='moon')?createLunarSurface():null;
   field.dataset.moonPhasePeriod=String(MOON_PHASE_PERIOD);
@@ -385,14 +390,15 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
   for(const [kind,name]of Object.entries({moon:'moon-surface',nebula:'nebula-cloud',supernova:'stellar-remnant',astronaut:'drifting-astronaut',ship:'distant-spacecraft'}))if(images[kind])images[kind].dataset.celestialTexture=name;
   let width=0,height=0,stars=[],asteroids=[],frameId=0,lastTick=0,lastPaint=0,time=0,scroll=scrollY,scrollTarget=scrollY;
   let meteor=null,nextMeteor=12+scene.seed%13,comet=null,nextComet=38+scene.seed%19,traveler=null,nextTraveler=62+scene.seed%31,nova=null,nextNova=94+scene.seed%29,renderedFrames=0;
-  const motionRandom=seeded(scene.seed+5701);
+  const motionRandom=seeded(scene.seed+Math.floor(Math.random()*10000));
+  nextMeteor=9+motionRandom()*14;nextComet+=motionRandom()*21;
   let pointerPresent=false;
   let mouse={x:.5,y:.5},target={x:.5,y:.5};
   function resize() {
-    width=innerWidth;height=innerHeight;const dpr=Math.min(devicePixelRatio||1,1.5);
+    width=innerWidth;height=innerHeight;const dpr=Math.min(devicePixelRatio||1,compact?1:1.5,Math.sqrt(3200000/(width*height)));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
     const random=seeded(scene.seed);
-    stars=Array.from({length:clamp(Math.round(width*height/11500),44,175)},(_,index)=>({x:random()*width,y:random()*height,z:.25+random()*.75,r:.3+random()*.8,phase:random()*TAU,speed:.35+random()*1.2,warm:random()<scene.warm,rays:index%43===0?8:index%29===0?4:0,pulsar:index%37===0}));
+    stars=Array.from({length:clamp(Math.round(width*height/8500),95,compact?110:202)},(_,index)=>({x:random()*width,y:random()*height,z:.25+random()*.75,r:.3+random()*.8,phase:random()*TAU,speed:.35+random()*1.2,warm:random()<scene.warm,rays:index%43===0?8:index%29===0?4:0,pulsar:index%37===0}));
     asteroids=Array.from({length:width<761?Math.ceil(scene.rocks*.55):scene.rocks},(_,index)=>{
       const angle=index/scene.rocks*TAU,spread=random();
       return{x:scene.belt?width*.88+Math.cos(angle)*width*.13:random()*width,y:scene.belt?height*.22+Math.sin(angle)*height*.17:random()*height,speedX:scene.belt?.6+spread:1.2+random()*1.5,speedY:.35+random()*.7,phase:random()*TAU,rotation:(random()-.5)*.06,scale:.36+random()*.4,image:images.asteroids[index%4]};
@@ -432,7 +438,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     const surface=lunar.render(phase);
     // The faint unlit hemisphere occludes stars without a harsh moving mask.
     ctx.save();ctx.translate(body.x,body.y);ctx.scale(body.scale,body.scale);
-    ctx.globalAlpha=1;circle(ctx,0,0,46.8,'#02050a');ctx.restore();
+    ctx.globalAlpha=body.alpha;circle(ctx,0,0,46.8,'#02050a');ctx.restore();
     drawImage(surface,body.x,body.y,body.scale*.5,body.alpha,body.angle);
     field.dataset.moonPhase=surface.dataset.phase;
     field.dataset.moonIllumination=surface.dataset.illumination;
@@ -498,12 +504,28 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     }
   }
   function draw() {
-    ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);
-    const active=!reducedMotion.matches;
+    ctx.clearRect(0,0,width,height);
+    const active=!reduceMotion;
     const px=active?(mouse.x-.5)*18:0,py=active?(mouse.y-.5)*12:0;
     const activeTime=active?time:0;
     const documentScroll=active?scroll:0;
+    if(vista && width>760){
+      const haze=images.nebula;
+      const scale=Math.min(2.6,width/580);
+      drawImage(haze,width*.56+Math.sin(activeTime*.037)*28,height*.23+Math.cos(activeTime*.053)*21-documentScroll*.18,scale,.12,-.65+activeTime*.003);
+    }
+
     const mobile=width<761,scale=mobile?.63:clamp(width/1450,.85,1.18);
+    // The observer on the ridge remains within the framing as the sky recedes.
+    if(vista && (scroll<height*1.3 || !active)){
+      const depth=Math.min(documentScroll,height)*.145;
+      vista.style.transform=active?'translate3d(0,'+depth.toFixed(2)+'px,0) scale('+(1.013+Math.sin(activeTime*.057)*.009).toFixed(5)+')':'none';
+    }
+    // A second, fainter nebula layer moves independently of both the fixed stars and document.
+    if(!compact){
+      field.style.setProperty('--gas-x',(Math.sin(activeTime*.032)*3).toFixed(3)+'%');
+      field.style.setProperty('--gas-y',(Math.cos(activeTime*.027)*2-Math.min(documentScroll/height*1.2,8)).toFixed(3)+'%');
+    }
     const drift=active?Math.sin(activeTime*.13)*2.5:0;
     // Body anchors live at document depths and never wrap vertically. Stars
     // and small debris can repeat; planets, clouds and stellar remnants leave.
@@ -515,6 +537,12 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
         scale:scale*definition.size*(definition.kind==='nebula'?1+Math.sin(activeTime*.027)*.055:1),
         angle:(definition.angle||0)+(definition.kind==='quasar'?Math.sin(activeTime*.038)*.075:definition.kind==='blackHole'?Math.sin(activeTime*.025)*.045:definition.kind==='supernova'?activeTime*.085:definition.kind==='galaxy'?activeTime*.018:definition.kind==='nebula'?activeTime*.008:0)
       };
+      // Keep the large painted sky clear. Small bodies emerge farther down the page.
+      if(!['nebula','ship'].includes(body.kind)){
+        if(vista) body.y+=height*.92;
+        else if(definition.y<.5) body.y+=Math.max(330,height*.43);
+        body.alpha*=body.kind==='moon'?.4:.23;
+      }
       if(definition.kind==='ship'){
         // Complete one-way passages, followed by a long empty sky. The scene
         // clock pauses with the document, so returning to a hidden tab never
@@ -540,6 +568,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
       if(body.y+body.radius*body.scale>0&&body.y-body.radius*body.scale<height){
         visible.push(body.name);
         if(body.kind==='nebula'){
+          body.alpha*=.26;
           const breath=.77+Math.sin(activeTime*.075+scene.seed)*.15;
           drawImage(images.nebula,body.x,body.y,body.scale,body.alpha*breath,body.angle);
           drawImage(images.nebula,body.x+Math.sin(activeTime*.039)*15,body.y+Math.cos(activeTime*.031)*10,body.scale*(.87+Math.sin(activeTime*.043)*.07),body.alpha*.48,-body.angle*.7);
@@ -575,7 +604,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
         }
       }
       const pulse=Math.pow((Math.sin(activeTime*star.speed+star.phase)+1)/2,1.7);
-      const alpha=active?.035+star.z*.07+pulse*(.24+star.z*.36):.16+star.z*.25;
+      const alpha=(active?.035+star.z*.07+pulse*(.24+star.z*.36):.16+star.z*.25)*(vista?.82:.6);
       const color=star.warm?'255,226,166':'232,237,247';
       if(star.rays)diffraction(ctx,x,y,3.5+star.z*3.5,star.rays,color,alpha*.58);
       if(star.z>.91){const halo=ctx.createRadialGradient(x,y,0,x,y,3.5);halo.addColorStop(0,`rgba(${color},${alpha*.25})`);halo.addColorStop(1,`rgba(${color},0)`);circle(ctx,x,y,3.5,halo);}
@@ -623,7 +652,14 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     for(const rock of asteroids){
       const x=((rock.x+activeTime*rock.speedX+px*.6+50)%(width+100)+width+100)%(width+100)-50;
       const y=((rock.y+activeTime*rock.speedY-documentScroll*.16+py*.6+50)%(height+100)+height+100)%(height+100)-50;
-      drawImage(rock.image,x,y,rock.scale,mobile?.38:.48,rock.phase+activeTime*rock.rotation);
+      drawImage(rock.image,x,y,rock.scale,mobile?.09:.16,rock.phase+activeTime*rock.rotation);
+    }
+    // Different depths and independent drift speeds keep the foreground dust sparse.
+    for(const star of stars){
+      if(star.z<.72)continue;
+      const x=(star.x+Math.cos(activeTime*.045+star.phase)*16+activeTime*star.speed+width)%width;
+      const y=((star.y+Math.sin(activeTime*.078+star.phase)*18-activeTime*(.8+star.z)-documentScroll*.32)%height+height)%height;
+      circle(ctx,x,y,star.r*.85,'rgba(167,199,255,'+(.13+.11*Math.sin(activeTime*.45+star.phase))+')');
     }
     if(active)drawRareEvents(activeTime,mobile);
     const positions=JSON.stringify(Object.fromEntries(bodies.map(body=>[body.name,Math.round(body.y)])));
@@ -640,7 +676,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     field.dataset.scrollTarget=scrollTarget.toFixed(2);
   }
   function tick(now) {
-    frameId=0;if(document.hidden||reducedMotion.matches)return;
+    frameId=0;if(document.hidden||reduceMotion)return;
     const elapsed=lastTick?Math.min((now-lastTick)/1000,.05):1/60;
     lastTick=now;time+=elapsed;
     // Ease only the background camera, never the page itself. A short,
@@ -654,15 +690,17 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     const interactive=Math.abs(scrollDistance)>.04||pointerDistance>.00015;
     // Scroll and pointer movement paint on every available display frame.
     // The restrained idle sky can paint at 30fps without quantizing parallax.
-    if(interactive||!lastPaint||now-lastPaint>=1000/30-.5){
+    if(interactive||!lastPaint||now-lastPaint>=1000/idleFPS-.5){
       lastPaint=now;field.dataset.renderCadence=interactive?'display':'idle';draw();
     }
     frameId=requestAnimationFrame(tick);
   }
-  function resume() {cancelAnimationFrame(frameId);frameId=0;lastTick=lastPaint=0;scroll=scrollTarget=scrollY;field.classList.toggle('ambient-still',reducedMotion.matches);field.dataset.motionState=document.hidden?'hidden':reducedMotion.matches?'reduced':'running';aura.hidden=reducedMotion.matches;if(!reducedMotion.matches&&!document.hidden)frameId=requestAnimationFrame(tick);else if(!document.hidden){field.dataset.renderCadence='reduced';draw();}}
-  function pointer(event) {if(event.pointerType==='touch'||reducedMotion.matches||!width||!height)return;if(!pointerPresent){pointerPresent=true;field.dataset.pointerActive='true';document.documentElement.dataset.cursorActive='true';}target={x:event.clientX/width,y:event.clientY/height};for(const node of [field,document.documentElement]){node.style.setProperty('--pointer-x',`${event.clientX}px`);node.style.setProperty('--pointer-y',`${event.clientY}px`);}}
+  function resume() {
+    reduceMotion=reducedMotion.matches;
+    cancelAnimationFrame(frameId);frameId=0;lastTick=lastPaint=0;scroll=scrollTarget=scrollY;field.classList.toggle('ambient-still',reduceMotion);field.dataset.motionState=document.hidden?'hidden':reduceMotion?'reduced':'running';aura.hidden=reduceMotion;if(!reduceMotion&&!document.hidden)frameId=requestAnimationFrame(tick);else if(!document.hidden){field.dataset.renderCadence='reduced';draw();}}
+  function pointer(event) {if(event.pointerType==='touch'||reduceMotion||!width||!height)return;if(!pointerPresent){pointerPresent=true;field.dataset.pointerActive='true';document.documentElement.dataset.cursorActive='true';}target={x:event.clientX/width,y:event.clientY/height};for(const node of [field,document.documentElement]){node.style.setProperty('--pointer-x',`${event.clientX}px`);node.style.setProperty('--pointer-y',`${event.clientY}px`);}}
   function hidePointer(event) {if(event?.type==='pointerout'&&event.relatedTarget)return;pointerPresent=false;delete field.dataset.pointerActive;delete document.documentElement.dataset.cursorActive;document.documentElement.style.setProperty('--pointer-x','-100px');document.documentElement.style.setProperty('--pointer-y','-100px');}
-  function onScroll() {scrollTarget=scrollY;if(!reducedMotion.matches&&!document.hidden&&!frameId)frameId=requestAnimationFrame(tick);}
+  function onScroll() {scrollTarget=scrollY;if(!reduceMotion&&!document.hidden&&!frameId)frameId=requestAnimationFrame(tick);}
   // A new document or history entry restores its own position immediately;
   // it should not inherit the previous page's camera interpolation.
   function onPageChange() {scroll=scrollTarget=scrollY;lastPaint=0;if(!document.hidden)draw();}

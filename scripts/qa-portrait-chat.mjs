@@ -247,7 +247,7 @@ try {
   // The face itself dims and changes hue. Inspect the raw canvas, independently
   // of the translucent conversation surface that sits in front of it.
   const colorPage=await browser.newPage({viewport:{width:1440,height:1050},reducedMotion:'reduce'});
-  await prepare(colorPage);await ready(colorPage);await settledFrame(colorPage);
+  await prepare(colorPage);await ready(colorPage);await colorPage.locator("#portrait").scrollIntoViewIfNeeded();await settledFrame(colorPage);
   const closedLight=await canvasLight(colorPage);
   await colorPage.locator('#portrait-launch').click();await settledFrame(colorPage);
   await expect(colorPage.locator('#portrait')).toHaveAttribute('data-chat-open','true');
@@ -270,12 +270,12 @@ try {
       return {width:innerWidth, overflow:document.documentElement.scrollWidth>innerWidth, copy:rect('.hero-copy'), face:rect('#portrait-launch'), dyson:rect('.reactor-panel'), title:rect('#hero-title'), textAlign:getComputedStyle(document.querySelector('.hero-copy')).textAlign};
     });
     assert.equal(layout.overflow, false, `${width}px has no page overflow`);
-    assert.equal(layout.textAlign, 'center', 'the introduction is centered');
-    if (width >= 1024) {
-      assert.ok(Math.abs(layout.copy.cx-width/2)<2, `${width}px biography is centered in the viewport`);
-      assert.ok(layout.face.cx<layout.copy.cx&&layout.dyson.cx>layout.copy.cx, 'the portrait and Dyson flank the biography');
-      assert.ok(Math.abs((layout.copy.cx-layout.face.cx)-(layout.dyson.cx-layout.copy.cx))<5, 'left and right artwork have symmetric centers');
-    }
+    assert.equal(layout.textAlign, 'left', 'biography aligns to the opening edge');
+    assert.ok(layout.face.y > layout.copy.y + layout.copy.height, 'artwork follows the opening scene');
+    if (width > 760) {
+      assert.ok(layout.face.cx<width/2 && layout.dyson.cx>width/2, 'lab stages flank the centerline');
+      assert.ok(Math.abs(layout.face.cy-layout.dyson.cy)<1, 'both stages align');
+    } else assert.ok(layout.dyson.y>=layout.face.y+layout.face.height,'chat has a separate row on phones');
     const beforeOpen=await pageLayout(layoutPage);
     await layoutPage.locator('#portrait-launch').click();await settledFrame(layoutPage);
     await expect(layoutPage.locator('#portrait-conversation')).toBeVisible();

@@ -1,6 +1,6 @@
 import {createCyberChallengeState,cyberChallengeCommand,completeCyberChallenge,challengeStages} from './cyber-challenge-model.js';
 
-export function mountCyberChallenge({beforeOpen=()=>{}}={}){
+export function mountCyberChallenge({beforeOpen=()=>{},onComplete=()=>{}}={}){
   const lifetime=new AbortController(),motion=matchMedia('(prefers-reduced-motion: reduce)');
   const on=(target,type,handler,options={})=>target.addEventListener(type,handler,{...options,signal:lifetime.signal});
   const dialog=document.createElement('dialog');dialog.id='cyber-challenge-dialog';dialog.className='cyber-challenge-dialog';
@@ -75,6 +75,7 @@ export function mountCyberChallenge({beforeOpen=()=>{}}={}){
   function finishReset(){
     clearTimeout(resetTimer);resetTimer=0;state=completeCyberChallenge(state);stopCascade();overlay.hidden=true;dialog.classList.remove('ctf-resetting');
     if(context)context.clearRect(0,0,canvas.width,canvas.height);
+    onComplete();
     print('NODE RESTORED / challenge complete','success');print('You recovered an identity, found SSH, gained mock shell access, and triggered the process guard.');
     print(`Run complete · ${state.commands} commands · ${state.hintsUsed} hints\nType reset to replay or exit to return to the website.`,'accent');
     one('#cyber-challenge-announcement').textContent='Challenge complete. The simulated node has rebooted.';update();if(dialog.open)input.focus({preventScroll:true});

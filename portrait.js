@@ -13,6 +13,8 @@ export function mountPortrait(host) {
   if(!host)return()=>{};
   const lifetime=new AbortController(),on=(target,type,callback)=>target.addEventListener(type,callback,{signal:lifetime.signal});
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),canvas=document.createElement('canvas');
+  // Sample once and listen for changes, so a frame can't consume a pending media change.
+  let reduceMotion=motion.matches;
   canvas.className='portrait-canvas';canvas.setAttribute('aria-hidden','true');
   const context=canvas.getContext('2d',{alpha:true});if(!context)return()=>{};
   host.append(canvas);host.dataset.renderer='perspective-3d';
@@ -77,7 +79,7 @@ export function mountPortrait(host) {
     if(!geometry||!width||!height||!active)return;
     context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,width,height);
     const scale=Math.min(width/2.85,height/(geometry.height*1.04)),detailScale=Math.min(1,width/230);
-    const aiState=activityState(),thinking=aiState==='thinking',responding=aiState==='responding',staticMotion=motion.matches,chatOpen=host.dataset.chatOpen==='true';
+    const aiState=activityState(),thinking=aiState==='thinking',responding=aiState==='responding',staticMotion=reduceMotion,chatOpen=host.dataset.chatOpen==='true';
     if(staticMotion){thinkingBlend=thinking?1:0;responseBlend=responding?1:0;}
     const dim=chatOpen?.62:1,colors={};
     for(const [name,rgb]of Object.entries(palette))colors[name]=(chatOpen?mix(rgb,name==='iris'?[190,150,247]:name==='energy'?[128,161,249]:[133,147,222],name==='iris'?.48:.44):rgb).join(',');
@@ -158,7 +160,7 @@ export function mountPortrait(host) {
     }
   }
   function tick(now){
-    frame=0;if(!active||!visible||document.hidden||motion.matches||!geometry)return;
+    frame=0;if(!active||!visible||document.hidden||reduceMotion||!geometry)return;
     const dt=last?Math.min((now-last)/1000,.040):0;last=now;elapsed+=dt;
     const aiState=activityState(),attack=1-Math.exp(-dt*5.8),decay=1-Math.exp(-dt*3.5);
     thinkingBlend=lerp(thinkingBlend,aiState==='thinking'?1:0,aiState==='thinking'?attack:decay);
@@ -174,13 +176,13 @@ export function mountPortrait(host) {
     render();frame=requestAnimationFrame(tick);
   }
   function sync(){
-    cancelAnimationFrame(frame);frame=0;last=0;const paused=!geometry||!visible||document.hidden||motion.matches;
+    cancelAnimationFrame(frame);frame=0;last=0;const paused=!geometry||!visible||document.hidden||reduceMotion;
     host.dataset.motionState=paused?'paused':'running';if(geometry&&!document.hidden&&visible)render();if(geometry&&!paused)frame=requestAnimationFrame(tick);
   }
   on(canvas,'contextlost',event=>{event.preventDefault();rendererLost=true;geometry=undefined;host.dataset.state='fallback';sync();canvas.remove();});
   on(window,'scroll',()=>{hostRect=null;},{passive:true});
   on(window,'pointermove',event=>{
-    if(event.pointerType==='touch'||motion.matches||!visible)return;
+    if(event.pointerType==='touch'||reduceMotion||!visible)return;
     const nx=event.clientX/innerWidth-.5,ny=event.clientY/innerHeight-.5;
     if(!hostRect)hostRect=host.getBoundingClientRect();
     targetYaw=clamp(nx*.60,-.30,.30);targetPitch=clamp(ny*.24,-.12,.12);targetRoll=-nx*.034;
@@ -189,7 +191,7 @@ export function mountPortrait(host) {
     targetCursorY=clamp(-(event.clientY-(hostRect.top+hostRect.height/2))/Math.max(1,hostRect.height)*(geometry?.height??3.34)+(geometry?.centerY??-.20),-2,2);
   });
   on(document,'pointerleave',()=>{targetYaw=-.075;targetPitch=-.018;targetRoll=0;targetCursorX=targetCursorY=targetGazeX=targetGazeY=0;});
-  on(document,'visibilitychange',sync);on(motion,'change',sync);
+  on(document,'visibilitychange',sync);on(motion,'change',event=>{reduceMotion=event.matches;sync();});
   on(document,'portfolio:settingschange',()=>{readPalette();if(visible&&!document.hidden)render();});
   on(host,'portrait:aistatechange',()=>{activityState();if(visible&&!document.hidden)render();});
   on(host,'portrait:chatvisibilitychange',()=>{if(visible&&!document.hidden)render();});

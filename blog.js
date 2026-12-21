@@ -291,7 +291,5 @@ async function initialize() {
 }
 const ready = initialize();
 
-import('./ambient.js').then(({mountAmbient})=>{if (lifecycle.active) lifecycle.cleanup(mountAmbient());}).catch(()=>{});
-
 return {ready, beforeLeave() {if (dirty) saveRecovery(); return true;}, dispose() {if (dirty) saveRecovery(); lifecycle.dispose();}};
 }

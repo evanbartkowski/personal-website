@@ -1,4 +1,5 @@
 import './visitor-tracking.js';
+import { mountPortfolioPage } from './app.js';
 import { mountSettings } from './settings.js';
 
 const PAGES = new Set(['/', '/index.html', '/about.html', '/experience.html', '/credentials.html', '/projects.html', '/blog.html', '/blog', '/blog/', '/blog/editor', '/blog/editor/', '/blog/microsoft-information-security-administrator.html']);
@@ -29,15 +30,19 @@ function restoreScroll(url, position) {
 }
 async function mountCurrentPage(path = activePath, ticket = generation) {
   settings?.attachHeader?.(); settings?.reapplyPalette?.();
-  const module = path === '/blog.html' ? await import('./blog.js')
-    : path === '/blog/microsoft-information-security-administrator.html' ? await import('./study-guide.js')
-    : await import('./app.js');
+  // Header actions work as soon as the new document is visible, including
+  // while the guide or editor modules are still loading.
+  const tools = mountPortfolioPage();
+  activePage = tools;
+  const section = path === '/blog.html' ? await import('./blog.js') :
+    path === '/blog/microsoft-information-security-administrator.html' ? await import('./study-guide.js') : null;
   if (ticket !== generation) return;
-  const page = path === '/blog.html' ? module.mountBlogPage()
-    : path === '/blog/microsoft-information-security-administrator.html' ? module.mountStudyGuidePage()
-    : module.mountPortfolioPage();
-  activePage = page;
-  if (page?.ready) await page.ready;
+  const page = section?.mountBlogPage?.() ?? section?.mountStudyGuidePage?.();
+  activePage = {
+    beforeLeave: page?.beforeLeave,
+    dispose() { page?.dispose(); tools.dispose(); },
+  };
+  await page?.ready;
 }
 async function prepareStyles(parsed, signal) {
   const existing = new Map([...document.querySelectorAll('head link[rel="stylesheet"]')].map(link => [link.href, link]));

@@ -1,6 +1,6 @@
 # Evan Bartkowski — Portfolio
 
-A full-width pitch-black portfolio with a Silver default theme for Evan Bartkowski. Features an original Three.js Dyson sphere, animated pitch-black celestial background with document-relative bodies and pointer parallax, locally hosted typography, professional experience and education, a scrolling credential archive, six project dossiers, a useful command terminal, an AI portfolio representative, and a blog with local authoring.
+An illustrated celestial portfolio for Evan Bartkowski with locally hosted artwork and typography, professional experience, education, a credential archive, project dossiers, an interactive SC-401 study guide, a command terminal, a conversational portrait, and a blog with local authoring.
 
 ## Run locally
 
@@ -24,10 +24,16 @@ Run `npm test` for isolated API/storage checks. With the local server running, `
 
 Search metadata, the logo/favicon, sitemap, IndexNow, and Google/Bing ownership verification are documented in [search setup](docs/search-setup.md). Run `npm run test:seo` after building, then `npm run search:submit` after deployment to notify IndexNow of the live canonical URLs. Published blog entries also export as complete, crawlable article pages.
 
+## Release checks
+
+Run `npm run test:release` against the preview server to check credentials, project filters and dossiers, navigation, clipboard feedback, study progress and quiz retries. The smoke test stubs clipboard and API calls. Set `PORTFOLIO_QA_URL` to select a different host.
+
+The blog and study guide share the portfolio header and dialogs through the build templates. Rebuild after editing these pages. Quiz answers, study bookmarks and terminal awards stay in the current browser. The About page shares its initial seven-day snapshot with the visitor map. Map geometry and periodic updates wait for expansion.
+
 ## Personalize
 
 - `content.js`: public profile, contact URLs, project summaries and technology tags.
-- `index.html`: home page introduction and interaction entrypoints. Skills lives on `experience.html`, alongside professional experience and education.
+- `index.html`: home page introduction and interaction entrypoints. Skills live on `experience.html`, alongside professional experience and education.
 - `about.html`, `experience.html`, `credentials.html`, `projects.html`: separate pages reached through the header tabs; each has its own URL, title, main content, and current-page navigation state.
 - `navigation.js`, `page-lifecycle.js`: fetch real page documents, update URLs/history, preserve the connected music player, and dispose page-specific handlers, requests, and visual renderers. Direct links, reloads, downloads, and new tabs retain native document behavior.
 - `style.css`: design tokens, layout, responsive behavior, typography.
@@ -35,9 +41,9 @@ Search metadata, the logo/favicon, sitemap, IndexNow, and Google/Bing ownership 
 - `credential-data.js`, `credential-archive.js`, `credentials.css`: original-document archive, categories, previews, downloads, and modal viewer.
 - `reactor.js`, `dyson-fallback.js`: procedural Dyson sphere with collector panels, stellar core, orbital machinery, and an SVG fallback.
 - `cyber.css`, `polish.css`, `theme.css`: typography, spacing, and palette-aware interface colors, including outlines, bars, SVG interface shapes, controls, and hover states.
-- `celestial.css`, `ambient.js`, `lunar-surface.js`: page-specific celestial fields, scroll depth, small blue cursor glow, and accessible motion handling. Moons use a detailed silver-blue surface with soft lighting and a subtle 15-minute phase cycle. Spacecraft wait a few minutes before their first complete 32-42 second flyby, then leave 11-15 minute quiet intervals between passes. Galaxies evolve through separately cached, slowly rotating gas, dust, star clusters, and softly breathing cores.
+- `celestial.css`, `ambient.js`, `lunar-surface.js`: transparent canvas with stars and rare passages, drifting clouds, scroll depth and reduced-motion handling. Moons use a detailed silver-blue surface with soft lighting and a subtle 15-minute phase cycle. Spacecraft wait a few minutes before their first complete 32-42 second flyby, then leave 11-15 minute quiet intervals between passes. Galaxies evolve through separately cached, slowly rotating gas, dust, star clusters, and softly breathing cores.
 - `interactions.css`, `server/chat.mjs`: portfolio chat UI and server-only Gemini integration.
-- `home-polish.css`, `panel-glow.css`, `navigation-layout.css`: palette-aware neon cards and content panels, centered page tabs, and accessible disclosures.
+- `home-polish.css`, `portfolio.css`, `navigation-layout.css`: full-screen opening scene, shared typography, navigation, and editorial layouts. `assets/sky` contains the WebP landscapes, including separate desktop and mobile crops. Newsreader is served locally with its OFL in `assets/fonts`.
 - `terminal-game.js`, `terminal-help.js`, `terminal-visuals.js`, `terminal-experience.css`: Flappy Orbit, Pong, focused command help, and the dialog-owned meteor sky. Flappy progressively tightens its gates and accelerates; Pong has faster rallies and a stronger finite-speed opponent. Run `flappy`, `pong`, or `play`. Back to shell and `quit` end and dispose the game, remove its panel, and restore the command prompt; a later game starts fresh. `npm run test:terminal` verifies gameplay, exit behavior, and motion without AI requests.
 - `visitor-map.js`, `visitor-map.css`, `server/visitors.mjs`, `functions/visitor-store.mjs`: approximate visitor regions and optional private device position. See [visitor map setup and retention](docs/visitors.md).
 - `blog.html`, `blog.js`, `blog.css`, `server/blog.mjs`: public blog and durable local editor.
@@ -55,7 +61,7 @@ The visual direction draws inspiration from retro-futurist terminals and the exp
 
 The footer includes Mesachi, Evan's game studio. No public studio URL is supplied. Earlier job experience and college projects start collapsed. The blog is a separate page reached from the middle navigation tabs. The terminal supports a browser-only virtual filesystem and a practical subset of Linux-style commands. Elevated and destructive commands such as `sudo`, `su`, and `rm` return a permissions message. Working file and text commands never access real operating-system or server files. The AI visual follows actual thinking, response, error, and idle states; it does not generate speech.
 
-The header uses Evan Bartkowski's name alone. Its navigation loads separate HTML documents instead of scrolling the home page. Shared terminal, chat, contact, and virtual-file interactions remain available on the portfolio pages; the credential viewer also works from the experience page's certificate link. Update `portfolioNotes` in `content.js` alongside public copy so terminal readers have the same facts on every page.
+The orbital EB home link carries Evan Bartkowski’s full accessible name. Its navigation loads separate HTML documents instead of scrolling the home page. Shared terminal, chat, contact, and virtual-file interactions remain available on the portfolio pages; the credential viewer also works from the experience page's certificate link. Update `portfolioNotes` in `content.js` alongside public copy so terminal readers have the same facts on every page.
 
 The home page's Terminal menu and “Hack me” disclosure open a separate Cybersecurity Challenge. Its query, test-hash recovery, login, port scan, SSH session and containment reset are a browser-only state machine with fixed mock data. It never executes submitted text or makes network requests; hints and a local wordlist make the sequence playable without external tools. Progress lasts until page navigation. Run `npm run test:challenge` for model and browser checks. The face's chat presentation uses flowing neural trails during thinking and shifting phosphor eye colors while the reply is revealed; the server prompt keeps answers conversational and grounded in public facts.
 
@@ -66,7 +72,7 @@ Seven Seas is listed as a Python/Pygame desktop RPG development project, linked 
 
 The top-right settings gear controls the text palette and a five-track background playlist from the MP3s Evan supplied in the workspace. Music starts quietly at 10% after an interaction permits browser playback. A persistent two-deck music player fades playback in and out and crossfades playlist advances and manual track changes over 3.2 seconds. Both decks remain connected when page tabs change, keeping playback and any current blend uninterrupted. Volume, mute, track selection, and playback position are saved locally; settings work on every page. The local server supports audio byte ranges for seeking. Files are in `assets/music/`; their supplied filenames identify the tracks. No third-party license is asserted by the site.
 
-`polish.css` adds locally hosted Barlow Condensed headings, the Silver default palette, and the current page layouts. `settings.js` and `settings.css` provide shared preferences; `music-player.js` owns the two audio decks and cancellable fades. `palette-depth.css` supplies related heading, copy, cool, and warm text shades for each selected palette. Header/footer surfaces reveal the space background, while certificate cards retain their own navy, cyan, and ivory colors. Each page has its own seeded celestial composition in `ambient.js`, with scroll depth and reduced-motion handling. The Dyson sphere has five broad orbital bands with edge architecture, three small satellites, and six intermittent short solar wisps. Its SVG fallback uses the same ring-based design.
+`polish.css` adds locally hosted Barlow Condensed headings, the Silver default palette, and the current page layouts. `settings.js` and `settings.css` provide shared preferences; `music-player.js` owns the two audio decks and cancellable fades. `palette-depth.css` supplies related heading, copy, cool, and warm text shades for each selected palette. Header/footer surfaces reveal the space background, while certificate cards retain their own navy, cyan, and ivory colors. Each page has a seeded celestial composition in `ambient.js`, with scroll depth and reduced-motion handling. The Dyson sphere has five broad orbital bands with edge architecture, three small satellites, and six intermittent short solar wisps. Its SVG fallback uses the same ring-based design.
 
 
 The header speaker button controls mute without opening Settings and shares the same saved preference as its dialog control. `content.js` exports the eight skill groups (72 individually listed technologies and methods); the build renders their static HTML between the skills markers in `experience.html`, so browser, terminal, and AI facts use the same catalog. Degree details retain completed/in-progress status, supported coursework/research, and the original UMBC Dean’s List document.
@@ -80,3 +86,7 @@ The project uses Blaze for the Node 22 `portfolioChat` function in `us-central1`
 
 
 The cloud source is prepared by `npm run prepare:functions` using an explicit allowlist: the chat handler/adapter and public profile/credential data. `npm run sync:chat-secret` securely transfers only the project `.env.local` key to Secret Manager using the authenticated Firebase CLI account; it never prints the key or writes it to temporary files. `functions/runtime/` is generated and excluded from Git. The Hosting bundle never contains function code, keys, local drafts, or environment files.
+
+## Artwork and layout
+
+The ringed planet, distant spiral, orbital sunrise and nebula are original generated landscapes. The landing page keeps the portrait and draggable Dyson sphere below the opening scene. Three.js loads as the lab approaches the viewport. The portrait source photographs referenced in docs/portrait.md remain private. The separate Patterson Mill images on About are optimized copies of the wrestling photographs in the recovered WordPress archive (IMG_8895, efa9a561). The childhood and Java recollections come from the archived About Me page.

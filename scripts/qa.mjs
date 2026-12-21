@@ -43,7 +43,7 @@ async function verifyDocument(target, document) {
   assert.equal(await target.locator(`main #${document.section}`).count(), 1, `${document.path} has its own content`);
   for (const other of documents) if (other.section !== document.section) assert.equal(await target.locator(`main #${other.section}`).count(), 0, `${document.path} does not stack ${other.section}`);
   assert.equal((await target.locator('.brand').innerText()).replace(/\s/g, '').toLowerCase(), 'evanbartkowski');
-  assert.equal(await target.locator('.brand-monogram,.brand small,.brand svg').count(), 0, 'full name without monogram or subtitle');
+  assert.match(await target.locator('.brand').evaluate(el=>getComputedStyle(el).backgroundImage), /orbit\.svg/, 'orbital monogram links home');
   assert.equal(await target.locator('.site-header').evaluate(node => Math.round(node.getBoundingClientRect().width)), target.viewportSize().width, 'full-width header');
   assert.equal(await target.locator('footer#contact').count(), 1);
   assert.match(await target.locator('.studio-credit').textContent(), /MESACHI/);
@@ -53,7 +53,7 @@ async function verifyDocument(target, document) {
   assert.equal(await target.locator('.chat-launch').count() > 0, true, 'shared AI entrypoint');
   assert.equal(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no overflow on ${document.path}`);
   assert.equal(await target.locator('.desktop-nav a[href^="#"]').count(), 0, 'top tabs use document URLs');
-  assert.deepEqual(await target.locator('.desktop-nav a').evaluateAll(nodes => nodes.map(node => new URL(node.href).pathname)), navigationPaths, 'Blog follows Projects at the end of the document tabs');
+  assert.deepEqual(await target.locator('.desktop-nav a').evaluateAll(nodes => nodes.map(node => new URL(node.href).pathname)), ['/', ...navigationPaths], 'Blog follows Projects at the end of the document tabs');
   assert.equal(await target.locator('.blog-tab').count(), 0, 'Blog uses the main navigation rather than a separate header button');
   for (const entry of documents.filter(entry => entry.path !== '/')) assert.equal(await target.locator(`.desktop-nav a[href="${entry.path}"]`).count(), 1, `navigation includes ${entry.path}`);
   if (document.path !== '/') {
@@ -77,13 +77,14 @@ async function navigateTab(path) {
 try {
   const homeResponse = await page.goto(base, { waitUntil: 'load' });
   assert.equal(homeResponse.status(), 200);
+  await page.locator('#reactor').scrollIntoViewIfNeeded();
   await page.locator('#reactor canvas').waitFor();
   await page.evaluate(() => document.fonts.ready);
   await verifyDocument(page, documents[0]);
-  assert.equal(await page.locator('body').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(0, 0, 0)');
+  assert.equal(await page.locator('body').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(6, 11, 23)');
   assert.equal(await page.locator('body').evaluate(node => getComputedStyle(node).getPropertyValue('--green').trim()), '#849bab');
-  assert.match(await page.locator('h1').evaluate(node => getComputedStyle(node).fontFamily), /\bBarlow\b/, 'the display type uses the Barlow theme');
-  assert.equal(await page.evaluate(() => document.fonts.check('700 24px Barlow')), true, 'Barlow loads from the local font asset');
+  assert.match(await page.locator('h1').evaluate(node => getComputedStyle(node).fontFamily), /Newsreader/, 'display type uses Newsreader');
+  assert.equal(await page.evaluate(() => document.fonts.check('350 100px Newsreader')), true, 'Newsreader loads from the local font asset');
   assert.equal(await page.locator('.title-period,.brand-period,.ambient-grain,.blog-teaser,.signal-strip,#reactor-mode,#motion-toggle,.reactor-label').count(), 0);
   assert.equal(await page.locator('#toolkit,.toolkit-item').count(), 0, 'Skills stays off the home page');
   assert.equal(await page.locator('#reactor').getAttribute('data-architecture'), 'orbital-rings', 'Dyson uses broad orbital bands');
@@ -93,13 +94,15 @@ try {
   assert.ok(Number(await page.locator('#reactor').getAttribute('data-hull-inlays')) > 150, 'flush hull detailing keeps the ring surfaces intricate');
   assert.equal(await page.locator('#reactor').getAttribute('data-satellites'), '3', 'three detailed orbiting satellites');
   assert.equal(await page.locator('#reactor').getAttribute('data-plasma-plumes'), '6', 'six small solar wisps');
-  assert.match(await page.locator('h1').innerText(), /Hello, I.m Evan/);
-  assert.doesNotMatch(await page.locator('.hero-copy').innerText(), /BARTKOWSKI/i, 'the hero uses a personal introduction rather than repeating the full-name brand');
-  assert.equal(await page.locator('.hero-copy').evaluate(node => getComputedStyle(node).textAlign), 'center', 'the introduction is centered between the two artworks');
+  assert.match(await page.locator('h1').innerText(), /Evan\s+Bartkowski/);
+  assert.match(await page.locator('.hero-role').innerText(), /Cybersecurity Engineer\s+Software Developer/);
+  assert.equal(await page.locator('.hero-copy').evaluate(node => getComputedStyle(node).textAlign), 'left');
+  assert.ok(await page.locator('.vista img').evaluate(img=>img.complete && img.naturalWidth>=1600));
+  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   assert.equal(await page.locator('#portrait-launch').getAttribute('aria-controls'), 'portrait-conversation');
   assert.equal(await page.locator('.lab-disclosure').count(), 0, 'the home action is a direct Terminal control');
-  assert.equal(await page.locator('.career-strip img, .career-symbol, .career-arrow').count(), 0, 'career panes use centered text without illustrations');
-  for (const card of await page.locator('.career-strip > a').all()) assert.equal(await card.evaluate(node=>getComputedStyle(node).textAlign), 'center');
+  assert.equal(await page.locator('.career-strip img, .career-symbol, .career-arrow').count(), 0, 'career panes use a text-only timeline');
+  for (const card of await page.locator('.career-strip > a').all()) assert.equal(await card.evaluate(node=>getComputedStyle(node).textAlign), 'left');
   const field = page.locator('.ambient-field canvas');
   const before = await field.evaluate(node => node.toDataURL());
   await page.waitForTimeout(200);
@@ -110,17 +113,17 @@ try {
   assert.match(await page.locator('.pointer-aura').evaluate(node => getComputedStyle(node).backgroundImage), /143, 213, 255/, 'soft light-blue cursor glow');
   assert.equal(await page.locator('.pointer-aura').evaluate(node => getComputedStyle(node,'::before').content), 'none', 'cursor has no crosshair');
   assert.equal(await page.locator('.pointer-aura').evaluate(node => getComputedStyle(node).pointerEvents), 'none', 'cursor glow never blocks controls');
-  const blackRatio = await field.evaluate(node => {
+  const clearRatio = await field.evaluate(node => {
     const data = node.getContext('2d').getImageData(0, 0, node.width, node.height).data;
-    let black = 0, total = 0;
+    let clear = 0, total = 0;
     for (let y = 0; y < node.height; y += 20) for (let x = 0; x < node.width; x += 20) {
       const index = (y * node.width + x) * 4;
       total++;
-      if (Math.max(data[index], data[index + 1], data[index + 2]) < 8) black++;
+      if (data[index + 3] < 20) clear++;
     }
-    return black / total;
+    return clear / total;
   });
-  assert.ok(blackRatio > .9, 'celestial field remains predominantly black');
+  assert.ok(clearRatio > .9, 'star layer leaves the landscape visible');
   const beforeScroll = await field.evaluate(node => node.toDataURL());
   await page.evaluate(() => scrollTo(0, 600));
   await page.waitForTimeout(100);
@@ -139,10 +142,10 @@ try {
   const skyBefore = await page.locator('.ambient-field').evaluate(node => JSON.parse(node.dataset.celestialPositions));
   assert.equal(await page.locator('.ambient-field').getAttribute('data-celestial-scene'), sceneNames['/experience.html']);
   assert.match(await page.locator('.ambient-field').getAttribute('data-celestial-bodies-visible'), /black-hole/, 'the experience scene begins with its gravity well visible');
-  await page.evaluate(() => scrollTo({top:700,behavior:'instant'}));
+  await page.evaluate(() => scrollTo({top:1300,behavior:'instant'}));
   await page.waitForFunction(before => {
     const positions = document.querySelector('.ambient-field')?.dataset.celestialPositions;
-    return positions && before - JSON.parse(positions)['black-hole'] > 500;
+    return positions && before - JSON.parse(positions)['black-hole'] > 500 && JSON.parse(positions)['black-hole'] < -150;
   }, skyBefore['black-hole'], {timeout: 3000});
   const skyAfter = await page.locator('.ambient-field').evaluate(node => JSON.parse(node.dataset.celestialPositions));
   assert.ok(skyBefore['black-hole']-skyAfter['black-hole']>500, 'the primary scene body travels through document depth');
@@ -219,9 +222,11 @@ try {
   await navigateTab('/about.html');
   assert.match(await page.locator('#about').textContent(), /CyberMaxx/);
   assert.equal(await page.locator('.about-fact').count(), 3, 'About retains the job and both degree summaries');
-  assert.equal(await page.locator('.about-fact img,.about-fact svg,.about-fact-art,.about-fact-arrow').count(), 0, 'About background summaries use centered text without artwork');
-  for (const card of await page.locator('.about-fact').all()) assert.equal(await card.evaluate(node => getComputedStyle(node).textAlign), 'center');
+  assert.equal(await page.locator('.about-fact img,.about-fact svg,.about-fact-art,.about-fact-arrow').count(), 0, 'About background summaries use text alongside the photo spread');
+  for (const card of await page.locator('.about-fact').all()) assert.equal(await card.evaluate(node => getComputedStyle(node).textAlign), 'left');
   await page.locator('#contact').scrollIntoViewIfNeeded();
+  assert.equal(await page.locator('#about img').count(),2);
+  await page.locator('#about img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
   assert.equal(await page.locator('.footer-socials [data-profile="email"]').getAttribute('href'), 'mailto:evan.bartkowski@icloud.com');
   assert.equal(await page.locator('#copy-email,.footer-copyright,.footer-identity > span').count(), 0, 'footer keeps only requested identity and social links');
   assert.ok(await page.locator('#contact').evaluate(node => node.getBoundingClientRect().height) < 220, 'compact social footer');
@@ -268,6 +273,7 @@ try {
   assert.equal(await page.locator('a[href="/blog.html"][aria-current="page"]').count() >= 1, true);
 
   await page.goto(base, { waitUntil: 'load' });
+  await page.locator('#reactor').scrollIntoViewIfNeeded();
   await page.locator('#reactor canvas').waitFor();
   await page.evaluate(() => document.querySelector('#reactor canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
   await page.locator('#reactor>svg').waitFor();
@@ -307,6 +313,17 @@ try {
     await mobile.goto(base + document.path, { waitUntil: 'load' });
     await verifyDocument(mobile, document);
   }
+  await mobile.goto(base + '/blog.html');
+  await mobile.locator('.site-header .menu-toggle').click();
+  await mobile.locator('#mobile-nav a[href="/"]').waitFor();
+  await mobile.keyboard.press('Escape');
+  assert.equal(await mobile.locator('#mobile-nav').isVisible(), false);
+  await mobile.locator('.blog-card h2 a[href*="microsoft-information-security-administrator"]').click();
+  await mobile.waitForURL('**/blog/microsoft-information-security-administrator.html');
+  await mobile.locator('.site-header .menu-toggle').click();
+  await mobile.locator('#mobile-nav a[href="/"]').click();
+  await mobile.waitForURL(base + '/');
+  await mobile.locator('#hero-title').waitFor();
   const fallback = await browser.newPage();
   await track(fallback, 'fallback: ');
   await fallback.route('**/vendor/**', route => route.abort());
@@ -317,5 +334,5 @@ try {
   assert.equal(await fallback.locator('#terminal-dialog').evaluate(node => node.open), true);
   assert.deepEqual(errors, [], 'browser JavaScript errors');
   assert.deepEqual(failures, [], 'broken assets');
-  console.log('PASS: Separate-page navigation with Blog last, direct URLs, reload/back/forward, active tabs, full-name branding, Barlow typography, unique content, shared controls, original resume, project dossiers, experience disclosures, mobile 320–1920px, six distinct celestial scenes, motion, three Dyson satellites and surface wisps, fallbacks, and zero browser errors.');
+  console.log('PASS: Separate-page navigation with Blog last, direct URLs, reload/back/forward, active tabs, orbital brand, Newsreader typography, unique content, shared controls, original resume, project dossiers, experience disclosures, mobile 320–1920px, six distinct celestial scenes, motion, three Dyson satellites and surface wisps, fallbacks, and zero browser errors.');
 } finally { await browser.close(); }

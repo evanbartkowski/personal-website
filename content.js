@@ -17,6 +17,8 @@ export const profile = {
 };
 export const projects = [
   {
+    highlights: ["Canvas renders changing ocean conditions while Web Audio sets the atmosphere.","Firebase ties cloud saves to captain accounts so players can return to their collections."],
+    liveDemo: true,
     id: 'starlight', artwork: '/assets/artwork/starlight-fishing-screenshot.webp', number: '01', title: 'Starlight Fishing', group: 'web', category: 'EXPLORATION · BROWSER GAME',
     imageAlt: 'Starlight Fishing gameplay in the Aurora Borealis deep-sea biome with glowing cosmic fish, jellyfish, and Comet-Rift Sinkhole depth HUD',
     imageType: 'screenshot', imageWidth: 1280, imageHeight: 800,
@@ -29,6 +31,8 @@ export const projects = [
     url: 'https://starlight-fishing.web.app', linkLabel: 'Play Starlight Fishing',
   },
   {
+    highlights: ["Scheduled Python refreshes prepare the fighter and event data.","The Flask publishing workflow produces static pages that Firebase Hosting can serve without a live dashboard request to Python."],
+    liveDemo: true,
     id: 'mma', artwork: '/assets/artwork/mma-cipher-screenshot.webp', number: '02', title: 'MMA Cipher', group: 'web', category: 'DATA · WEB APPLICATION',
     imageAlt: 'MMA Cipher dashboard showing prediction models, fight metrics, and upcoming UFC events',
     imageType: 'screenshot', imageWidth: 2540, imageHeight: 1265,
@@ -41,6 +45,8 @@ export const projects = [
     url: 'https://mma-oracle.web.app', linkLabel: 'Explore MMA Cipher',
   },
   {
+    highlights: ["React and TypeScript keep the card draw tied to the selected mode and category.","Custom decks stay on the player’s device, separate from edits to the shared prompt library."],
+    liveDemo: true,
     id: 'jinx', artwork: '/assets/artwork/jinxkiss-screenshot.webp', number: '03', title: 'JinxKiss', group: 'web', category: 'INTERACTIVE · SOCIAL GAME',
     imageAlt: 'JinxKiss game selection page with Truth or Dare, Never Have I Ever, and other party games',
     imageType: 'screenshot', imageWidth: 2555, imageHeight: 1212,
@@ -53,6 +59,7 @@ export const projects = [
     url: 'https://jinxkiss.com', linkLabel: 'Play JinxKiss',
   },
   {
+    highlights: ["Separate save slots preserve character progression across sessions.","The Tkinter interface connects map exploration and situation choices in a packaged Windows app."],
     id: 'hours', artwork: '/assets/artwork/hours.webp', number: '04', title: 'Small Hours', group: 'worlds', category: 'SIMULATION · DESKTOP',
     imageAlt: 'Warmly lit cutaway cottage diorama with furnished rooms, a garden, and a miniature stream',
     short: 'An entire life in the little decisions.',
@@ -64,6 +71,7 @@ export const projects = [
     url: null, linkLabel: null,
   },
   {
+    highlights: ["The prototype places controls in the 3D scene and uses environmental audio for feedback.","A compatibility renderer provides a second path when the primary renderer fails."],
     id: 'rail', artwork: '/assets/artwork/rail.webp', number: '05', title: 'DREADRAIL', group: 'worlds', category: 'WORK IN PROGRESS · 3D SURVIVAL HORROR',
     imageAlt: 'DREADRAIL Work In Progress technical blueprint schematic and development dossier',
     wip: true,
@@ -76,6 +84,7 @@ export const projects = [
     url: null, linkLabel: null,
   },
   {
+    highlights: ["Pygame runs the interface and encounters, with OpenCV handling cinematic playback.","Equipment and creature collection carry through the hub and battles via persistent saves."],
     id: 'seas', artwork: '/assets/artwork/seven-seas-screenshot.webp', number: '06', title: 'Seven Seas', group: 'worlds', category: 'CREATURE-COLLECTING RPG · DESKTOP',
     imageAlt: 'Seven Seas title screen with its crown, mythical sea creatures, and Click to Begin Journey prompt',
     imageType: 'screenshot', imageWidth: 1920, imageHeight: 1080,
@@ -88,6 +97,7 @@ export const projects = [
     url: 'https://github.com/evanbartkowski/Seven-Seas-Game', linkLabel: 'View Seven Seas on GitHub',
   },
   {
+    highlights: ["The patrol prototype models changes in pursuit behavior as a mission unfolds.","Work in progress includes destructible cover and branching mission scenarios."],
     id: 'cops', artwork: '/assets/artwork/bad-cops.webp', number: '07', title: 'Bad Cops', group: 'worlds', category: 'WORK IN PROGRESS · TACTICAL ACTION',
     imageAlt: 'Bad Cops Work In Progress technical blueprint schematic and tactical pursuit dossier',
     wip: true,
@@ -100,6 +110,7 @@ export const projects = [
     url: null, linkLabel: null,
   },
   {
+    highlights: ["The prototype explores how sensing a predator changes herd behavior.","Procedural territory maps and species attributes are being tested together to balance the ecosystem."],
     id: 'jurassic', artwork: '/assets/artwork/jurassic-domination.webp', number: '08', title: 'Jurassic Domination', group: 'worlds', category: 'WORK IN PROGRESS · PREHISTORIC STRATEGY',
     imageAlt: 'Jurassic Domination Work In Progress technical blueprint schematic and territorial dominance dossier',
     wip: true,

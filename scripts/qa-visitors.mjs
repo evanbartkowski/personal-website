@@ -112,7 +112,8 @@ try {
     await waitForPage(page, '/about.html');
     const details = page.locator('#visitor-map');
     await expect(details).not.toHaveAttribute('open');
-    assert.equal(gets, 0, 'visitor map defers its aggregate GET until the dropdown opens');
+    await expect(details.locator('.visitor-summary-label')).toHaveText('12 visits · 7 days');
+    assert.equal(gets, 1, 'collapsed summary loads the current aggregate once');
     assert.equal(outlines, 0, 'world geometry is lazy loaded');
     assert.equal(await page.evaluate(() => window.__gpsCalls), 0, 'loading About never requests device location');
     await details.locator('summary').click();

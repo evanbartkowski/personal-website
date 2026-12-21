@@ -45,7 +45,7 @@ try {
           for(let y=Math.max(4,Math.ceil(rect.top)+4);y<Math.min(innerHeight-4,rect.bottom-4);y++)for(let x=8;x<innerWidth-8;x++) {
             const px=Math.min(canvas.width-1,Math.floor((x-bounds.left)*sx)),py=Math.min(canvas.height-1,Math.floor((y-bounds.top)*sy));
             const offset=(py*canvas.width+px)*4,rgb=[data[offset],data[offset+1],data[offset+2]];
-            if(Math.max(...rgb)<12)continue;
+            if(data[offset+3]<5)continue;
             if(result.some(point=>Math.hypot(point.x-x,point.y-y)<12))continue;
             result.push({x,y,rgb});if(result.length===12)return result;
           }
@@ -53,12 +53,18 @@ try {
         });
         assert.ok(candidates.length>0,`${width}px ${path} ${selector}: real background stars are present behind the surface`);
         const screenshot=await page.screenshot({animations:'disabled'});
-        const painted=await page.evaluate(async({png,points})=>{
+        // Include the landscape behind the transparent star layer in the reference.
+        await surface.evaluate(node=>node.style.visibility='hidden');
+        const reference=await page.screenshot({animations:'disabled'});
+        await surface.evaluate(node=>node.style.removeProperty('visibility'));
+        const painted=await page.evaluate(async({png,background,points})=>{
           const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();
           const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
           const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
-          return points.map(point=>{const rgba=ctx.getImageData(point.x,point.y,1,1).data;return Math.max(...point.rgb.map((value,index)=>Math.abs(value-rgba[index])));});
-        },{png:screenshot.toString('base64'),points:candidates});
+          const colors=points.map(point=>ctx.getImageData(point.x,point.y,1,1).data);
+          image.src='data:image/png;base64,'+background;await image.decode();ctx.drawImage(image,0,0);
+          return points.map((point,i)=>{const rgba=ctx.getImageData(point.x,point.y,1,1).data;return Math.max(...colors[i].map((value,index)=>Math.abs(value-rgba[index])));});
+        },{png:screenshot.toString('base64'),background:reference.toString('base64'),points:candidates});
         await surface.evaluate(element=>{
           for(const {child,value,priority} of element.__chromeChildren){if(value)child.style.setProperty('visibility',value,priority);else child.style.removeProperty('visibility');}
           delete element.__chromeChildren;

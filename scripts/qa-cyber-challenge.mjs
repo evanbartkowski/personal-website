@@ -63,6 +63,7 @@ try {
   await enter(page,':(){ :|:& };:');await stage(page,'reboot');
   await expect(page.locator('#cyber-challenge-input')).toBeDisabled();
   await stage(page,'complete');
+  await expect(page.locator('.terminal-distinction')).toContainText('CTF complete');
   await expect(page.locator('#cyber-challenge-output')).toContainText('NODE RESTORED');
   await page.locator('.ctf-restart').click();await stage(page,'query');
   await enter(page,'hint');await page.locator('#cyber-challenge-input').press('ArrowUp');

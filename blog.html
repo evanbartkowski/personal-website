@@ -34,25 +34,26 @@
 <link rel="stylesheet" href="/style.css" />
   <link rel="stylesheet" href="/cyber.css" />
   <link rel="stylesheet" href="/blog.css" />
+  <link rel="stylesheet" href="/interactions.css" />
+  <link rel="stylesheet" href="/terminal-experience.css" />
+  <link rel="stylesheet" href="/credentials.css" />
   <link rel="stylesheet" href="/celestial.css" />
   <link rel="stylesheet" href="/polish.css" />
   <link rel="stylesheet" href="/settings.css" />
   <link rel="stylesheet" href="/theme.css" />
   <link rel="stylesheet" href="/navigation-layout.css" />
   <link rel="stylesheet" href="/footer.css" />
-  <link rel="stylesheet" href="/panel-glow.css" />
   <link rel="stylesheet" href="/palette-depth.css" />
   <link rel="stylesheet" href="/visitor-map.css" />
+  <link rel="stylesheet" href="/portfolio.css" />
+  <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
   <script src="/settings.js" type="module"></script>
   <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
   <script src="/navigation.js" type="module"></script>
 </head>
 <body class="blog-page" data-page="blog">
   <a class="skip-link" href="#blog-main">Skip to posts</a>
-  <header class="blog-header">
-    <a class="blog-brand" href="/">Evan Bartkowski</a>
-    <nav aria-label="Main navigation"><a href="/">Home</a><a href="/about.html">About</a><a href="/experience.html">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html">Projects</a><a href="/blog.html" aria-current="page">Blog</a></nav>
-  </header>
+  <!-- shared:header -->
   <main id="blog-main">
     <section class="blog-hero" aria-labelledby="blog-title">
       <div><h1 id="blog-title">Blog</h1><p class="blog-intro">Certification notes, study guides, and interactive practice exams.</p></div>
@@ -74,6 +75,7 @@
       <nav class="footer-socials" aria-label="Social profiles"><!--email_off--><a data-profile="email" class="footer-email-link" href="mailto:evan.bartkowski@icloud.com">Email &#8599;</a><!--/email_off--><a data-profile="github" target="_blank" rel="noopener noreferrer" href="https://github.com/evanbartkowski">GitHub &#8599;</a><a data-profile="linkedin" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/evan-bartkowski-31274b299/">LinkedIn &#8599;</a><a data-profile="resume" href="/assets/Evan-Bartkowski-Resume.pdf" download="Evan-Bartkowski-Resume.pdf">R&eacute;sum&eacute; &#8595;</a></nav>
     </div>
   </footer>
+  <!-- shared:tools -->
 
   <dialog id="post-reader" class="blog-reader" aria-labelledby="post-reader-title"><button class="blog-close" type="button" aria-label="Close post">×</button><article><p id="post-reader-meta" class="blog-kicker"></p><h2 id="post-reader-title"></h2><p id="post-reader-author" class="blog-reader-author"></p><div id="post-reader-body" class="prose"></div></article></dialog>
 

@@ -1774,3 +1774,23 @@
     text-align: left;
   }
 }
+
+.sg-sidebar {display:block;overflow-y:auto}
+.sg-toc-head {margin-bottom:12px}
+.sg-drawer-label {display:none}
+.sg-toc-count {margin-left:auto;font:12px var(--mono);color:var(--ice);white-space:nowrap}
+.sg-practice-link {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  width:100%; text-align:left; background:none; border:solid var(--rule);border-width:1px 0;
+  padding:22px 0; margin-block:28px; color:var(--paper); font:500 19px var(--sans);
+}
+.sg-practice-link small,.quiz-retrying {font:500 14px var(--sans);color:var(--ice)}
+.sg-practice-link:hover {color:var(--ice);border-color:var(--ice)}
+.quiz-retrying {flex-basis:100%;padding-block:8px}
+#practice:focus {outline:none}
+@media(max-width:980px) {
+  .sg-drawer-label {display:list-item;cursor:pointer;font:500 15px/1.6 var(--sans);color:var(--ice)}
+  .sg-sidebar[open] .sg-drawer-label {margin-bottom:16px}
+  .sg-sidebar .sg-toc-kicker {display:none}
+  .sg-sidebar .sg-toc-nav {max-height:48svh}
+}

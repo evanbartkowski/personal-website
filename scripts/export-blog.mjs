@@ -102,20 +102,23 @@ export async function exportBlog({root, output, posts, renderHead}) {
   <link rel="stylesheet" href="/style.css" />
   <link rel="stylesheet" href="/cyber.css" />
   <link rel="stylesheet" href="/blog.css" />
+  <link rel="stylesheet" href="/interactions.css" />
+  <link rel="stylesheet" href="/terminal-experience.css" />
+  <link rel="stylesheet" href="/credentials.css" />
   <link rel="stylesheet" href="/polish.css" />
   <link rel="stylesheet" href="/theme.css" />
   <link rel="stylesheet" href="/navigation-layout.css" />
   <link rel="stylesheet" href="/footer.css" />
-  <link rel="stylesheet" href="/panel-glow.css" />
   <link rel="stylesheet" href="/palette-depth.css" />
-  <script src="/visitor-tracking.js" type="module"></script>
+  <link rel="stylesheet" href="/portfolio.css" />
+  <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/settings.css" />
+  <link rel="stylesheet" href="/celestial.css" />
+  <script src="/navigation.js" type="module"></script>
 </head>
 <body class="blog-page blog-article-page">
   <a class="skip-link" href="#article-main">Skip to article</a>
-  <header class="blog-header">
-    <a class="blog-brand" href="/">${escapeHTML(profile.name)}</a>
-    <nav aria-label="Main navigation"><a href="/about.html">About</a><a href="/experience.html">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html">Projects</a><a href="/blog.html" aria-current="page">Blog</a></nav>
-  </header>
+  <!-- shared:header -->
   <main id="article-main">
     <article class="blog-article" aria-labelledby="article-title">
       <a class="blog-article-back" href="/blog.html">&#8592; All notes</a>
@@ -136,6 +139,7 @@ export async function exportBlog({root, output, posts, renderHead}) {
       <nav class="footer-socials" aria-label="Social profiles"><!--email_off--><a data-profile="email" class="footer-email-link" href="mailto:${escapeHTML(profile.email)}">Email &#8599;</a><!--/email_off--><a data-profile="github" target="_blank" rel="noopener noreferrer" href="${escapeHTML(profile.github)}">GitHub &#8599;</a><a data-profile="linkedin" target="_blank" rel="noopener noreferrer" href="${escapeHTML(profile.linkedin)}">LinkedIn &#8599;</a><a data-profile="resume" href="${escapeHTML(profile.resume)}" download="Evan-Bartkowski-Resume.pdf">R&eacute;sum&eacute; &#8595;</a></nav>
     </div>
   </footer>
+  <!-- shared:tools -->
 </body>
 </html>
 `;

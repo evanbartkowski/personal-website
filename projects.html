@@ -43,9 +43,10 @@
   <link rel="stylesheet" href="/navigation-layout.css" />
   <link rel="stylesheet" href="/terminal-experience.css" />
   <link rel="stylesheet" href="/footer.css" />
-  <link rel="stylesheet" href="/panel-glow.css" />
   <link rel="stylesheet" href="/palette-depth.css" />
   <link rel="stylesheet" href="/visitor-map.css" />
+  <link rel="stylesheet" href="/portfolio.css" />
+  <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
   <script src="/settings.js" type="module"></script>
   <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
   <script src="/navigation.js" type="module"></script>
@@ -55,12 +56,12 @@
   <div class="scroll-progress" aria-hidden="true"></div>
   <header class="site-header">
     <a href="/" class="brand" aria-label="Evan Bartkowski, home"><span>EVAN BARTKOWSKI</span></a>
-    <nav class="desktop-nav" aria-label="Main navigation"><a href="/about.html">About</a><a href="/experience.html">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html" aria-current="page">Projects</a><a href="/blog.html">Blog</a></nav>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/about.html">About</a><a href="/experience.html">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html" aria-current="page">Projects</a><a href="/blog.html">Blog</a></nav>
     <div class="header-actions"><button class="terminal-launch" aria-label="Open command terminal" title="Open terminal (Ctrl or Command K)"><span aria-hidden="true">&gt;_</span></button><button class="header-contact chat-launch">Ask my AI <span aria-hidden="true">&#8599;</span></button><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><span></span><span></span></button></div>
   </header>
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="/">Home</a><a href="/about.html">About</a><a href="/experience.html">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html" aria-current="page">Projects</a><a href="/blog.html">Blog</a></nav>
   <main id="main">
-    <section id="work" class="work-section section-wrap" aria-labelledby="work-title"><div class="section-heading reveal"><div><h1 id="work-title">Projects</h1></div></div><div class="project-filters" role="group" aria-label="Filter projects"><button class="active" aria-pressed="true" data-filter="all">All projects <span>08</span></button><button aria-pressed="false" data-filter="web">Web & interactive <span>03</span></button><button aria-pressed="false" data-filter="worlds">Games & worlds <span>05</span></button></div><div id="projects" class="project-grid"><!-- projects:start -->
+    <section id="work" class="work-section section-wrap" aria-labelledby="work-title"><div class="section-heading reveal"><div><h1 id="work-title">Projects</h1></div></div><div class="project-filters" role="group" aria-label="Filter projects"><button class="active" aria-pressed="true" data-filter="all">All projects <span>08</span></button><button aria-pressed="false" data-filter="web">Web & interactive <span>03</span></button><button aria-pressed="false" data-filter="worlds">Games & worlds <span>05</span></button><button aria-pressed="false" data-filter="live">Live demo <span>03</span></button><button aria-pressed="false" data-filter="wip">In progress <span>03</span></button></div><div id="projects" class="project-grid"><!-- projects:start -->
 <article class="project-card reveal" data-category="web">
     <button class="project-art-button project-screenshot" data-project="mma" aria-label="Read the MMA Cipher project dossier">
       <img src="/assets/artwork/mma-cipher-screenshot.webp" alt="MMA Cipher dashboard showing prediction models, fight metrics, and upcoming UFC events" width="2540" height="1265" loading="lazy" />

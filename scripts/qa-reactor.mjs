@@ -34,6 +34,7 @@ function track(page) {
 
 async function ready(page) {
   await page.waitForFunction(() => document.documentElement.dataset.navigationState === 'idle');
+  await page.locator('#reactor').scrollIntoViewIfNeeded();
   await page.locator('#reactor canvas').waitFor();
   await page.waitForFunction(() => document.querySelector('#reactor canvas').__qaFrames > 0);
   await page.evaluate(() => document.fonts.ready);
@@ -166,7 +167,7 @@ try {
   await page.evaluate(() => {document.body.style.minHeight = '3600px'; scrollTo({top: 2600, behavior: 'instant'});});
   await still(page, 'an offscreen reactor stops drawing');
   before = await frames(page);
-  await page.evaluate(() => {document.body.style.minHeight = ''; scrollTo({top: 0, behavior: 'instant'});});
+  await page.evaluate(() => {document.body.style.minHeight = ''; document.querySelector('#reactor').scrollIntoView({block:'center',behavior:'instant'});});
   await page.waitForFunction(count => document.querySelector('#reactor canvas').__qaFrames > count, before);
 
   await page.evaluate(() => {window.__oldReactor = document.querySelector('#reactor canvas');});
@@ -239,6 +240,7 @@ try {
   assert.equal(await fallback.locator('#reactor canvas').count(), 0, 'the static fallback works with Three unavailable');
   assert.match(await fallback.locator('#reactor > svg').getAttribute('aria-label'), /Dyson/i);
   results.blockedVendor = await diagnostics(fallback, 'standalone SVG');
+  await fallback.locator('#reactor').scrollIntoViewIfNeeded();
   const svgBounds = await fallback.locator('#reactor > svg').boundingBox();
   const svgCore = await fallback.locator('#reactor > svg').evaluate(svg => {const point = new DOMPoint(320,302).matrixTransform(svg.getScreenCTM());return{x:point.x,y:point.y};});
   await fallback.mouse.move(svgBounds.x+svgBounds.width*.94,svgBounds.y+svgBounds.height*.12);

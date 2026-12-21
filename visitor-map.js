@@ -155,6 +155,25 @@ export function mountVisitorMap(details) {
     const updated=new Date(data.updatedAt);
     one('[data-visitor-updated]').textContent=Number.isNaN(updated.getTime())?'Updated just now':`Updated ${updated.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
   }
+  function showTotal(data) {
+    if (!active || !Number.isSafeInteger(data?.totalVisits) || data.totalVisits < 0) return;
+    const label = one('.visitor-summary-label');
+    const days = Number.isSafeInteger(data.windowDays) && data.windowDays > 0 ? data.windowDays : 7;
+    label.textContent = data.totalVisits.toLocaleString() + (data.totalVisits === 1 ? ' visit' : ' visits') + ' · ' + days + ' days';
+    label.classList.add('has-count');
+  }
+  async function fetchSnapshot(){
+    await recordSiteVisit();
+    if(!active) return;
+    const response=await fetch('/api/visitors',{cache:'no-store',signal:AbortSignal.any([lifetime.signal,AbortSignal.timeout(12000)])});
+    if(!response.ok)throw new Error('visitors');
+    const data=await response.json();
+    showTotal(data);
+    return data;
+  }
+  // Share the first snapshot with the map. World geometry and polling wait for expansion.
+  const requestedAt = Date.now();
+  let preview = fetchSnapshot().catch(() => null);
   async function load(){
     if(!active||loading)return;
     loading=true;clearTimeout(refreshTimer);one('[data-map-refresh]').disabled=true;svg.setAttribute('aria-busy','true');status.textContent='Loading visitor map…';
@@ -164,9 +183,12 @@ export function mountVisitorMap(details) {
         if(!response.ok)throw new Error('outline');const outline=await response.json();
         if(typeof outline.path!=='string'||outline.path.length>1000000)throw new Error('outline');land.setAttribute('d',outline.path);outlineLoaded=true;
       }
-      await recordSiteVisit();if(!active)return;
-      const response=await fetch('/api/visitors',{cache:'no-store',signal:AbortSignal.any([lifetime.signal,AbortSignal.timeout(12000)])});
-      if(!response.ok)throw new Error('visitors');const data=await response.json();if(!active)return;render(data);loaded=true;
+      const pending = preview;
+      preview = null;
+      const data = await (pending && Date.now() - requestedAt < 30000 ? pending : fetchSnapshot());
+      if(!active)return;
+      render(data);
+      loaded=true;
     }catch(error){if(active&&error.name!=='AbortError'){
       status.textContent=loaded?'Live update could not be loaded. The previous map is still shown. Try Refresh in a moment.':'Visitor regions could not be loaded. Try Refresh in a moment.';
       if(!loaded){one('[data-visitor-current]').textContent='Location unavailable';one('[data-visitor-ip]').textContent='Unavailable';one('.visitor-empty').textContent='The visitor service is unavailable. Refresh to retry.';one('.visitor-empty').hidden=false;}

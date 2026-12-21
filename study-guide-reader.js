@@ -86,7 +86,7 @@ function renderTable(table) {
   return card;
 }
 
-export async function mountStudyGuideReader(container, dataUrl, { lifecycle, storagePrefix = 'evan-study' } = {}) {
+export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onPractice, storagePrefix = 'evan-study' } = {}) {
   if (!container) return;
   const on = lifecycle ? lifecycle.on : (target, type, fn, opts) => target.addEventListener(type, fn, opts);
 
@@ -176,7 +176,12 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, sto
 
   // Workspace Split: Sidebar TOC + Main Content
   const workspace = el('div', 'sg-workspace');
-  const sidebar = el('aside', 'sg-sidebar');
+  const sidebar = el('details', 'sg-sidebar');
+  const narrow = matchMedia('(max-width: 980px)');
+  sidebar.open = !narrow.matches;
+  on(narrow, 'change', () => { sidebar.open = !narrow.matches; });
+  const drawerLabel = el('summary', 'sg-drawer-label', 'Contents, search & bookmarks');
+  sidebar.append(drawerLabel);
   sidebar.setAttribute('aria-label', 'Table of Contents');
 
   const tocHeader = el('div', 'sg-toc-head');
@@ -303,6 +308,7 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, sto
       chBtn.append(
         el('span', 'sg-toc-num', ch.number),
         el('span', 'sg-toc-title', ch.title),
+        el('span', 'sg-toc-count', ch.topics.filter(t => readSet.has(t.id)).length + '/' + ch.topics.length),
       );
       on(chBtn, 'click', () => {
         mode = 'chapters';
@@ -310,7 +316,8 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, sto
         activeTopicId = '';
         collapsedChapters.delete(ch.id);
         renderAll();
-        mainPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (narrow.matches) sidebar.open = false;
+        mainPane.scrollIntoView({block: 'start'});
       });
 
       chRow.append(expandBtn, chBtn);
@@ -337,8 +344,9 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, sto
             activeChapterId = ch.id;
             activeTopicId = topic.id;
             renderAll();
+            if (narrow.matches) sidebar.open = false;
             const target = document.getElementById(`sg-topic-${topic.id}`);
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (target) target.scrollIntoView({ block: 'start' });
           });
 
           subList.append(tBtn);
@@ -509,6 +517,25 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, sto
       }
     }
 
+    // Use the closest existing question bank and show its name before the jump.
+    const practiceSet = {
+      'purview-fundamentals': 'Roles',
+      'information-protection': 'Sensitive Info Types',
+      'data-loss-prevention': 'DLP',
+      'data-lifecycle-retention': 'Retention',
+      'insider-risk-management': 'Case Study',
+      'auditing-investigations': 'Auditing',
+      'ai-security-copilot': 'Compliance',
+      'related-security-services': 'Endpoint DLP',
+    }[chapter.id];
+    if (practiceSet && onPractice) {
+      const bridge = el('button', 'sg-practice-link');
+      bridge.type = 'button';
+      bridge.append(el('span', '', 'Practice this topic →'), el('small', '', 'Related questions · ' + practiceSet));
+      on(bridge, 'click', () => onPractice(practiceSet));
+      mainPane.append(bridge);
+    }
+
     // Prev / Next chapter navigation
     const pager = el('nav', 'sg-chapter-pager');
     pager.setAttribute('aria-label', 'Chapter Navigation');
@@ -523,7 +550,7 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, sto
         activeChapterId = prevCh.id;
         activeTopicId = '';
         renderAll();
-        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        container.scrollIntoView({ block: 'start' });
       });
       pager.append(prevBtn);
     } else {
@@ -538,7 +565,7 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, sto
         activeChapterId = nextCh.id;
         activeTopicId = '';
         renderAll();
-        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        container.scrollIntoView({ block: 'start' });
       });
       pager.append(nextBtn);
     }
