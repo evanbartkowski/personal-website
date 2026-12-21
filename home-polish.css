@@ -261,3 +261,119 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
   .proof-links .credential-proof { text-align: left; font-size: 14px; }
   .proof-strip { padding-block: 12px; }
 }
+
+/* The orbit stays in the observer's plane, so the rings never hide a link. */
+#home .reactor-panel {
+  position: relative;
+  container-type: size;
+  isolation: isolate;
+}
+#home .reactor-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+#reactor > svg { width: min(100cqw, 100cqh - 72px); height: auto; }
+.dyson-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100%, 100cqh - 72px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  --diameter: clamp(16px, min(8cqw, 6.5cqh), 32px);
+}
+.dyson-orbit::before,.dyson-orbit::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.dyson-orbit::before {
+  inset: 3%;
+  border: 1px solid #a9cfff44;
+  mask-image: conic-gradient(#0002, #000 59deg, #0002 104deg, #000 176deg, #0003 230deg, #000 316deg, #0002);
+}
+.dyson-orbit::after {
+  inset: 1.6%;
+  border: 1px dotted #d9e8ff52;
+  mask-image: conic-gradient(#0001, #000 37deg, transparent 83deg, #000 135deg, transparent 192deg, #000 239deg, transparent 305deg);
+}
+.light-globe {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: max(44px, calc(var(--diameter) * 1.85));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  color: var(--light);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 50%;
+  z-index: 1;
+}
+.light-globe.jinx { left: 22%; top: 12.3%; --light: #ff75bb; --deep: #9e2879; --phase: -4s; }
+.light-globe.linkedin { left: 78%; top: 12.3%; --light: #67bdff; --deep: #293bc3; --phase: -10s; }
+.light-globe.fishing { left: 50%; top: 97%; --light: #53f9d8; --deep: #007e92; --phase: -17s; }
+.light-globe i,.light-globe::before,.light-globe::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transition: scale .4s ease, opacity .4s;
+}
+.light-globe i {
+  width: var(--diameter);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 29% 21%, #fffe, #fff0 19%),
+    radial-gradient(ellipse at 54% 52%, white 0%, #fffe 12%, transparent 55%),
+    radial-gradient(circle at 48% 46%, var(--light) 33%, color-mix(in srgb, var(--deep) 65%, var(--light)) 55%, var(--light) 65%, #fffe 71%);
+  box-shadow: inset 0 0 3px #fff, 0 0 3px white, 0 0 9px 2px var(--light),
+    0 0 19px color-mix(in srgb, var(--light) 76%, transparent);
+}
+.light-globe i::before, .light-globe i::after {
+  content:""; position:absolute; inset:-6% 11%; border-radius:50%;
+  border:1px solid transparent; border-top-color:#fffd; border-right-color:#fffa;
+  transform:rotate(47deg);
+}
+.light-globe i::after { inset:13% -4%; transform:rotate(171deg); opacity:.67 }
+.light-globe::before {
+  width: calc(var(--diameter) * 4.4);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--light), color-mix(in srgb,var(--light) 22%, transparent) 42%,transparent);
+}
+.light-globe::after {
+  width: calc(var(--diameter) * 3.3);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--light) 30%, white, var(--light) 70%, transparent);
+  opacity: .64;
+}
+.light-globe span {
+  position:absolute;
+  bottom: calc(50% + var(--diameter) * .5);
+  padding: 6px 0;
+  font: 500 clamp(10px, 4cqw, 14px)/1.15 var(--sans);
+  color: color-mix(in srgb, var(--light) 27%, white);
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000, 0 0 10px black;
+  transition: color .25s;
+}
+.light-globe b {color:var(--light);font-weight:400}
+.light-globe.fishing span {bottom:auto;top:calc(50% + var(--diameter) * .5)}
+.light-globe:is(:hover,:focus-visible) i {scale:1.18}
+.light-globe:is(:hover,:focus-visible)::after {scale:1.4;opacity:1}
+.light-globe:is(:hover,:focus-visible)::before {scale:1.22}
+.light-globe:is(:hover,:focus-visible) span {color:white;text-decoration:underline;text-underline-offset:3px}
+.light-globe:active i {scale:.92}
+@media (prefers-reduced-motion:no-preference) {
+  #reactor[data-orbiting] + .dyson-orbit .light-globe i {
+    animation: globe-tide 7s var(--phase) ease-in-out infinite alternate;
+  }
+  @keyframes globe-tide {
+    from {transform:translate(-2px,1px);filter:brightness(.93)}
+    to {transform:translate(2px,-1px);filter:brightness(1.18)}
+  }
+}

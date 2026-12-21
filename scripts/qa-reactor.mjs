@@ -98,6 +98,53 @@ async function pixels(page, first, second = first) {
   }, {first: first.toString('base64'), second: second.toString('base64')});
 }
 
+// Check real navigation, including the destination opened by touch and Enter.
+// Stub only the external documents, so the suite never visits a social account.
+const destinations = [
+  ['JinxKiss', 'https://jinxkiss.com/'],
+  ['LinkedIn', 'https://www.linkedin.com/in/evan-bartkowski-31274b299/'],
+  ['Starlight Fishing', 'https://starlightfishing.com/'],
+];
+async function checkGlobes(page, input) {
+  const context = page.context();
+  const orbit = page.locator('.dyson-orbit');
+  assert.equal(await orbit.locator('a').count(), destinations.length);
+  const colors = new Set();
+  for (const [name, url] of destinations) {
+    const globe = orbit.getByRole('link', {name, exact:true});
+    assert.equal(await globe.getAttribute('href'), url);
+    assert.equal(await globe.getAttribute('target'), '_blank');
+    assert.match(await globe.getAttribute('rel'), /noopener/);
+    const result = await globe.evaluate(a => {
+      const panel = a.closest('.reactor-panel').getBoundingClientRect();
+      const label = a.querySelector('span').getBoundingClientRect();
+      const box = a.getBoundingClientRect();
+      return {
+        contained: label.left >= panel.left && label.right <= panel.right && label.bottom <= panel.bottom && label.top >= panel.top,
+        size: Math.min(box.width,box.height),
+        color: getComputedStyle(a.querySelector('i')).backgroundImage,
+      };
+    });
+    assert.ok(result.contained, name + ' label fits inside the sphere stage');
+    assert.ok(result.size >= 44, name + ' has a full-size touch target');
+    colors.add(result.color);
+    await context.route(url, route => route.fulfill({contentType:'text/html',body:'<title>Destination</title>'}), {times:1});
+    const opened = context.waitForEvent('page', {timeout:8000});
+    if (input === 'keyboard') {
+      await globe.focus();
+      await page.keyboard.press('Enter');
+    } else if (input === 'touch') await globe.tap();
+    else await globe.click();
+    const tab = await opened;
+    await tab.waitForURL(url,{waitUntil:'domcontentloaded',timeout:8000});
+    assert.equal(await tab.title(),'Destination');
+    assert.equal(await tab.evaluate(()=>window.opener),null);
+    await tab.close();
+    await page.bringToFront();
+  }
+  assert.equal(colors.size,3,'all globe colors are distinct');
+}
+
 async function still(page, reason) {
   // Resize/intersection/media handlers may request one final static frame.
   await page.waitForTimeout(180);
@@ -152,6 +199,7 @@ try {
   assert.ok(results.desktop.changedFraction > .008, 'a real mouse drag visibly rotates the ring assembly, including with reduced motion enabled');
   await still(page, 'manual rotation settles back to a still reduced-motion scene');
 
+  await checkGlobes(page, 'mouse');
   await page.emulateMedia({reducedMotion: 'no-preference'});
   let before = await frames(page);
   await page.waitForFunction(count => document.querySelector('#reactor canvas').__qaFrames > count, before);
@@ -229,6 +277,8 @@ try {
   await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
   await touch.waitForTimeout(150);
   assert.ok(await touch.evaluate(() => scrollY) > scrollStart + 30, 'vertical swiping over the sphere scrolls the page');
+  await touch.locator('.dyson-orbit').scrollIntoViewIfNeeded();
+  await checkGlobes(touch,'touch');
   await touchContext.close();
 
   const fallbackContext = await browser.newContext({viewport: {width: 1440, height: 1000}, reducedMotion: 'reduce'});
@@ -254,6 +304,8 @@ try {
   const stillSvg = await fallback.locator('#reactor').innerHTML();
   await fallback.waitForTimeout(180);
   assert.equal(await fallback.locator('#reactor').innerHTML(), stillSvg, 'the standalone SVG has no animation loop');
+  await checkGlobes(fallback,'keyboard');
+  results.links = 'Three distinct destinations verified by mouse, touch, and keyboard with SVG fallback';
   await fallback.keyboard.press('Control+k');
   assert.equal(await fallback.locator('#terminal-dialog').evaluate(dialog => dialog.open), true, 'the rest of the portfolio remains interactive after renderer fallback');
   await fallbackContext.close();

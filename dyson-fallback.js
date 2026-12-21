@@ -49,7 +49,7 @@ export function mountDysonFallback(container) {
     const center = centerOf(points);
     const coords = points.map(p => { const q = project(p); return `${q.x.toFixed(2)},${q.y.toFixed(2)}`; }).join(' ');
     const fill = shade(base, normal, center, panel ? .38 : 1);
-    const edge = circuit ? '#98deee' : panel ? '#9cdae0' : inlay ? '#436575' : rim ? shade([66, 56, 39], normal, center, 1.3) : '#17232d';
+    const edge = circuit ? '#98deee' : panel ? '#9cdae0' : inlay ? '#436575' : rim ? shade([221, 181, 120], normal, center, 1.3) : '#17232d';
     const panelId = panel ? ` data-collector-panel="${++counts.collectorPanels}"` : '';
     const inlayId = inlay ? ` data-hull-inlay="${++counts.hullInlays}"` : '';
     faces.push({ depth: center.z + offset, svg: `<polygon data-orbital-band="${currentBand}"${panelId}${inlayId} points="${coords}" fill="${fill}" stroke="${edge}" stroke-width="${panel ? '.23' : circuit ? '.32' : rim ? '.36' : '.21'}"${panel ? ' stroke-opacity=".32"' : ''} stroke-linejoin="round"/>` });
@@ -65,14 +65,20 @@ export function mountDysonFallback(container) {
     const inner = ring.radius - ring.depth / 2;
     const outer = ring.radius + ring.depth / 2;
     const half = ring.width / 2;
+    const border = ringIndex % 2 ? [96,176,229] : [211,152,81];
     for (let i = 0; i < 112; i++) {
       const a = i / 112 * tau;
       const b = (i + 1) / 112 * tau;
-      surface(ring, a, b, outer, -half, half, false, [17 + i % 3, 25 + i % 3, 33 + i % 3]);
+      const sheen = Math.pow(.5 + .5 * Math.cos(a * 4 + ringIndex), 9);
+      surface(ring, a, b, outer, -half, half, false, [26+80*sheen, 69+98*sheen, 122+120*sheen]);
+      for (const side of [-1,1]) {
+        const z = side * half;
+        surface(ring, a, b, outer+.001, Math.min(z,z*.88), Math.max(z,z*.88), false, border, {offset:.008});
+      }
       surface(ring, a, b, inner, -half, half, true, [25, 29, 31]);
       for (const edge of [-1, 1]) {
         const p = [pointOnRing(ring, a, inner, half * edge), pointOnRing(ring, a, outer, half * edge), pointOnRing(ring, b, outer, half * edge), pointOnRing(ring, b, inner, half * edge)];
-        polygon(edge > 0 ? p : p.reverse(), [37, 31, 23], { rim: true });
+        polygon(edge > 0 ? p : p.reverse(), border, { rim: true });
       }
     }
 
@@ -84,17 +90,17 @@ export function mountDysonFallback(container) {
         const low = -half + .035 + row * (ring.width - .07) / 2;
         const high = low + (ring.width - .07) / 2 - .013;
         const tone = random(i + ringIndex * 78 + row * 19);
-        surface(ring, a, b, inner - .002, low, high, true, tone > .83 ? [75, 111, 115] : tone > .4 ? [28, 66, 77] : [17, 43, 54], { panel: true, offset: .001 });
+        surface(ring, a, b, inner - .002, low, high, true, tone > .83 ? [156, 222, 251] : tone > .4 ? [59, 148, 195] : [41, 85, 145], { panel: true, offset: .001 });
       }
       // Flat blue-steel side inlays and narrow circuits add surface detail
       // without extending beyond either edge of the clean orbital band.
       for (const edge of [-1, 1]) {
         const z = edge * half;
         const inlay = [pointOnRing(ring,a,inner+.014,z),pointOnRing(ring,a,outer-.014,z),pointOnRing(ring,b,outer-.014,z),pointOnRing(ring,b,inner+.014,z)];
-        polygon(edge > 0 ? inlay : inlay.reverse(), [24 + i % 4 * 3,43 + i % 5 * 2,55 + i % 4 * 3], {inlay:true, offset:.001});
+        polygon(edge > 0 ? inlay : inlay.reverse(), [42 + i % 4 * 6,87 + i % 5 * 4,140 + i % 4 * 8], {inlay:true, offset:.001});
         if ((i + ringIndex * 5) % 36 < 9) {
           const circuit = [pointOnRing(ring,a,ring.radius-.003,z),pointOnRing(ring,a,ring.radius+.003,z),pointOnRing(ring,b,ring.radius+.003,z),pointOnRing(ring,b,ring.radius-.003,z)];
-          polygon(edge > 0 ? circuit : circuit.reverse(), [88,167,192], {circuit:true, offset:.002});
+          polygon(edge > 0 ? circuit : circuit.reverse(), [177,229,255], {circuit:true, offset:.002});
         }
       }
     }
@@ -107,27 +113,11 @@ export function mountDysonFallback(container) {
     const radius = Math.sqrt((i + .5) / 150) * 65;
     return `<circle cx="${320 + Math.cos(a) * radius}" cy="${302 + Math.sin(a) * radius}" r="${.45 + i % 4 * .24}" fill="${i % 3 ? '#e49c39' : '#fffef2'}" opacity="${i % 3 ? '.13' : '.4'}"/>`;
   }).join('');
-  faces.push({ depth: 0, svg: `<g>${flames}<circle cx="320" cy="302" r="68" fill="url(#${id}-sun)"/><circle cx="320" cy="302" r="68" fill="none" stroke="#fff1b5" stroke-width=".8" opacity=".65"/>${granules}<path d="M222 302H418" stroke="url(#${id}-flare)" stroke-width="1" opacity=".5"/></g>` });
-
-  const satellitePositions = [{ x: -2.36, y: .89, z: .62, angle: -28 }, { x: 2.49, y: -.74, z: .24, angle: 26 }, { x: -.62, y: -2.4, z: -.4, angle: 68 }];
-  satellitePositions.forEach((position, index) => {
-    const q = project(position);
-    const cells = [-40, -34, -28, -22, -16, 16, 22, 28, 34, 40].map(x => `M${x}-9V9`).join('');
-    faces.push({ depth: position.z, svg: `<g transform="translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) rotate(${position.angle}) scale(${index === 2 ? '.46' : '.56'})">
-      <path d="M-16-4L-5-7m-11 11L-5 7M16-4L5-7m11 11L5 7M-15 0H15" fill="none" stroke="#b1bac0" stroke-width="1.4"/>
-      <path d="M-46-10h33v20h-33zM13-10h33v20H13z" fill="#152d42" stroke="#80aabf" stroke-width=".9"/>
-      <path d="${cells}M-46-3H-13m-33 6H-13M13-3H46M13 3H46" fill="none" stroke="#94b7c3" stroke-opacity=".52" stroke-width=".6"/>
-      <path d="M-46-10h33m26 20h33" fill="none" stroke="#bca579" stroke-width="1.2"/>
-      <rect x="-7" y="-10" width="14" height="20" rx="2" fill="url(#${id}-foil)" stroke="#d7c99e" stroke-width=".8"/>
-      <path d="M-6-8L4-4l-8 5 10 6M6-8L-4-4l8 5-10 6" fill="none" stroke="#fff0c5" stroke-opacity=".38" stroke-width=".55"/>
-      <path d="M-7-1H7v4H-7z" fill="#172334" stroke="#a9bacd" stroke-width=".5"/>
-      <circle cx="0" cy="1" r="2.3" fill="#bdf5ff"/><circle cx="0" cy="1" r="1" fill="#fff"/>
-      <path d="M-7-14Q0-25 7-14Q0-17-7-14Z" fill="#a5b4be" stroke="#e4edff" stroke-width=".7"/>
-      <path d="M0-16V-25M-5-15L0-22l5 7M5-9V-29M4-24h3" fill="none" stroke="#b5c6dd" stroke-width=".7"/><circle cx="5" cy="-29" r="1.1" fill="#c4eaff"/>
-      <path d="M-3 10L-5 17H5L3 10Z" fill="#89634a" stroke="#d4a777" stroke-width=".6"/>
-      <path d="M-3 18Q-1 24 0 29Q2 24 3 18Z" fill="url(#${id}-exhaust)"/>
-    </g>` });
-  });
+  const rays = Array.from({length: 96}, (_,i) => {
+    const length = 90 + random(i)*67;
+    return `<path transform="rotate(${i*3.75} 320 302)" d="M318 237L320 ${302-length}L322 237Z" fill="#ffba59" opacity="${.09+random(i+25)*.42}"/>`;
+  }).join('');
+  faces.push({ depth: 0, svg: `<g>${rays}${flames}<circle cx="320" cy="302" r="68" fill="url(#${id}-sun)"/><circle cx="320" cy="302" r="68" fill="none" stroke="#fff1b5" stroke-width=".8" opacity=".65"/>${granules}<path d="M222 302H418" stroke="url(#${id}-flare)" stroke-width="1" opacity=".5"/></g>` });
 
   container.dataset.reactor = 'dyson-sphere';
   container.dataset.architecture = 'orbital-rings';
@@ -140,18 +130,16 @@ export function mountDysonFallback(container) {
   container.dataset.sunGlow = '0.000';
   container.dataset.sunCoreX = '.5';
   container.dataset.sunCoreY = String(302 / 600);
-  container.dataset.satellites = String(satellitePositions.length);
+  container.dataset.satellites = String(container.parentElement.querySelectorAll('.light-globe').length);
   container.dataset.plasmaFlames = String(wisps.length);
   container.dataset.plasmaPlumes = String(wisps.length);
   container.setAttribute('aria-label', 'Static Dyson megastructure with five interlocking collector rings around a luminous star.');
-  container.innerHTML = `<svg data-visual="dyson-sphere" viewBox="0 0 640 600" width="100%" height="100%" role="img" aria-label="Dyson sphere: five sleek interlocking dark metal orbital bands with flush blue-steel inlays and icy blue inner collectors around a brilliant golden star, with small solar wisps and three detailed satellites">
+  container.innerHTML = `<svg data-visual="dyson-sphere" viewBox="0 0 640 600" width="100%" height="100%" role="img" aria-label="Dyson sphere: five luminous orbital bands and icy blue collectors around a golden star">
     <defs>
-      <radialGradient id="${id}-halo"><stop stop-color="#ffcf66" stop-opacity=".16"/><stop offset=".45" stop-color="#e7ae4a" stop-opacity=".055"/><stop offset="1" stop-color="#d49c4c" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}-halo"><stop stop-color="#ffcf66" stop-opacity=".44"/><stop offset=".45" stop-color="#e7ae4a" stop-opacity=".19"/><stop offset=".74" stop-color="#608eff" stop-opacity=".34"/><stop offset="1" stop-color="#d49c4c" stop-opacity="0"/></radialGradient>
       <radialGradient id="${id}-sun" cx="43%" cy="42%"><stop stop-color="#fffef2"/><stop offset=".45" stop-color="#fff7ce"/><stop offset=".76" stop-color="#ffe291"/><stop offset=".95" stop-color="#f9ba4d"/><stop offset="1" stop-color="#d1842c"/></radialGradient>
       <radialGradient id="${id}-corona"><stop offset=".28" stop-color="#fff0a4" stop-opacity=".33"/><stop offset=".53" stop-color="#ffd16c" stop-opacity=".16"/><stop offset=".76" stop-color="#f6aa3e" stop-opacity=".045"/><stop offset="1" stop-color="#d28a35" stop-opacity="0"/></radialGradient>
       <linearGradient id="${id}-flame" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff5c2" stop-opacity=".9"/><stop offset=".4" stop-color="#ffd075" stop-opacity=".7"/><stop offset="1" stop-color="#e78d31" stop-opacity="0"/></linearGradient>
-      <linearGradient id="${id}-foil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dcc58c"/><stop offset=".3" stop-color="#79603a"/><stop offset=".56" stop-color="#b9a474"/><stop offset="1" stop-color="#66553b"/></linearGradient>
-      <linearGradient id="${id}-exhaust" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8fbff" stop-opacity=".8"/><stop offset=".25" stop-color="#76d9ff" stop-opacity=".5"/><stop offset="1" stop-color="#758cf5" stop-opacity="0"/></linearGradient>
       <linearGradient id="${id}-flare"><stop stop-color="#ffdf88" stop-opacity="0"/><stop offset=".5" stop-color="#fff8d7"/><stop offset="1" stop-color="#ffdf88" stop-opacity="0"/></linearGradient>
     </defs>
     <style>[data-sun-proximity]{transition:opacity .18s ease}@media(prefers-reduced-motion:reduce){[data-sun-proximity]{transition:none}}</style>

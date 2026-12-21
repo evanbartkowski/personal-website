@@ -58,13 +58,10 @@ export function mountReactor(container, { onStatus } = {}) {
     if (hardware) hardwareMaterials.push(value);
     return value;
   };
-  const darkMetal = material({ color: 0x293b49, metalness: .87, roughness: .3 });
-  const trimMetal = material({ color: 0x708c9e, metalness: .9, roughness: .24 });
-  const brass = material({ color: 0x9d7851, metalness: .88, roughness: .3 });
-  const black = material({ color: 0x101c2a, metalness: .84, roughness: .36 });
-  const hullInlay = material({ color: 0x26404f, emissive: 0x102637, emissiveIntensity: .2, metalness: .87, roughness: .3 });
+  const trimMetal = material({ color: 0xa4d8ff, emissive: 0x519fff, emissiveIntensity: .56, metalness: .7, roughness: .24 });
+  const brass = material({ color: 0xffdead, emissive: 0xffaa45, emissiveIntensity: .64, metalness: .65, roughness: .3 });
+  const hullInlay = material({ color: 0x5485b3, emissive: 0x194b76, emissiveIntensity: .59, metalness: .87, roughness: .3 });
   const navigationLight = material({ color: 0x8de9ff, emissive: 0x42c3ed, emissiveIntensity: .95, metalness: .55, roughness: .2 }, false);
-  const phosphor = material({ color: 0x9edbf2, emissive: 0x4aa9ce, emissiveIntensity: .8, metalness: .45, roughness: .29 }, false);
   const mesh = (geometry, surface, parent = machine) => {
     const object = new THREE.Mesh(geometry, surface);
     parent.add(object);
@@ -98,6 +95,49 @@ export function mountReactor(container, { onStatus } = {}) {
     geometry.computeVertexNormals();
     return geometry;
   }
+  // Anodised sapphire with a narrow illuminated bevel. Reflections are
+  // evaluated in view space while the gold engravings rotate with the hull.
+  function enamel(width, index) {
+    const finish = new THREE.ShaderMaterial({
+      uniforms: { halfWidth: { value: width / 2 }, band: { value: index } },
+      vertexShader: `
+        varying vec3 local, n, eye;
+        void main() {
+          vec4 v = modelViewMatrix * vec4(position, 1.);
+          local = position;
+          n = normalMatrix * normal;
+          eye = -v.xyz;
+          gl_Position = projectionMatrix * v;
+        }`,
+      fragmentShader: `
+        varying vec3 local, n, eye;
+        uniform float halfWidth, band;
+        void main() {
+          vec3 N = normalize(n), V = normalize(eye);
+          vec3 R = reflect(-V, N);
+          float fresnel = pow(max(0.,1. - abs(dot(N, V))), 2.);
+          float az = atan(local.y,local.x);
+          float edge = abs(local.z) / halfWidth;
+          float bevel = smoothstep(.76, .94, edge);
+          float light = dot(R, normalize(vec3(-.56,.83,.15)));
+          float sweep = exp(-8. * abs(light - .24));
+          float glint = pow(max(0.,dot(R,normalize(vec3(.4,-.85,.64)))),8.);
+          float inlay = smoothstep(.91,.99,cos(az * 72.));
+          float rail = 1. - smoothstep(.0,.085,abs(edge - .53));
+          vec3 pearl = vec3(.51,.84,1.);
+          vec3 metal = mix(vec3(.025,.065,.17),vec3(.15,.31,.48),.48+.48*R.y);
+          metal += vec3(.19,.29,.50)*fresnel + pearl*sweep*.72;
+          metal += vec3(1.,.75,.47)*glint*.85;
+          metal += (.12*inlay + rail * (.2+.13*sin(az*9.+band))) * pearl;
+          vec3 rim = mix(vec3(.97,.64,.29),pearl,mod(band,2.));
+          rim *= .60 + .36*sin(az*4.+band) + sweep + glint;
+          gl_FragColor = vec4(mix(metal, rim+.2*metal, bevel), 1.);
+        }`,
+      toneMapped: false,
+    });
+    hardwareMaterials.push(finish);
+    return finish;
+  }
   const transform = new THREE.Object3D();
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const orbitals = [];
@@ -108,8 +148,8 @@ export function mountReactor(container, { onStatus } = {}) {
     { radius: 2.09, width: .29, rotation: [-.50,-.63,-.48], speed: -.006 },
     { radius: 2.23, width: .28, rotation: [.35,-.40,.80], speed: .0045 },
   ];
-  const collectorSurface = material({ color: 0x488ca8, emissive: 0x1e5870, emissiveIntensity: .55, metalness: .7, roughness: .24 });
-  const collectorGlint = material({ color: 0x98d6de, emissive: 0x246275, emissiveIntensity: .45, metalness: .62, roughness: .3 });
+  const collectorSurface = material({ color: 0x629dca, emissive: 0x216fb0, emissiveIntensity: .75, metalness: .7, roughness: .24 });
+  const collectorGlint = material({ color: 0xffefdc, emissive: 0x86eaff, emissiveIntensity: .45, metalness: .62, roughness: .3 });
   let collectorCount = 0, inlayCount = 0;
   for (const [orbitalIndex, spec] of orbitalSpecs.entries()) {
     const mount = new THREE.Group();
@@ -117,15 +157,15 @@ export function mountReactor(container, { onStatus } = {}) {
     const ring = new THREE.Group();
     mount.add(ring);
     machine.add(mount);
-    mesh(orbitalBeam(spec.radius, .112, spec.width), orbitalIndex % 2 ? black : darkMetal, ring);
+    mesh(orbitalBeam(spec.radius, .112, spec.width), enamel(spec.width, orbitalIndex), ring);
     // Beveled borders and inlaid circuits stay inside the hull's radial profile.
     for (const sign of [-1, 1]) {
-      const lip = torus(spec.radius + .038, .008, brass, ring);
+      const lip = torus(spec.radius + .038, .011, brass, ring);
       lip.position.z = sign * (spec.width / 2 - .013);
-      const innerLip = torus(spec.radius - .040, .004, trimMetal, ring);
+      const innerLip = torus(spec.radius - .040, .008, trimMetal, ring);
       innerLip.position.z = sign * (spec.width / 2 - .005);
       for (let track = 0; track < 2; track++) {
-        const trace = torus(spec.radius + .002, .003, navigationLight, ring, Math.PI * .23);
+        const trace = torus(spec.radius + .002, .008, navigationLight, ring, Math.PI * .23);
         trace.position.z = sign * (spec.width / 2 - .002);
         trace.rotation.z = track * Math.PI + orbitalIndex * .47 + sign * .24;
       }
@@ -192,7 +232,20 @@ export function mountReactor(container, { onStatus } = {}) {
       uniform float uTime; uniform float uGlow; varying vec3 vPosition; varying vec3 vNormal;
       float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
-      void main(){vec3 p=vPosition*10.;p.y+=uTime*.22;float n=noise(p)*.55+noise(p*2.7+uTime*.13)*.3+noise(p*7.)*.15;float filaments=pow(abs(sin((vPosition.y+n*.15)*38.+uTime*.24)),8.);float center=pow(max(vNormal.z,0.),.7);vec3 deep=vec3(.74,.13,.025),orange=vec3(1.,.46,.07),gold=vec3(1.,.87,.5),white=vec3(1.,.98,.88);vec3 col=mix(deep,orange,smoothstep(.12,.5,n));col=mix(col,gold,smoothstep(.4,.8,n));col=mix(col,white,center*.65+n*.23);col+=filaments*vec3(.15,.09,.025);gl_FragColor=vec4(col*(1.42+uGlow*.13),1.);}`,
+      void main(){
+        float t=uTime*.09;
+        vec3 p=vPosition*4.6;
+        vec3 flow=vec3(noise(p+t),noise(p.yzx-t),noise(p.zxy+t*.7));
+        vec3 q=p+1.45*flow;
+        float swirls=noise(q*1.8+t)*.54 + noise(q*4.7-t)*.27 + noise(q*11.+flow)*.19;
+        float veins=pow(1.-abs(2.*swirls-1.),6.);
+        float face=clamp(normalize(vNormal).z,0.,1.);
+        float heat=clamp(face*.54 + swirls*.8 + veins*.14 + uGlow*.16,0.,1.);
+        vec3 col=mix(vec3(1.,.27,.08),vec3(1.,.75,.33),smoothstep(.22,.73,heat));
+        col=mix(col, vec3(1.,.995,.93),smoothstep(.67,1.,heat));
+        col+=vec3(.21,.46,.56)*pow(1.-face,3.);
+        gl_FragColor=vec4(col,1.);
+      }`,
     toneMapped: false,
   }));
   const prominences = new THREE.Group();
@@ -251,101 +304,82 @@ export function mountReactor(container, { onStatus } = {}) {
   }
   container.dataset.plasmaPlumes = String(wispCount);
 
-  const glowCanvas = document.createElement('canvas');
-  let corona;
-  glowCanvas.width = glowCanvas.height = 128;
-  const glowContext = glowCanvas.getContext('2d');
-  if (glowContext) {
-    const gradient = glowContext.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gradient.addColorStop(0, 'rgba(255,245,206,.78)');
-    gradient.addColorStop(.16, 'rgba(255,210,126,.39)');
-    gradient.addColorStop(.35, 'rgba(255,181,76,.13)');
-    gradient.addColorStop(.66, 'rgba(255,156,53,.025)');
-    gradient.addColorStop(1, 'rgba(255,156,53,0)');
-    glowContext.fillStyle = gradient;
-    glowContext.fillRect(0, 0, 128, 128);
-    const glowTexture = new THREE.CanvasTexture(glowCanvas);
-    corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, transparent: true, opacity: .69, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    corona.scale.set(4.8, 4.8, 1);
-    machine.add(corona);
-  }
-  // A very short optical streak belongs to the star, and never extends across
-  // the page. Its plane stays behind the foreground bands for proper occlusion.
-  const flare = mesh(new THREE.PlaneGeometry(3.5, .6), new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
-    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec2 vUv;void main(){vec2 p=vUv-.5;float ray=exp(-abs(p.y)*160.)*exp(-abs(p.x)*7.);float halo=exp(-dot(p*vec2(4.,2.),p*vec2(4.,2.))*13.);gl_FragColor=vec4(1.,.76,.36,ray*.16+halo*.045);}',
-  }));
-  flare.position.z = -.38;
-  const outerTrack = new THREE.Group();
-  outerTrack.rotation.set(.75, -.42, -.18);
-  machine.add(outerTrack);
+  // A billboard at the star's depth lets the foreground collectors eclipse
+  // individual rays. Reuse the star clock and glow, without a bloom pass.
+  const corona = mesh(new THREE.PlaneGeometry(5.9, 5.9), new THREE.ShaderMaterial({
+    uniforms: sunUniforms, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, toneMapped: false,
+    vertexShader: `
+      varying vec2 p;
+      void main(){
+        p = position.xy;
+        vec4 center = modelViewMatrix[3];
+        gl_Position = projectionMatrix * (center + vec4(p,0.,0.));
+      }`,
+    fragmentShader: `
+      varying vec2 p;
+      uniform float uTime, uGlow;
+      void main(){
+        float r=length(p);
+        if(r>2.94 || r<.65) discard;
+        float d=max(0.,r-.68);
+        float a=atan(p.y,p.x), t=uTime*.19;
+        float theta=a+.046*sin(a*6.+t+d*4.)+.032*sin(13.*a-t*.9);
+        float rays=.5+.5*sin(39.*theta+t+2.*sin(17.*a-t));
+        rays*=.62+.38*sin(57.*theta-t*1.7);
+        float fan=.55+.28*sin(7.*a+t)+.17*sin(22.*theta-t);
+        float flame=exp(-d*(5.9-3.1*fan))*(.46+.71*rays);
+        vec3 amber=vec3(1.,.55,.18);
+        vec3 plasma=amber*(flame+.23*exp(-d*1.88)) + vec3(1.,.88,.59)*exp(-d*19.);
+        float spikes=exp(-abs(p.y)*68.)*.42 + exp(-abs(p.x)*65.)*.19;
+        plasma += vec3(1.,.87,.64)*spikes*exp(-d*1.45);
+        float dust=.34+.13*sin(8.*a+t+d*5.)+.1*sin(16.*theta-t);
+        vec3 haze=mix(vec3(.09,.37,.78),vec3(.40,.26,.84),.5+.5*sin(a*3.-t*.34));
+        plasma+=haze*dust*exp(-2.8*pow(abs(r-1.91),2.));
+        plasma*=1.-smoothstep(2.16,2.94,r);
+        gl_FragColor=vec4(plasma*(1.+uGlow*.52),1.);
+      }`,
+  }), scene);
+  container.dataset.satellites = String(container.parentElement.querySelectorAll('.light-globe').length);
 
-  const satellites = [];
-  const foil = material({ color: 0xd4a653, metalness: .72, roughness: .47, flatShading: true });
-  const solar = material({ color: 0x194bb0, emissive: 0x102c74, emissiveIntensity: .2, metalness: .62, roughness: .32 });
-  const satelliteGeometry = new THREE.CylinderGeometry(.092, .08, .18, 8);
-  const busEdges = new THREE.EdgesGeometry(satelliteGeometry);
-  const busEdgeMaterial = new THREE.LineBasicMaterial({ color: 0xffd39b, transparent: true, opacity: .55 });
-  const solarGeometry = new THREE.BoxGeometry(.3, .175, .014);
-  const solarLines = [];
-  for (const y of [-.0875, 0, .0875]) solarLines.push(new THREE.Vector3(-.15,y,.009),new THREE.Vector3(.15,y,.009));
-  for (let cell = 0; cell <= 6; cell++) {const x = -.15 + cell * .05;solarLines.push(new THREE.Vector3(x,-.0875,.009),new THREE.Vector3(x,.0875,.009));}
-  const solarGrid = new THREE.BufferGeometry().setFromPoints(solarLines);
-  const cellMaterial = new THREE.LineBasicMaterial({ color: 0xc1d8ff, transparent: true, opacity: .67 });
-  const dishGeometry = new THREE.LatheGeometry([new THREE.Vector2(0,-.025),new THREE.Vector2(.018,-.023),new THREE.Vector2(.037,-.014),new THREE.Vector2(.059,.003)], 16);
-  const dishMaterial = material({ color: 0xc2cbd9, metalness: .9, roughness: .24, side: THREE.DoubleSide });
-  const engineGeometry = new THREE.CylinderGeometry(.024,.037,.055,10,1,true);
-  const enginePlumeGeometry = new THREE.ConeGeometry(.024,.2,9,1,true);
-  enginePlumeGeometry.translate(0,-.1,0);
-  const enginePlume = new THREE.MeshBasicMaterial({color:0x78d9ff,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-  const satelliteCount = 3;
-  for (let index = 0; index < satelliteCount; index++) {
-    const satellite = new THREE.Group();
-    satellite.scale.setScalar(.63);
-    const bus = mesh(satelliteGeometry, foil, satellite);
-    bus.add(new THREE.LineSegments(busEdges,busEdgeMaterial));
-    const belt = mesh(new THREE.CylinderGeometry(.094,.094,.028,8), darkMetal, satellite);belt.position.y = .015;
-    const panelPivots = [];
-    for (const sign of [-1, 1]) {
-      const hinge = new THREE.Group();hinge.position.x = sign * .105;hinge.rotation.y = sign * .16;satellite.add(hinge);
-      const wing = mesh(solarGeometry, solar, hinge);wing.position.x = sign * .19;
-      wing.add(new THREE.LineSegments(solarGrid,cellMaterial));
-      panelPivots.push({group:hinge,sign});
+  // Streams of starlight skim the collectors. Pack the individual threads
+  // into a single draw call and let the hull occlude their far sides.
+  const paths = [], light = [];
+  for (let strand = 0; strand < 8; strand++) {
+    const angle = new THREE.Euler(.62 + (strand % 3) * .7, strand * .31, .83 * strand);
+    const color = new THREE.Color(strand % 2 ? 0x8ddaff : 0xffd68f);
+    const radius = strand < 4 ? 2.34 + strand * .055 : 1.05 + (strand - 4) * .12;
+    for (let i = 0; i < 120; i++) {
+      for (const step of [i, i+1]) {
+        const phase = step / 120;
+        const a = phase * Math.PI * 1.42 + strand * 2.3;
+        const r = radius + Math.sin(a*3. + strand) * .038;
+        const p = new THREE.Vector3(Math.cos(a)*r, Math.sin(a)*r, .13*Math.sin(a*2)).applyEuler(angle);
+        paths.push(p.x,p.y,p.z);
+        const k = Math.sin(Math.PI*phase) * (.23 + .36*Math.pow(.5+.5*Math.cos(a*7),14));
+        light.push(color.r*k, color.g*k, color.b*k);
+      }
     }
-    const struts = [
-      new THREE.Vector3(-.08,0,0),new THREE.Vector3(-.16,0,0),new THREE.Vector3(.08,0,0),new THREE.Vector3(.16,0,0),
-      new THREE.Vector3(0,.08,0),new THREE.Vector3(0,.3,.025),new THREE.Vector3(0,.3,.025),new THREE.Vector3(.035,.29,.025),
-      new THREE.Vector3(.055,.07,.035),new THREE.Vector3(.08,.22,.035),
-      new THREE.Vector3(-.035,.1,.02),new THREE.Vector3(-.035,.16,.08),
-      new THREE.Vector3(-.075,.145,.08),new THREE.Vector3(-.035,.18,.14),new THREE.Vector3(.005,.145,.08),new THREE.Vector3(-.035,.18,.14),
-    ];
-    lineSegments(struts,0xd9b889,.7,satellite);
-    const dish = new THREE.Group();dish.position.set(-.035,.145,.08);dish.rotation.x = Math.PI / 2;satellite.add(dish);
-    mesh(dishGeometry,dishMaterial,dish);
-    const feed = mesh(new THREE.SphereGeometry(.009,6,4),phosphor,satellite);feed.position.set(-.035,.18,.14);
-    const eye = mesh(new THREE.CylinderGeometry(.024, .024, .022, 10), phosphor, satellite);
-    eye.rotation.x = Math.PI / 2;
-    eye.position.set(0,-.02,.095);
-    const radiator = mesh(new THREE.BoxGeometry(.075,.13,.012),black,satellite);radiator.position.z = -.095;
-    const nozzle = mesh(engineGeometry,brass,satellite);nozzle.position.y = -.118;
-    const plume = mesh(enginePlumeGeometry,enginePlume,satellite);plume.position.y = -.147;
-    outerTrack.add(satellite);
-    satellites.push({ group: satellite, phase: index * Math.PI * 2 / satelliteCount, radius: index % 3 === 0 ? 2.59 : 2.50, speed: .038 + index % 3 * .009, panelPivots, dish, plume });
   }
-  container.dataset.satellites = String(satellites.length);
+  const streamGeometry = new THREE.BufferGeometry();
+  streamGeometry.setAttribute('position',new THREE.Float32BufferAttribute(paths,3));
+  streamGeometry.setAttribute('color',new THREE.Float32BufferAttribute(light,3));
+  const streams = new THREE.LineSegments(streamGeometry,new THREE.LineBasicMaterial({
+    transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, vertexColors:true, opacity:.64, toneMapped:false
+  }));
+  machine.add(streams);
 
-  const photonPositions = new Float32Array(210 * 3);
-  for (let index = 0; index < 210; index++) {
+  const photonPositions = new Float32Array(420 * 3);
+  for (let index = 0; index < 420; index++) {
     const a = index * 2.399963;
-    const radius = .95 + (index * 37 % 100) / 100 * .55;
-    const y = (index / 209 * 2 - 1) * radius;
+    const radius = .80 + (index * 37 % 100) / 100 * 1.73;
+    const y = (index / 419 * 2 - 1) * radius;
     const r = Math.sqrt(Math.max(0, radius * radius - y * y));
     photonPositions.set([Math.cos(a) * r, y, Math.sin(a) * r], index * 3);
   }
   const photonGeometry = new THREE.BufferGeometry();
   photonGeometry.setAttribute('position', new THREE.BufferAttribute(photonPositions, 3));
-  const photons = new THREE.Points(photonGeometry, new THREE.PointsMaterial({ color: 0xffd69a, size: .011, transparent: true, opacity: .30, depthWrite: false }));
+  const photons = new THREE.Points(photonGeometry, new THREE.PointsMaterial({ color: 0xffefd3, size: .018, transparent: true, opacity: .61, blending: THREE.AdditiveBlending, depthWrite: false }));
   machine.add(photons);
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -389,10 +423,7 @@ export function mountReactor(container, { onStatus } = {}) {
     if (Math.abs(sunGlow - target) < .001) sunGlow = target;
     sunUniforms.uGlow.value = sunGlow;
     sunLight.intensity = 17 + sunGlow * 4;
-    if (corona) {
-      corona.material.opacity = .69 + sunGlow * .24;
-      corona.scale.set(4.8 + sunGlow * .55, 4.8 + sunGlow * .55, 1);
-    }
+    corona.position.copy(corePosition);
     container.dataset.sunGlow = sunGlow.toFixed(3);
     container.dataset.sunCoreX = cx.toFixed(4);
     container.dataset.sunCoreY = cy.toFixed(4);
@@ -408,6 +439,7 @@ export function mountReactor(container, { onStatus } = {}) {
     animation = 0;
     if (disposed || lost) return;
     const active = !isPaused() && inView && !document.hidden;
+    if (active !== container.hasAttribute('data-orbiting')) container.toggleAttribute('data-orbiting', active);
     const timestamp = typeof time === 'number' && Number.isFinite(time) ? time : performance.now();
     if (active && lastTime && timestamp - lastTime < 16) { schedule(); return; }
     const delta = active && lastTime ? Math.min((timestamp - lastTime) / 1000, .06) : 0;
@@ -423,18 +455,10 @@ export function mountReactor(container, { onStatus } = {}) {
       orbital.group.rotation.z = elapsed * orbital.speed;
       orbital.mount.rotation.y = orbital.base[1] + Math.sin(elapsed * .016) * .035;
     }
+    streams.rotation.z = elapsed * .063;
     photons.rotation.y = -elapsed * .055;
     collectorGlint.emissiveIntensity = .42 + Math.sin(elapsed * .5) * .06;
-    for (const satellite of satellites) {
-      const angle = satellite.phase + elapsed * satellite.speed;
-      satellite.group.position.set(Math.cos(angle) * satellite.radius, Math.sin(angle) * satellite.radius, .02);
-      satellite.group.rotation.z = angle + Math.PI / 2;
-      satellite.group.rotation.y = Math.sin(elapsed * .16 + satellite.phase) * .18;
-      satellite.group.rotation.x = Math.cos(satellite.phase) * .12;
-      for (const pivot of satellite.panelPivots) pivot.group.rotation.y = pivot.sign * (.16 + Math.sin(elapsed * .23 + satellite.phase) * .28);
-      satellite.dish.rotation.x = Math.PI / 2 + Math.sin(elapsed * .19 + satellite.phase) * .16;
-      satellite.plume.scale.y = .73 + Math.sin(elapsed * 2.2 + satellite.phase) * .2;
-    }
+
     updateSunGlow(delta, active);
     renderer.render(scene, camera);
     if (active) schedule();
@@ -456,7 +480,7 @@ export function mountReactor(container, { onStatus } = {}) {
     }
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.position.z = 9.7 * Math.max(1, .95 / camera.aspect);
+    camera.position.z = 10.05 * height / Math.min(width, Math.max(1, height - 72));
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     inView = isElementInViewport();
@@ -541,6 +565,7 @@ export function mountReactor(container, { onStatus } = {}) {
   function cleanup() {
     if (cleaned) return;
     cleaned = true;
+    container.removeAttribute('data-orbiting');
     cancelAnimationFrame(animation);
     animation = 0;
     resizeObserver?.disconnect();
