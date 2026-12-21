@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="/navigation-layout.css" />
   <link rel="stylesheet" href="/terminal-experience.css" />
   <link rel="stylesheet" href="/footer.css" />
+  <link rel="stylesheet" href="/panel-glow.css" />
   <link rel="stylesheet" href="/palette-depth.css" />
   <link rel="stylesheet" href="/visitor-map.css" />
   <link rel="stylesheet" href="/portfolio.css" />
@@ -62,7 +63,7 @@
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="/">Home</a><a href="/about.html">About</a><a href="/experience.html" aria-current="page">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html">Projects</a><a href="/blog.html">Blog</a></nav>
   <main id="main">
     <section id="background" class="background-section section-wrap" aria-labelledby="background-title">
-      <div class="section-heading background-heading reveal"><div><h1 id="background-title">Experience</h1></div><nav class="experience-index" aria-label="On this page"><a href="#journey">Timeline <span aria-hidden="true">↓</span></a><a href="#education">Education <span aria-hidden="true">↓</span></a><a href="#skill-map">Skill map <span aria-hidden="true">↓</span></a><a href="#toolkit">Skills <span aria-hidden="true">↓</span></a></nav></div>
+      <div class="section-heading background-heading reveal"><div><h1 id="background-title">Experience</h1></div><nav class="experience-index" aria-label="On this page"><a href="#journey">Timeline <span aria-hidden="true">↓</span></a><a href="#education">Education <span aria-hidden="true">↓</span></a><a href="#skill-map">Skills Tree <span aria-hidden="true">↓</span></a></nav></div>
       <div class="background-grid">
         <div class="career-path">
         <div class="professional-record reveal">
@@ -128,13 +129,9 @@
     </section>
     <section id="toolkit" class="toolkit-section section-wrap" aria-labelledby="toolkit-title">
       <div class="atlas-section" id="skill-map">
-        <div class="atlas-head"><h2>Skill map</h2><p>Choose a field and a star to see where I’ve used it.</p></div>
-        <div id="skill-chart"></div>
-      </div>
-      <details class="skills-disclosure">
-        <summary><h2 id="toolkit-title">Skills</h2><span class="skills-count">72 skills <span aria-hidden="true">&middot;</span> 8 disciplines</span><span class="skills-chevron" aria-hidden="true"></span></summary>
-        <p class="skills-intro">Technologies and engineering methods applied across my professional work, coursework, and projects.</p>
-        <div class="skills-catalog">
+        <div class="atlas-head"><h2 id="toolkit-title">Skills Tree</h2><p>Choose a star to see where I’ve used a skill. Drag to pan or select a constellation to zoom.</p></div>
+        <div id="skill-chart">
+          <div class="skills-catalog">
 <!-- skills:start -->
 <article class="skill-domain toolkit-item reveal"><div class="skill-domain-head"><h3>Security engineering</h3></div><p class="skill-domain-context">Detection, visibility, and defensive controls in enterprise environments.</p><ul class="skill-list"><li>SIEM integration</li><li>EDR deployment</li><li>Security log analysis</li><li>Vulnerability assessment</li><li>Firewall tuning</li><li>IDS tuning</li><li>Honeypot configuration</li><li>Security workflow automation</li><li>Client onboarding</li><li>Platform configuration</li></ul><div class="skill-evidence"><span>APPLIED IN</span><a href="/experience.html#background">CyberMaxx <span aria-hidden="true">↗</span></a></div></article>
 <article class="skill-domain toolkit-item reveal"><div class="skill-domain-head"><h3>Security platforms &amp; cloud</h3></div><p class="skill-domain-context">Security platforms used at work, plus Google Cloud architecture certification.</p><ul class="skill-list"><li>SentinelOne</li><li>CrowdStrike</li><li>Elastic</li><li>Devo</li><li>LevelBlue</li><li>OSSIM</li><li>Greenbone</li><li>Canary</li><li>FortiGate</li><li>Google Cloud</li></ul><div class="skill-evidence"><span>APPLIED IN</span><a href="/experience.html#background">CyberMaxx · Cloud Architect credential <span aria-hidden="true">↗</span></a></div></article>
@@ -145,8 +142,9 @@
 <article class="skill-domain toolkit-item reveal"><div class="skill-domain-head"><h3>Graphics &amp; game systems</h3></div><p class="skill-domain-context">Real-time graphics, environmental audio, and interconnected game mechanics.</p><ul class="skill-list"><li>Three.js</li><li>HTML5 Canvas</li><li>Web Audio</li><li>Pygame</li><li>OpenCV</li><li>Camera systems</li><li>Enemy simulation</li><li>Run-based progression</li><li>Collection systems</li></ul><div class="skill-evidence"><span>APPLIED IN</span><a href="/projects.html">DREADRAIL · Seven Seas · Starlight Fishing <span aria-hidden="true">↗</span></a></div></article>
 <article class="skill-domain toolkit-item reveal"><div class="skill-domain-head"><h3>Desktop &amp; application state</h3></div><p class="skill-domain-context">Native interfaces, simulation logic, and durable application data.</p><ul class="skill-list"><li>Tkinter</li><li>Native desktop interfaces</li><li>Save / load systems</li><li>Persistent state</li><li>Save slots</li><li>Simulation logic</li><li>World maps</li><li>Windows packaging</li></ul><div class="skill-evidence"><span>APPLIED IN</span><a href="/projects.html">Small Hours · Seven Seas <span aria-hidden="true">↗</span></a></div></article>
 <!-- skills:end -->
+          </div>
         </div>
-      </details>
+      </div>
     </section>
   </main>
 <footer id="contact" class="site-footer section-wrap" aria-labelledby="footer-contact-title">

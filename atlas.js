@@ -1,3 +1,4 @@
+import { mountSkills } from './skills-tree.js';
 // Positions are authored in chart coordinates. The marks are native buttons,
 // so keyboard, touch and pointer users all get the same evidence and links.
 function showSelection(container,event) {
@@ -26,33 +27,12 @@ const proof = {
   mma: ['MMA Cipher prepares fighter and event data with Python and Flask, then publishes static pages through Firebase Hosting.',projects+'#mma','MMA Cipher'],
   site: ['This portfolio uses semantic HTML, CSS and JavaScript for its layouts, celestial scenes and interactive tools.',git,'Portfolio code'],
 };
-const fields = [
- ['Cybersecurity', [['SIEM','security'],['EDR','security'],['Elastic','security','elasticsearch'],['Greenbone','defense'],['SentinelOne','security'],['CrowdStrike','security']]],
- ['Software engineering', [['Linux','linux','linux'],['POSIX threads','linux'],['Scheduling','linux'],['FUSE','linux'],['Tkinter','desk'],['Save systems','desk']]],
- ['AI & machine learning', [['TensorFlow','ml','tensorflow'],['PyTorch','ml','pytorch'],['Neural nets','ml'],['NLP','ml'],['Graph models','research'],['Adaptation','research']]],
- ['Cloud computing', [['Google Cloud','cloud','googlecloud'],['Firebase','save','firebase'],['Hosting','mma'],['Cloud saves','save'],['Authentication','save'],['Architecture','cloud']]],
- ['Networking & infrastructure', [['Firewalls','defense'],['IDS','defense'],['FortiGate','security'],['Network+','network'],['Honeypots','defense'],['Canary','security']]],
- ['Game development', [['Three.js','rail','threejs'],['Canvas','water'],['Pygame','seas'],['OpenCV','seas','opencv'],['Web Audio','water'],['Camera','rail']]],
- ['Web development', [['React','web','react'],['Flask','mma','flask'],['HTML','site','html5'],['CSS','site','css3'],['UI state','web'],['Local storage','web']]],
- ['Programming languages', [['Python','seas','python'],['C','linux','c'],['C++','degree','cplusplus'],['Java','degree','java'],['JavaScript','site','javascript'],['TypeScript','web','typescript'],['R','degree'],['x86 assembly','degree']]],
-];
-const patterns = [
- [[14,37],[35,18],[53,41],[84,25],[72,70],[31,77]],
- [[14,21],[35,42],[68,19],[86,46],[58,77],[19,70]],
- [[14,53],[37,22],[58,46],[85,18],[79,76],[41,72]],
- [[16,67],[31,29],[57,18],[84,41],[62,60],[39,78]],
- [[13,34],[39,19],[50,53],[81,27],[84,73],[26,74]],
- [[14,27],[31,60],[50,38],[71,16],[86,58],[55,77]],
- [[14,52],[32,23],[57,31],[83,19],[76,68],[35,78]],
- [[13,18],[37,40],[61,17],[86,32],[87,69],[57,79],[18,71],[60,51]],
-];
-const routes = ['0123425','0123415','0124523','0123451','0123425','0123452','0123450','0123475671'];
 // Smaller asterisms occupy separate parts of the personal chart.
 const regions = [
  ['Work',18,7, [[10,24,'CyberMaxx',...proof.security],[24,18,'Lighting design','As a student lighting manager at UMBC, I led more than 30 staff and designed lighting for large events.',work+'#earlier','Earlier roles'],[32,33,'Nature education','At Ward YMCA I taught ecology, wildlife and conservation to more than 200 children.',work+'#earlier','Earlier roles']]],
  ['Education',61,6, [[48,24,'UMBC','I completed my computer science degree at UMBC in 2025, with a focus on AI and machine learning.',education,'Education'],[63,16,'Georgia Tech','I’m pursuing a master’s in cybersecurity, specializing in information security.',education,'Graduate studies'],[78,27,'AI4ALL','I completed AI4ALL Ignite in September 2024.',documents,'Learning records']]],
  ['Projects',80,38, [[90,49,'Starlight Fishing',...proof.water],[74,57,'MMA Cipher',...proof.mma],[62,44,'Small Hours',...proof.desk],[51,57,'Seven Seas',...proof.seas]]],
- ['Interests',19,55, [[11,44,'Wrestling','I joined the wrestling team at Patterson Mill. Two photographs from those years appear in my story.',about,'Personal story'],[29,46,'Volleyball','I played volleyball alongside wrestling and programming in high school.',about,'Personal story'],[40,64,'Early curiosity','As a kid, I pictured myself uncovering fossils. Later, a Java class changed what I wanted to explore.',about,'How I got started']]],
+ ['Interests',19,55, [[11,44,'Wrestling','I joined the wrestling team at Patterson Mill.',about,'Personal story'],[29,46,'Volleyball','I played volleyball alongside wrestling and programming in high school.',about,'Personal story'],[40,64,'Early curiosity','As a kid, I pictured myself uncovering fossils. Later, a Java class changed what I wanted to explore.',about,'About me']]],
  ['Credentials',24,92, [[12,81,'Security+', 'My first CompTIA security certification was issued in March 2025.',documents,'View credentials'],[25,70,'Google Cloud',...proof.cloud],[38,83,'Microsoft Purview','I earned Microsoft’s Information Security Administrator Associate credential in December 2026.', '/blog/microsoft-information-security-administrator.html','SC-401 study hub']]],
  ['Creative work',72,93, [[54,77,'DREADRAIL',...proof.rail],[68,68,'JinxKiss',...proof.web],[75,83,'Jurassic Domination','I’m prototyping species behavior, predator sensing and procedural territory maps.',projects+'#jurassic','Project overview'],[89,74,'Portfolio',...proof.site]]],
 ];
@@ -158,31 +138,7 @@ function personal(host) {
   nav.firstChild.click();
   host.onclick=e=>{if(e.target.closest('button'))showSelection(host,e)};
 }
-function skills(host) {
-  const {plane,links,note}=chart(host);
-  const menu=node('div','field-index');
-  host.prepend(menu);
-  fields.forEach(([category,items],i)=>{
-    const tab=node('button','',category);
-    tab.onclick=()=>{
-      select(tab);
-      plane.replaceChildren(links);
-      links.replaceChildren();
-      connect(links,patterns[i],routes[i],colors[i]).classList.add('lit');
-      items.forEach(([title,key,logo],j)=>{
-        const [x,y]=patterns[i][j], b=star(x,y,title,colors[i]);
-        b.append(node('span','star-name',title));
-        b.onclick=()=>{select(b);describe(note,category,title,proof[key],logo)};
-        plane.append(b);
-        if(!j)b.click();
-      });
-    };
-    menu.append(tab);
-  });
-  menu.firstChild.click();
-  plane.onclick=e=>{if(e.target.closest('button'))showSelection(host,e)};
-}
-function journey(host) {
+function journey(host,lifecycle) {
   const track = node('ol','orbit-track');
   const legend = node('div','track-key');
   const detail = node('div','orbit-detail');
@@ -192,7 +148,11 @@ function journey(host) {
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 1200 100'); svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('aria-hidden','true');
-  connect(svg,y.map((v,i)=>[i*100,v]),'0123456789abc'.split('').map(x=>parseInt(x,16)),'#acc7ff');
+  const route=connect(svg,y.map((v,i)=>[i*100,v]),y.keys(),'#a9cce5');
+  const ray=route.cloneNode();
+  ray.classList.add('orbit-ray');
+  ray.setAttribute('pathLength','100');
+  svg.append(ray);
   types.forEach((name,i)=>{
     const key = node('span','',name);
     key.style.setProperty('--tint',colors[i]);
@@ -201,14 +161,23 @@ function journey(host) {
   milestones.forEach(([date,kind,title,text,url],i)=>{
     const li=node('li','');
     li.style.cssText='--tint:'+colors[types.indexOf(kind)]+';--altitude:'+y[i]+'%';
+    li.style.setProperty('--period',(4.2+i*1.61%3.7)+'s');
+    li.style.setProperty('--phase',(-i*1.43)+'s');
     const b=node('button','milestone');
     b.append(node('small','',date),node('i','spark'),node('span','',title));
     b.setAttribute('aria-label',[date,kind,title].join(', '));
+    b.onkeydown=e=>{
+      const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:milestones.length-1}[e.key];
+      if(next===undefined)return;
+      e.preventDefault();
+      const target=track.children[(next+milestones.length)%milestones.length].firstChild;
+      target.focus({preventScroll:true});target.click();
+    };
     b.onclick=()=>{
       host.style.setProperty('--tint',colors[types.indexOf(kind)]);
       track.querySelectorAll('button').forEach(other=>other.setAttribute('aria-pressed',String(b===other)));
       viewport.scrollTo({left: li.offsetLeft + li.offsetWidth/2 - viewport.clientWidth/2, behavior:
-        viewport.matches(':focus-within') && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'});
+        host.matches(':focus-within') && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'});
       describe(detail,date+'  /  '+kind,title,[text,url,'View details']);
     };
     li.append(b);
@@ -228,12 +197,22 @@ function journey(host) {
   }
   viewport.append(arc);
   host.append(legend,viewport,detail,prev,next);
+  // Only animate the arc while it can actually be seen.
+  let visible=false;
+  const sync=()=>host.classList.toggle('in-view',visible&&!document.hidden&&!document.body.classList.contains('sky-open'));
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()});
+  observer.observe(viewport);
+  lifecycle.cleanup(()=>observer.disconnect());
+  lifecycle.on(document,'visibilitychange',sync);
+  lifecycle.on(document,'skychange',sync);
   track.children[8].firstChild.click();
   track.onclick=e=>showSelection(host,e);
 }
-export function mountAtlas() {
-  for(const [id,paint] of [['personal-chart',personal],['career-chart',journey],['skill-chart',skills]]){
+export function mountAtlas(lifecycle) {
+  const tree=document.getElementById('skill-chart');
+  if(tree) mountSkills(tree,lifecycle,{node,star,describe,proof});
+  for(const [id,paint] of [['personal-chart',personal],['career-chart',journey]]){
     const host=document.getElementById(id);
-    if (host) paint(host);
+    if (host) paint(host, lifecycle);
   }
 }

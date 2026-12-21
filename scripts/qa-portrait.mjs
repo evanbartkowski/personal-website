@@ -204,7 +204,7 @@ try {
       assert.ok(layout.face.x + layout.face.width <= layout.dyson.x, 'two separate stages');
       assert.ok(Math.abs(layout.face.y - layout.dyson.y) < 1, 'desktop stages align');
     } else {
-      assert.ok(layout.dyson.y >= layout.face.y + layout.face.height, 'mobile chat has its own row');
+      assert.ok(Math.abs(layout.face.y-layout.dyson.y)<1 && layout.face.x+layout.face.width<=layout.dyson.x,'mobile portrait and reactor share the restored row');
     }
     assert.ok(layout.dyson.width >= 120, 'the existing Dyson sphere retains room');
     const frame = await pixels(page);

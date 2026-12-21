@@ -46,6 +46,7 @@
   <link rel="stylesheet" href="/terminal-experience.css" />
   <link rel="stylesheet" href="/cyber-challenge.css" />
   <link rel="stylesheet" href="/footer.css" />
+  <link rel="stylesheet" href="/panel-glow.css" />
   <link rel="stylesheet" href="/palette-depth.css" />
   <link rel="stylesheet" href="/visitor-map.css" />
   <link rel="stylesheet" href="/portfolio.css" />
@@ -98,19 +99,9 @@
           <a class="scroll-cue" href="#explore">Scroll to explore<svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 1v18m-6-6 6 6 6-6"/></svg></a>
         </div>
       </div>
-      <div id="explore" class="home-intro reveal">
-        <h2 class="hero-welcome">Welcome to my website.</h2>
-        <div><p class="hero-invitation">Take a look around. You&rsquo;ll find my experience, projects, and the things I&rsquo;m learning.</p>
-          <a class="latest-guide" href="/blog/microsoft-information-security-administrator.html"><small>Latest</small> SC-401 Prep Hub <span aria-hidden="true">→</span></a></div>
-      </div>
-      <div class="career-strip"><a href="/experience.html"><span><small>CURRENTLY ENGINEERING AT</small><strong>CyberMaxx</strong></span></a><a href="/experience.html#education"><span><small>COMPUTER SCIENCE &middot; AI / ML</small><strong class="career-institution">University of Maryland,<br>Baltimore County <em>BS &middot; 2025</em></strong></span></a><a href="/experience.html#education"><span><small>CYBERSECURITY &middot; GRADUATE STUDIES</small><strong class="career-institution">Georgia Institute of Technology <em>MS &middot; in progress</em></strong></span></a></div>
-      <div class="proof-strip">
-        <a class="proof-heading" href="/credentials.html">Verified credentials <span aria-hidden="true">↗</span></a>
-        <div class="proof-links"><button type="button" class="credential-proof" data-document="microsoft-info-sec-admin" aria-haspopup="dialog">Microsoft SC-401</button><button type="button" class="credential-proof" data-document="google-cloud-architect" aria-haspopup="dialog">GCP Architect</button><button type="button" class="credential-proof" data-document="comptia-cysa-plus" aria-haspopup="dialog">CySA+</button><button type="button" class="credential-proof" data-document="comptia-csap" aria-haspopup="dialog">CSAP</button><button type="button" class="credential-proof" data-document="security-plus" aria-haspopup="dialog">Security+</button><button type="button" class="credential-proof" data-document="comptia-network-plus" aria-haspopup="dialog">Network+</button></div>
-      </div>
     </section>
-    <section class="lab-section section-wrap" aria-label="Interactive tools">
-      <div class="lab-stage">
+    <section class="hero section-wrap" id="explore" aria-labelledby="intro-title">
+      <div class="hero-layout">
         <div class="hero-portrait-column">
           <button id="portrait-launch" class="portrait-launch" type="button" aria-expanded="false" aria-controls="portrait-conversation" aria-label="Talk to my AI">
             <div id="portrait" class="portrait-projection" role="img" aria-label="Detailed three-dimensional wireframe portrait with luminous eyes and fluid mouse-responsive movement."><span class="portrait-fallback" aria-hidden="true"></span></div>
@@ -118,19 +109,36 @@
           </button>
           <section id="portrait-conversation" class="portrait-conversation" hidden aria-label="Conversation with Evan&rsquo;s AI"></section>
         </div>
-        <div class="reactor-panel"><div id="reactor" class="reactor-stage" role="img" aria-label="Interactive Dyson megastructure with five interlocking collector rings around a luminous star. Drag to rotate."></div><span class="reactor-hint">Drag to rotate</span></div>
+        <div class="hero-copy">
+          <div class="hero-greeting">
+            <h2 id="intro-title">Hello, I&rsquo;m Evan.</h2>
+            <p class="hero-welcome">Welcome to my website.</p>
+          </div>
+          <div class="hero-details">
+            <p class="hero-description">I&rsquo;m a cybersecurity engineer at <strong>CyberMaxx</strong> and a software developer. I build security systems, explore machine learning, and create applications and games.</p>
+            <p class="hero-description hero-invitation">Take a look around. You&rsquo;ll find my experience, projects, and the things I&rsquo;m learning.</p>
+          </div>
+          <div class="hero-ctas"><a href="/experience.html" class="button button-primary">Explore my experience <span aria-hidden="true">&#8600;</span></a><a href="/assets/Evan-Bartkowski-Resume.pdf" class="text-link" data-profile="resume" download="Evan-Bartkowski-Resume.pdf">Download r&eacute;sum&eacute; <span aria-hidden="true">&#8595;</span></a></div>
+        </div>
+        <div class="reactor-panel"><div id="reactor" class="reactor-stage" role="img" aria-label="Interactive Dyson megastructure with five interlocking collector rings around a luminous star. Drag to rotate."></div></div>
       </div>
-      <div class="lab-tools">
+      <div class="career-strip"><a href="/experience.html"><span><small>CURRENTLY ENGINEERING AT</small><strong>CyberMaxx</strong></span></a><a href="/experience.html#education"><span><small>COMPUTER SCIENCE &middot; AI / ML</small><strong class="career-institution">University of Maryland,<br>Baltimore County <em>BS &middot; 2025</em></strong></span></a><a href="/experience.html#education"><span><small>CYBERSECURITY &middot; GRADUATE STUDIES</small><strong class="career-institution">Georgia Institute of Technology <em>MS &middot; in progress</em></strong></span></a></div>
+    </section>
+    <section class="lab-section section-wrap" aria-label="Terminal">
       <button class="terminal-launch home-terminal-launch" type="button" aria-label="Open terminal"><span class="home-terminal-symbol" aria-hidden="true">&gt;_</span><span>Terminal</span><span class="home-terminal-arrow" aria-hidden="true">&#8599;</span></button>
       <details class="home-hack-disclosure">
         <summary><span class="hack-mark" aria-hidden="true">[ / ]</span><span>Hack me</span><span class="hack-chevron" aria-hidden="true">&#8964;</span></summary>
         <div class="home-hack-content"><p>Follow the trail. Find a way in.</p><button class="cyber-challenge-launch" type="button">Cybersecurity Challenge <span aria-hidden="true">&#8599;</span></button></div>
       </details>
-      </div>
     </section>
     <section id="universe" class="atlas-section section-wrap" aria-labelledby="universe-title">
       <div class="atlas-head"><h2 id="universe-title">My universe</h2><p>Choose a star to explore my work and the things I love.</p></div>
       <div id="personal-chart"></div>
+      <div class="proof-strip">
+        <a class="proof-heading" href="/credentials.html">Verified credentials <span aria-hidden="true">↗</span></a>
+        <div class="proof-links"><button type="button" class="credential-proof" data-document="microsoft-info-sec-admin" aria-haspopup="dialog">Microsoft SC-401</button><button type="button" class="credential-proof" data-document="google-cloud-architect" aria-haspopup="dialog">GCP Architect</button><button type="button" class="credential-proof" data-document="comptia-cysa-plus" aria-haspopup="dialog">CySA+</button><button type="button" class="credential-proof" data-document="comptia-csap" aria-haspopup="dialog">CSAP</button><button type="button" class="credential-proof" data-document="security-plus" aria-haspopup="dialog">Security+</button><button type="button" class="credential-proof" data-document="comptia-network-plus" aria-haspopup="dialog">Network+</button></div>
+      </div>
+      <a class="latest-guide" href="/blog/microsoft-information-security-administrator.html"><small>Latest</small> SC-401 Prep Hub <span aria-hidden="true">→</span></a>
       <noscript><a href="/about.html">Read my story →</a></noscript>
     </section>
   </main>

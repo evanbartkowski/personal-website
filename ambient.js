@@ -228,7 +228,7 @@ function quasarSprite() {
 
 function nebulaSprite(seed,layer=0) {
   const image=sprite(240,ctx=>{
-    const random=seeded(seed+layer*1193),colors=['136,64,220','44,181,212','47,79,191'];
+    const random=seeded(seed+layer*1193),colors=['112,146,174','143,178,187','87,118,157'];
     for(let index=0;index<(layer===1?36:56);index++){
       const progress=index/55,angle=progress*4.5+layer*.9;
       const x=(progress-.5)*305+Math.sin(angle*2)*29,y=Math.sin(angle)*59+Math.cos(progress*10)*20;
@@ -377,7 +377,6 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
   const compact=matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4;
   const idleFPS=compact?18:30;
   const field=document.createElement('div');field.className='ambient-field';field.setAttribute('aria-hidden','true');
-  field.classList.toggle('ambient-deep',!compact);
   field.dataset.celestialScene=scene.name;field.dataset.scene=scene.name;field.dataset.page=page;
   field.dataset.celestialLayers=JSON.stringify(scene.bodies.map(({name,kind,depth})=>({name,kind,depth})));
   field.innerHTML='<canvas></canvas>';document.body.prepend(field);
@@ -396,6 +395,25 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
   let pointerPresent=false;
   let mouse={x:.5,y:.5},target={x:.5,y:.5};
   const extendedEvents=createPassages(motionRandom);
+  // A dispersed stream of unresolved stars. Cache the grain once and move it
+  // at a different depth from the brighter individual points of light.
+  const specks=sprite(compact?290:520,(c,r)=>{
+    const random=seeded(scene.seed+235);
+    for(let i=0;i<r*4;i++){
+      const x=random()*2-1;
+      const y=(random()+random()+random()-1.5)*.45+.1*Math.sin(7*x)+.14*x;
+      const fade=Math.max(0,1-x*x-y*y);
+      c.fillStyle=i%5?'#bedbff':'#ffe5c3';
+      c.globalAlpha=fade*(.09+random()*.47);
+      const size=.4+random()*.9;
+      c.fillRect(x*r,y*r,size,size);
+    }
+  });
+  // Fullscreen pans among live studies rendered by the same paused clock.
+  const studies=['galaxy','planet','blackHole','quasar','sun'].map((kind,i)=>({
+    name:kind,kind,x:.54,y:.47,depth:1,size:[2.65,2.15,1.92,2.6,1.94][i],
+    alpha:.94,radius:200,angle:[-.36,.24,-.15,.35,0][i]
+  }));
   function resize() {
     width=innerWidth;height=innerHeight;const dpr=Math.min(devicePixelRatio||1,compact?1:1.5,Math.sqrt(3200000/(width*height)));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -512,7 +530,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     const activeTime=active?time:0;
     const exploring=document.body.classList.contains('sky-open');
     const documentScroll=active&&!exploring?scroll:0;
-    if(vista && width>760){
+    if(vista && !exploring && width>760 && documentScroll<height*1.4){
       const haze=images.nebula;
       const scale=Math.min(2.6,width/580);
       drawImage(haze,width*.56+Math.sin(activeTime*.037)*28,height*.23+Math.cos(activeTime*.053)*21-documentScroll*.18,scale,.12,-.65+activeTime*.003);
@@ -524,15 +542,19 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
       const depth=Math.min(documentScroll,height)*.145;
       vista.style.transform=active?'translate3d(0,'+depth.toFixed(2)+'px,0) scale('+(1.013+Math.sin(activeTime*.057)*.009).toFixed(5)+')':'none';
     }
-    // A second, fainter nebula layer moves independently of both the fixed stars and document.
-    if(!compact){
-      field.style.setProperty('--gas-x',(Math.sin(activeTime*.032)*3).toFixed(3)+'%');
-      field.style.setProperty('--gas-y',(Math.cos(activeTime*.027)*2-Math.min(documentScroll/height*1.2,8)).toFixed(3)+'%');
+    const skyAmount=vista&&!exploring?clamp(scroll/height,0,1):1;
+    if(skyAmount){
+      const phase=activeTime*.009;
+      drawImage(specks,width*(.76+.06*Math.sin(phase))+px*.4,height*.38-documentScroll*.017+py*.35,
+        1.14,.78*skyAmount,-.52+Math.sin(phase)*.11);
+      drawImage(specks,width*.12+px*.16,height*(.78+.08*Math.cos(phase))-documentScroll*.024,
+        .82,.59*skyAmount,.87-phase*.18);
     }
     const drift=active?Math.sin(activeTime*.13)*2.5:0;
     // Body anchors live at document depths and never wrap vertically. Stars
     // and small debris can repeat; planets, clouds and stellar remnants leave.
-    const bodies=scene.bodies.map(definition=>{
+    const definitions=exploring ? studies.filter(s=>s.kind===document.body.dataset.skyView) : scene.bodies;
+    const bodies=definitions.map(definition=>{
       const body={
         ...definition,
         x:width*(mobile?(definition.mobileX??definition.x):definition.x)+px*(definition.depth*.45)+(definition.kind==='planet'?Math.sin(activeTime*.07)*4:0),
@@ -540,11 +562,25 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
         scale:scale*definition.size*(definition.kind==='nebula'?1+Math.sin(activeTime*.027)*.055:1),
         angle:(definition.angle||0)+(definition.kind==='quasar'?Math.sin(activeTime*.038)*.075:definition.kind==='blackHole'?Math.sin(activeTime*.025)*.045:definition.kind==='supernova'?activeTime*.085:definition.kind==='galaxy'?activeTime*.018:definition.kind==='nebula'?activeTime*.008:0)
       };
-      // Keep the large painted sky clear. Small bodies emerge farther down the page.
-      if(!['nebula','ship'].includes(body.kind)){
-        if(vista) body.y+=height*.92;
-        else if(definition.y<.5) body.y+=Math.max(330,height*.43);
-        body.alpha*=body.kind==='moon'?.4:.23;
+      if(exploring){
+        body.scale=definition.size*clamp(Math.min(width,height)/815,.48,1.48);
+      }else if(!['nebula','ship'].includes(body.kind)){
+        if(vista){
+          body.y+=height*.31;
+          // Keep the wireframe portrait clear as its stage scrolls past.
+          body.alpha*=mobile?.38:.57;
+          if(body.kind==='planet'){
+            body.x=width*(mobile?.965:.04)+px*.17;
+            body.scale*=.64;
+          }
+        }
+        if(page==='about'&&body.kind==='moon')body.y+=height*.18;
+        if(requestedPage==='lost' && body.kind==='planet'){
+          body.x=width*(mobile?.72:.77);
+          body.y=height*(mobile?.76:.47);
+          body.scale*=mobile?1.42:1.95;
+        }
+        body.alpha*=requestedPage==='lost'?.95:mobile?.52:.78;
       }
       if(definition.kind==='ship'){
         // Complete one-way passages, followed by a long empty sky. The scene
@@ -571,7 +607,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
       if(body.y+body.radius*body.scale>0&&body.y-body.radius*body.scale<height){
         visible.push(body.name);
         if(body.kind==='nebula'){
-          body.alpha*=.26;
+          body.alpha*=.23;
           const breath=.77+Math.sin(activeTime*.075+scene.seed)*.15;
           drawImage(images.nebula,body.x,body.y,body.scale,body.alpha*breath,body.angle);
           drawImage(images.nebula,body.x+Math.sin(activeTime*.039)*15,body.y+Math.cos(activeTime*.031)*10,body.scale*(.87+Math.sin(activeTime*.043)*.07),body.alpha*.48,-body.angle*.7);
@@ -607,7 +643,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
         }
       }
       const pulse=Math.pow((Math.sin(activeTime*star.speed+star.phase)+1)/2,1.7);
-      const alpha=(active?.035+star.z*.07+pulse*(.24+star.z*.36):.16+star.z*.25)*(vista?.82:.6);
+      const alpha=(active?.035+star.z*.07+pulse*(.24+star.z*.36):.16+star.z*.25)*(vista?.82+.16*skyAmount:.98);
       const color=star.warm?'255,226,166':'232,237,247';
       if(star.rays)diffraction(ctx,x,y,3.5+star.z*3.5,star.rays,color,alpha*.58);
       if(star.z>.91){const halo=ctx.createRadialGradient(x,y,0,x,y,3.5);halo.addColorStop(0,`rgba(${color},${alpha*.25})`);halo.addColorStop(1,`rgba(${color},0)`);circle(ctx,x,y,3.5,halo);}

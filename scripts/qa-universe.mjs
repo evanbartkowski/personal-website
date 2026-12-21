@@ -1,3 +1,4 @@
+import {skillGroups} from '../content.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,6 +34,13 @@ try {
       await expect(page.locator('#personal-chart .sky-title')).toHaveText(await star.getAttribute('aria-label'));
       await expect(page.locator('#personal-chart .sky-source')).toHaveAttribute('href',/^\//);
     }
+    await click('#personal-chart .sky-star[aria-label="Portfolio"]');
+    await click('#personal-chart .sky-source');
+    await page.waitForURL('**/projects.html#open-source');await ready();
+    await expect(page.locator('#open-source')).toBeInViewport();
+    await expect.poll(()=>updates).toBe(1);
+    await page.goBack();await ready();
+    await expect(page.locator('#universe')).toBeInViewport();
     await click('#personal-chart .sky-star[aria-label="Lighting design"]');
     await click('#personal-chart .sky-source');
     await page.waitForURL('**/experience.html#earlier');await ready();
@@ -44,23 +52,56 @@ try {
     }
     await click('.orbit-next');
     await expect(page.locator('.orbit-detail h3')).toHaveText('NSCS');
-    let count=0;
-    for(const field of await page.locator('.field-index button').all()){
-      await field.click();
-      for(const b of await page.locator('#skill-chart .sky-star').all()){
-        await b.click();
-        await expect(page.locator('#skill-chart h3')).toHaveText(await b.getAttribute('aria-label'));
-        if(await page.locator('.technology-mark').count())await page.locator('.technology-mark').evaluate(img=>img.decode());
-        count++;
-      }
+    const tree=page.locator('#skill-chart');
+    const all=tree.locator('.sky-star');
+    const expected=skillGroups.flatMap(g=>g.items).concat('Network+','Architecture','Hosting');
+    assert.deepEqual((await all.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')))).sort(),expected.sort());
+    await expect(tree.locator('.constellation')).toHaveCount(10);
+    await expect(page.locator('.skills-disclosure,.field-index')).toHaveCount(0);
+    const camera=()=>tree.locator('.tree-sky').evaluate(node=>node.style.transform);
+    const initial=await camera();
+    for(const b of await all.all()){
+      await b.click();
+      await expect(tree.locator('h3')).toHaveText(await b.getAttribute('aria-label'));
+      await expect(tree.locator('.sky-source')).toHaveAttribute('href',/^(?:https:|\/)/);
+      await expect(tree.locator('.constellation.lit')).toHaveCount(1);
+      if(await page.locator('.technology-mark').count())await page.locator('.technology-mark').evaluate(img=>img.decode());
     }
-    assert.equal(count,50);
+    const python=tree.locator('.sky-star[aria-label="Python"]');
+    await python.hover();
+    await expect(tree.locator('h3')).toHaveText('Python');
+    await python.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.notEqual(await tree.locator('h3').innerText(),'Python');
+    const search=tree.getByRole('searchbox');
+    await search.fill('pyt');
+    await search.press('Enter');
+    await expect(tree.locator('h3')).toHaveText('Python');
+    assert.notEqual(await camera(),initial);
+    await expect(tree.locator('.sky-star[aria-label="Python"]')).toBeInViewport();
+    const zoomed=await camera();
+    const rect=await tree.locator('.tree-window').boundingBox();
+    await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
+    await page.mouse.down();
+    await page.mouse.move(rect.x+rect.width/2-76,rect.y+rect.height/2+30,{steps:4});
+    await page.mouse.up();
+    assert.notEqual(await camera(),zoomed);
+    await click('.tree-reset');
+    assert.equal(await camera(),initial);
+    await click('.formation-name[aria-label="Zoom to Networking"]');
+    assert.notEqual(await camera(),initial);
+    await expect(tree.locator('.constellation .sky-star')).toHaveCount(expected.length);
+    await click('.tree-reset');
+    await click('[aria-label="Zoom in"]');
+    assert.notEqual(await camera(),initial);
+    await click('[aria-label="Zoom out"]');
     const y=await page.evaluate(()=>{scrollTo({top:610,behavior:'instant'});return scrollY});
     await page.locator('.sky-enter').evaluate(node=>node.click());
     await expect(page.locator('main')).toHaveAttribute('inert','');
-    const art=()=>page.evaluate(()=>getComputedStyle(document.querySelector('.ambient-field'),'::before').backgroundImage);
+    const art=()=>page.locator('.ambient-field').getAttribute('data-celestial-bodies-visible');
     const first=await art();
-    assert.match(first,/webp/);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.ambient-field'),'::before').backgroundImage),'none');
+    assert.ok(first);
     await page.keyboard.press('ArrowRight');
     assert.notEqual(await art(),first);
     await click('.north-star');
@@ -71,6 +112,7 @@ try {
     await click('.sky-enter');
     await click('.leave-sky');
     await expect(page.locator('.observatory')).toBeHidden();
+    updates=0;
     await go('/projects.html#open-source');
     await expect(page.locator('.repo-list a')).toHaveCount(4);
     await expect(page.locator('.activity-plot i')).toHaveCount(28);
@@ -84,7 +126,7 @@ try {
     await expect(page.locator('.ambient-field')).toHaveCount(1);
     await expect(page.locator('.observatory')).toHaveCount(1);
     await page.close();
-    console.log(width,'passed: 20 personal stars, 13 milestones, 50 skill stars, sky controls, GitHub and 404 recovery');
+    console.log(width,'passed: 20 personal stars, 13 milestones, 75 skill stars, sky controls, GitHub and 404 recovery');
   }
   // Isolate the client counters on a synthetic first-party origin.
   for(const privacy of [false,true]) {

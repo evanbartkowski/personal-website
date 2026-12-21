@@ -19,13 +19,13 @@ export function mountUniverse(lifecycle) {
   overlay.setAttribute('aria-modal','true');
   overlay.innerHTML='<button type="button" class="leave-sky">Exit sky <span aria-hidden="true">×</span></button><button class="north-star" type="button" aria-label="A star on the horizon"><i class="spark"></i></button><div class="sky-whisper" aria-live="polite"></div>';
   const leave=overlay.firstElementChild;
-  const skies = ['spiral','orbit','veil','drifter','summit'];
+  const skies = ['galaxy','planet','blackHole','quasar','sun'];
   let view = ({home:0,experience:1,about:2,projects:3,credentials:0,blog:1,'study-guide':4,lost:3})[document.body.dataset.page] ?? 0;
   let saved,owned=false;
   const disabled=[];
   function paint() {
-    document.body.style.setProperty('--view-x',['79%','77%','62%','78%','81%'][view]);
-    document.body.style.setProperty('--panorama','url("/assets/sky/'+skies[view]+'.webp")');
+    document.body.dataset.skyView = skies[view];
+    document.dispatchEvent(new Event('skychange'));
     overlay.lastElementChild.textContent='';
   }
   function close() {
@@ -36,8 +36,7 @@ export function mountUniverse(lifecycle) {
     owned=false;
     overlay.hidden=true;
     document.body.classList.remove('sky-open');
-    document.body.style.removeProperty('--panorama');
-    document.body.style.removeProperty('--view-x');
+    delete document.body.dataset.skyView;
     for (const root of disabled.splice(0)) root.inert=false;
     enter.focus({preventScroll:true});
     window.scrollTo({left:x,top:y,behavior:'instant'});
@@ -51,10 +50,9 @@ export function mountUniverse(lifecycle) {
       if(child===overlay||child.inert||child.matches('script,.ambient-field,.pointer-aura'))continue;
       child.inert=true; disabled.push(child);
     }
-    paint();
     document.body.classList.add('sky-open');
     overlay.hidden=false; leave.focus({preventScroll:true});
-    document.dispatchEvent(new Event('skychange'));
+    paint();
     if(document.fullscreenEnabled && !document.fullscreenElement){
       owned=true;
       document.documentElement.requestFullscreen().then(()=>{

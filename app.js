@@ -20,7 +20,7 @@ mountUniverse(lifecycle);
 countVisit(lifecycle);
 mountCode($('#open-source'),lifecycle);
 const charts = $('#personal-chart, #career-chart')
-  ? import('./atlas.js').then(module=>{ if(lifecycle.active)module.mountAtlas(); })
+  ? import('./atlas.js').then(module=>{ if(lifecycle.active)module.mountAtlas(lifecycle); })
   : null;
 const portraitChat = mountPortraitChat($('#portrait-conversation'), {
   launch: $('#portrait-launch'), portrait: $('#portrait'), beforeOpen: () => {closeMenu();closeOtherDialogs();},
@@ -40,16 +40,11 @@ for (const link of $$('[data-profile]')) {
 }
 if ($('#year')) $('#year').textContent = new Date().getFullYear();
 
-function openLinkedSkills(hash = location.hash) {
+function openLinkedHistory(hash = location.hash) {
   if (hash === '#earlier' && $('.experience-history')) $('.experience-history').open=true;
-  if (hash === '#toolkit' || hash === '#toolkit-title') {
-    const disclosure = $('.skills-disclosure');
-    if (disclosure) disclosure.open = true;
-  }
 }
-openLinkedSkills();
-on(window, 'hashchange', () => openLinkedSkills());
-for (const link of $$('a[href="#toolkit"], a[href="#toolkit-title"]')) on(link, 'click', () => openLinkedSkills(link.hash));
+openLinkedHistory();
+on(window, 'hashchange', () => openLinkedHistory());
 
 const projectGrid = $('#projects');
 for (const project of projectGrid && !projectGrid.querySelector('.project-card') ? projects : []) {
@@ -614,7 +609,7 @@ on(document, 'keydown', event => {
 const terminalSections = { about: '#about', background: '#background', experience: '#background', education: '#background', certs: '#credentials', credentials: '#credentials', certificates: '#credentials', projects: '#work', work: '#work', skills: '#toolkit', toolkit: '#toolkit', contact: '#contact', home: '#home', blog: '/blog.html' };
 const sectionPages = {'#about': '/about.html', '#background': '/experience.html', '#credentials': '/credentials.html', '#work': '/projects.html', '#toolkit': '/experience.html#toolkit', '#home': '/'};
 function navigateTo(selector) {
-  openLinkedSkills(selector);
+  openLinkedHistory(selector);
   const target = selector.startsWith('#') ? $(selector) : null;
   if (!target) {
     const destination = sectionPages[selector] || selector;
@@ -656,7 +651,7 @@ function readTopic(rawTopic) {
     case 'education': terminalPrint(profile.education.map(item => [item.school, item.degree, item.expected ? 'In progress · Expected ' + item.expected : 'Completed ' + item.to, item.focus ? item.focus + ' track' : '', item.summary || '', item.coursework ? 'Coursework: ' + item.coursework.join(' · ') : '', item.projects ? 'College projects:\n' + item.projects.map(project => '• ' + project).join('\n') : '', item.honors ? 'Academic recognition: ' + item.honors.join(' · ') : '', item.professionalApplication ? 'Professional application: ' + item.professionalApplication.join(' · ') : ''].filter(Boolean).join('\n')).join('\n\n')); break;
     case 'certs': case 'credentials': case 'certificates': terminalPrint(pageText('#background .credential-list') || portfolioNotes.certs); terminalAction('View original credential documents ↗', () => navigateTo('#credentials')); break;
     case 'projects': case 'work': listProjects(); break;
-    case 'skills': case 'toolkit': terminalPrint(pageText('#toolkit .toolkit-item') || pageText('#toolkit') || portfolioNotes.skills); break;
+    case 'skills': case 'toolkit': terminalPrint(portfolioNotes.skills); break;
     case 'contact': terminalAction(profile.email, null, `mailto:${profile.email}`); terminalAction('GitHub ↗', null, profile.github); terminalAction('LinkedIn ↗', null, profile.linkedin); break;
     case 'github': terminalAction('Open GitHub profile ↗', null, profile.github); break;
     case 'linkedin': terminalAction('Open LinkedIn profile ↗', null, profile.linkedin); break;

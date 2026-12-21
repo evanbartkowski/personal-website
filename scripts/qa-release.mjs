@@ -23,6 +23,8 @@ try {
   const button = name => page.getByRole('button', {name, exact:true}).click();
   await go('/');
   const version = await page.locator('html').getAttribute('data-build-version');
+  await expect(page.locator('#universe')).toBeHidden();
+  await click('.atlas-link');
   const proofs = page.locator('.proof-links .credential-proof');
   await expect(proofs).toHaveCount(6);
   const titles = new Set();

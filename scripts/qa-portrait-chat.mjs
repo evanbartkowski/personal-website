@@ -275,7 +275,7 @@ try {
     if (width > 760) {
       assert.ok(layout.face.cx<width/2 && layout.dyson.cx>width/2, 'lab stages flank the centerline');
       assert.ok(Math.abs(layout.face.cy-layout.dyson.cy)<1, 'both stages align');
-    } else assert.ok(layout.dyson.y>=layout.face.y+layout.face.height,'chat has a separate row on phones');
+    } else assert.ok(Math.abs(layout.face.y-layout.dyson.y)<1 && layout.face.x+layout.face.width<=layout.dyson.x,'mobile portrait and reactor share the restored row');
     const beforeOpen=await pageLayout(layoutPage);
     await layoutPage.locator('#portrait-launch').click();await settledFrame(layoutPage);
     await expect(layoutPage.locator('#portrait-conversation')).toBeVisible();

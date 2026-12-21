@@ -9,15 +9,3 @@ dialog[open]::after{content:'';position:fixed;inset:0;z-index:50;pointer-events:
 .blog-ambient{display:none}.blog-header,.blog-footer{position:relative;z-index:1}
 @media(hover:none),(pointer:coarse){.pointer-aura,dialog[open]::after{display:none}}
 @media(prefers-reduced-motion:reduce){.pointer-aura,dialog[open]::after{display:none}}
-
-/* The same paused scene clock drives the far gas and the foreground particles.
-   Keep texture work off touch and low-memory devices. */
-.ambient-deep::before {
-  content:'';
-  position:absolute;
-  inset:-12% -6%;
-  background:url('/assets/sky/veil.webp') 72% center / cover;
-  transform:translate3d(var(--gas-x,0),var(--gas-y,0),0);
-  opacity:.09;
-}
-body[data-page="home"] .ambient-deep::before {opacity:.055}

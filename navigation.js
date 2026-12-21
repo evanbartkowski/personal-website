@@ -22,7 +22,16 @@ function setState(state) {
   document.documentElement.dataset.navigationState = state;
   document.documentElement.dataset.navigationId = String(navigationId);
 }
+// pushState and DOM swaps do not update the browser's :target element.
+// Expose deep-linked charts before measuring their scroll position.
+function syncChartTarget(hash) {
+  for (const chart of document.querySelectorAll('#open-source, #universe')) {
+    chart.classList.toggle('linked', hash === '#' + chart.id);
+  }
+}
+window.addEventListener('hashchange', () => syncChartTarget(location.hash));
 function restoreScroll(url, position) {
+  syncChartTarget(url.hash);
   let target;
   try {target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;} catch {}
   if (target) target.scrollIntoView({behavior: 'instant', block: 'start'});

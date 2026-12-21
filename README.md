@@ -32,7 +32,7 @@ The blog and study guide share the portfolio header and dialogs through the buil
 
 ## Personal universe
 
-- The home star chart links into the same documents as the traditional navigation. The timeline and skill charts use curated facts in `atlas.js`. Keep the full text catalog in `content.js` when updating a selection.
+- The home star chart links into the same documents as the traditional navigation. The timeline and personal chart use curated facts in `atlas.js`. The Skills Tree positions are in `skills-tree.js`. Update `skillGroups` in `content.js` for the fallback, terminal, and skill notes. The universe browser checks verify that every catalog entry has a star.
 - The sky control uses native fullscreen when available and a viewport overlay otherwise. Arrow keys or a horizontal swipe change the view. Escape and Exit sky restore the page. The extended events in `phenomena.js` run on the existing visible sky clock.
 - Technology icons are local [Devicon](https://github.com/devicons/devicon) assets with the accompanying license in `assets/skills/devicon`. Run `node scripts/generate-brand-assets.mjs --previews` to regenerate the four social images.
 - The portfolio reads GitHub through `/api/public-code` on the visitorAnalytics function. Public metadata refreshes on demand after four hours. The recent events chart counts public pushes, issue events, pull requests, reviews and releases in the latest sample, independent of GitHub’s annual contribution graph. The offline snapshot in `data/github-public.json` contains selected public fields and daily totals only.

@@ -37,7 +37,7 @@
   font-display: swap;
 }
 :root {
-  --ink: #060b17;
+  --ink: #000;
   --display: Space, sans-serif;
   --serif: Newsreader, Georgia, serif;
   --mast: 88px;
@@ -59,8 +59,10 @@ body {
   color: var(--cream);
   font: 400 16px/1.68 var(--sans);
 }
-body > main { position:relative; z-index:2; color:var(--prose) }
-body :is(.section-wrap:not(.site-footer), #blog-main, .study-guide-main) {
+body > main { position:relative; z-index:2 }
+body:not([data-page=about],[data-page=projects]) > main {color:var(--prose)}
+body #explore {color:var(--cream)}
+body :is(.section-wrap:not(.site-footer,#about,.visitor-section,#work,#explore,.lab-section), #blog-main, .study-guide-main) {
   width:var(--spread); max-width:none; margin-inline:auto; padding-inline:0;
 }
 body > .site-header, body > .blog-header, body > .blog-header.has-site-settings {
@@ -114,30 +116,36 @@ body .mobile-nav [aria-current] {color:var(--paper)}
 body .scroll-progress {height:1px; background:var(--ice); box-shadow:0 0 7px #a3bcff}
 body :focus-visible {outline:2px solid var(--ice); outline-offset:5px}
 body main:focus {outline:none}
-body main .text-link {font:500 14px/1.5 var(--sans); letter-spacing:0; color:var(--ice); padding-block:5px}
-body main .button-primary {
+body main .text-link:not(:where(#explore *,#about *,#work *)) {font:500 14px/1.5 var(--sans); letter-spacing:0; color:var(--ice); padding-block:5px}
+body main .button-primary:not(:where(#explore *)) {
   display:inline-flex; align-items:center; justify-content:center; gap:22px; padding:15px 23px;
   font:600 15px/1.45 var(--sans); letter-spacing:0; text-transform:none;
   border-radius:6px; color:#091327; background:color-mix(in srgb, var(--ice) 74%,white);
   border:1px solid #fff5; transition:background .25s, transform .25s;
 }
-body main .button-primary:hover {background:var(--paper); color:#070f26; filter:none; transform:translateY(-2px)}
-body main .button-primary svg {transition:transform .25s}
-body main .button-primary:hover svg {transform:translateX(3px)}
-body .footer-row .footer-brand {
+body main .button-primary:not(:where(#explore *)):hover {background:var(--paper); color:#070f26; filter:none; transform:translateY(-2px)}
+body main .button-primary:not(:where(#explore *)) svg {transition:transform .25s}
+body main .button-primary:not(:where(#explore *)):hover svg {transform:translateX(3px)}
+body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .footer-row .footer-brand {
   font:400 24px/1.1 var(--serif); background:none; -webkit-text-fill-color:var(--paper);
   animation:none; filter:none;
 }
-body .site-footer {padding-inline:var(--edge); border-color:var(--rule)}
-body .footer-row {min-height:105px; padding-inline:0}
-body .footer-row .footer-socials a {font:500 14px var(--sans); color:var(--prose)}
-body .footer-row .footer-socials a:hover,body main .text-link:hover {color:var(--paper)}
-body .footer-row .studio-credit strong {font:500 15px var(--sans); letter-spacing:.09em}
-body .footer-row .studio-credit small {font-size:9px}
+body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .site-footer {padding-inline:var(--edge); border-color:var(--rule)}
+body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .footer-row {min-height:105px; padding-inline:0}
+body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .footer-row .footer-socials a {font:500 14px var(--sans); color:var(--prose)}
+body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .footer-row .footer-socials a:hover,body main .text-link:not(:where(#explore *,#about *,#work *)):hover {color:var(--paper)}
+body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .footer-row .studio-credit strong {font:500 15px var(--sans); letter-spacing:.09em}
+body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .footer-row .studio-credit small {font-size:9px}
 @media (max-width:1120px) {
   :root {--edge:3.6vw; --spread:88%}
   body .site-header .header-actions .chat-launch {display:none}
   body .site-header .desktop-nav,body .blog-header.has-site-settings > nav {gap:2.1vw}
+}
+@media (max-width:1130px) {
+  body:is([data-page=home],[data-page=about],[data-page=projects]) .footer-row {
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px 26px;
+  }
+  body .footer-row .footer-socials {flex-wrap:wrap;max-width:100%}
 }
 @media (max-width:900px) {
   :root {--mast:74px; --spread:90%}
@@ -157,8 +165,8 @@ body .footer-row .studio-credit small {font-size:9px}
   body .blog-header.has-site-settings > nav {gap:18px; padding-bottom:5px}
   body .blog-header nav > a {padding-block:8px}
   body .footer-row .footer-socials {width:100%;order:3}
-  body .footer-row .footer-brand {font-size:20px}
-  body .footer-row .footer-socials a {font-size:13px}
+  body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .footer-row .footer-brand {font-size:20px}
+  body:where(:not([data-page=about],[data-page=projects],[data-page=home])) .footer-row .footer-socials a {font-size:13px}
 }
 @media (max-width:365px) {
   body .footer-row {flex-direction:column; align-items:flex-start}
@@ -168,23 +176,11 @@ body .footer-row .studio-credit small {font-size:9px}
 
 body .ambient-field {background:transparent;z-index:1}
 body .site-footer {z-index:2}
-body:not([data-page="home"])::before {
-  content:''; pointer-events:none; position:absolute; inset:0 0 auto; height:clamp(415px,36vw,680px);
-  background:linear-gradient(#060b178c,transparent 33%,#060b17cc 83%,var(--ink)), url('/assets/sky/orbit.webp') 65% 46% / cover;
-}
-body:is([data-page="projects"],[data-page="about"],.blog-page)::before {
-  background-image:linear-gradient(#060b17b0,transparent 39%,#060b17c7 76%,var(--ink)),url('/assets/sky/spiral.webp');
-}
-body[data-page="about"]::before {opacity:.44;height:665px;transform:scaleX(-1)}
-body[data-page="credentials"]::before,body[data-page="blog"]::before {
-  background-image:linear-gradient(#060b17bf, #060b1722 40%, #060b17db 78%,var(--ink)),url('/assets/sky/veil.webp');
-  height:clamp(390px,33vw,550px);
-}
-body[data-page="blog"]::before {height:600px;opacity:.78}
+
 body .hero-socials svg.envelope {fill:none}
 @media(prefers-reduced-motion:no-preference) {
   html {scroll-behavior:smooth}
-  main,.vista,body:not([data-page="home"])::before {animation:arrive .55s ease-out}
+  main,.vista {animation:arrive .55s ease-out}
   .js-ready .reveal:not(.visible) {transform:translateY(14px); opacity:0}
   .js-ready .reveal {transition:opacity .55s ease,transform .55s ease}
   @keyframes arrive {from {opacity:.13}}
@@ -196,54 +192,23 @@ body .hero-socials svg.envelope {fill:none}
 
 
 /* Portfolio sections share a baseline and a quieter reading surface. */
-.interior-page main > section {padding-block:clamp(54px,6vw,115px)}
-body.interior-page main :is(.section-heading,.about-heading) {
+.interior-page:where(:not([data-page=about],[data-page=projects])) main > section {padding-block:clamp(54px,6vw,115px)}
+body.interior-page:where(:not([data-page=about],[data-page=projects])) main :is(.section-heading,.about-heading) {
   display:flex; align-items:center; justify-content:space-between; border:0; padding:0; margin:0 0 clamp(36px,4.5vw,80px);
 }
-body.interior-page main :is(.section-heading,.about-heading) h1,body .blog-hero h1 {
+body.interior-page:where(:not([data-page=about],[data-page=projects])) main :is(.section-heading,.about-heading) h1,body .blog-hero h1 {
   font:360 clamp(56px,7.4vw,126px)/1.04 var(--serif);
   letter-spacing:-.022em; color:var(--paper); margin:0;
 }
-body main :is(.record-label,.project-category,.document-meta,.document-date,.education-date,.timeline-date,.record-period,.blog-card-meta) {
+body:where(:not([data-page=about],[data-page=projects])) main :is(.record-label,.document-meta,.document-date,.education-date,.timeline-date,.record-period,.blog-card-meta) {
   font:500 12px/1.6 var(--sans); letter-spacing:.07em; color:var(--ice);
 }
-body main :is(.about-links,.record-links,.education-links) {gap:14px 27px;flex-wrap:wrap}
-body main :is(.about-links,.record-links,.education-links) a {margin:0}
-body main :is(.education-record,.training-record,.research-link,.school-projects,.experience-history,.credential-panel,.professional-record,.skills-disclosure,.visitor-disclosure) {
+body:where(:not([data-page=about],[data-page=projects])) main :is(.about-links,.record-links,.education-links) {gap:14px 27px;flex-wrap:wrap}
+body:where(:not([data-page=about],[data-page=projects])) main :is(.about-links,.record-links,.education-links) a {margin:0}
+body:where(:not([data-page=about],[data-page=projects])) main :is(.education-record,.training-record,.research-link,.school-projects,.experience-history,.credential-panel,.professional-record,.skills-disclosure,.visitor-disclosure) {
   background:none; border:none; box-shadow:none;
 }
-/* Photographs and text share an asymmetric spread. */
-body .about-layout {
-  display:grid; grid-template-columns:1.05fr 1fr; gap:clamp(40px,6vw,120px);
-  align-items:center; padding:0;
-}
-body .about-copy .about-lead {
-  color:var(--paper); font:380 clamp(31px,3.25vw,52px)/1.17 var(--serif); letter-spacing:-.025em;
-}
-body .about-copy > p:not(.about-lead) {font:400 clamp(16px,1.22vw,20px)/1.8 var(--sans);color:var(--prose)}
-body .about-copy p:last-child {margin:0}
-.archive-photo {margin:0}
-.archive-photo img, .about-profile > img {width:100%;height:auto; display:block; object-fit:cover; border-radius:3px}
-.archive-photo img {aspect-ratio:1.28; filter:saturate(.65)}
-.archive-photo figcaption {margin-top:14px;font-size:14px;color:var(--faint)}
-body .about-layout.about-story {
-  grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); gap:10%;
-  margin-top:clamp(60px,7vw,110px); border-top:1px solid var(--rule); padding-top:clamp(52px,6vw,95px);align-items:start;
-}
-.about-story .about-copy {grid-column:2}
-.about-copy h2,.education-title {font:400 clamp(36px,3.8vw,64px)/1.1 var(--serif);letter-spacing:-.025em;margin:0 0 24px}
-.about-copy p + h2 {margin-top:50px}
-.about-story .about-profile {grid-column:1;grid-row:1;margin:0; padding:0; border:0;background:none}
-.about-profile > img {margin-bottom:20px; aspect-ratio:1.35; object-position:50% 44%}
-body .about-profile .about-fact {padding:23px 0; text-align:left; border-color:var(--rule)}
-body .about-fact > div {justify-items:start}
-body .about-fact .record-label {max-width:none}
-body .about-fact h2 {font:500 clamp(21px,1.75vw,29px)/1.27 var(--sans);letter-spacing:-.025em}
-body .about-fact .about-fact-detail {font:400 14px/1.6 var(--sans);color:var(--faint)}
-body .about-fact:hover h2 {color:var(--ice)}
-body.interior-page main > .visitor-section {padding-top:0}
-body main .visitor-disclosure {border-block:1px solid var(--rule)}
-body .visitor-disclosure summary h2 {font:400 clamp(30px,3vw,50px) var(--serif)}
+
 /* Career chronology */
 body.interior-page main .background-heading {display:block}
 body .experience-index {display:flex; gap:25px; margin:17px 0 0}
@@ -316,10 +281,6 @@ body main :is(.school-projects,.programs-disclosure) {margin:0}
 body main :is(.school-projects,.programs-disclosure) summary {min-height:79px}
 body.interior-page main > .toolkit-section {margin:0;padding:0 0 78px}
 body.interior-page main > .background-section {padding-bottom:0}
-body main .skills-disclosure {margin:0;border-bottom:1px solid var(--rule)}
-body main .skills-disclosure summary {padding-left:0}
-body main .skills-disclosure h2 {font:400 clamp(32px,3.1vw,50px) var(--serif)}
-body main .skills-intro {padding-left:0;font-size:16px}
 body #toolkit .skills-catalog {display:grid;grid-template-columns:1fr 1fr;gap:0 6%;padding:0}
 body #toolkit .skill-domain {border:0;border-top:1px solid var(--rule);background:none;padding:34px 0}
 body #toolkit .skill-domain h3,body .research-link h3,body .training-record h3 {font:500 clamp(22px,2.2vw,36px)/1.25 var(--sans);letter-spacing:-.025em;color:var(--paper)}
@@ -332,25 +293,23 @@ body #toolkit .skill-evidence > span {font-size:11px}
   .credential-panel-head {flex-wrap:wrap}
 }
 @media(max-width:820px) {
-  body .about-layout,body .about-layout.about-story,body .background-grid,body main .education-grid,body #toolkit .skills-catalog {grid-template-columns:minmax(0,1fr);gap:36px}
-  .about-story .about-copy,.about-story .about-profile {grid-column:auto;grid-row:auto}
-  .archive-photo img {aspect-ratio:1.66}
-  .about-profile > img {max-height:390px}
+  body .background-grid,body main .education-grid,body #toolkit .skills-catalog {grid-template-columns:minmax(0,1fr);gap:36px}
+
   body .education-record h3 br {display:none}
-  body .about-profile .about-fact {padding-block:20px}
+
   body .credential-panel-head {align-items:center}
   body main .education-grid {margin-bottom:24px}
   body #toolkit .skills-catalog {gap:0}
 }
 @media(max-width:600px) {
-  body:not([data-page="home"])::before {height:330px;opacity:.67}
-  body.interior-page main :is(.section-heading,.about-heading) {align-items:start;flex-direction:column;gap:5px;margin-bottom:30px}
-  body.interior-page main :is(.section-heading,.about-heading) h1,body .blog-hero h1 {font-size:clamp(48px,12.6vw,66px)}
-  body .about-copy .about-lead {font-size:30px}
-  body main :is(.record-label,.record-period,.education-date) {font-size:11px;letter-spacing:.045em}
+
+  body.interior-page:where(:not([data-page=about],[data-page=projects])) main :is(.section-heading,.about-heading) {align-items:start;flex-direction:column;gap:5px;margin-bottom:30px}
+  body.interior-page:where(:not([data-page=about],[data-page=projects])) main :is(.section-heading,.about-heading) h1,body .blog-hero h1 {font-size:clamp(48px,12.6vw,66px)}
+
+  body:where(:not([data-page=about],[data-page=projects])) main :is(.record-label,.record-period,.education-date) {font-size:11px;letter-spacing:.045em}
   body .experience-index {margin-top:10px}
-  body main :is(.experience-history,.school-projects,.programs-disclosure) > summary {font-size:17px;padding-left:24px}
-  body main details > summary .mono {font-size:10px}
+  body:where(:not([data-page=about],[data-page=projects])) main :is(.experience-history,.school-projects,.programs-disclosure) > summary {font-size:17px;padding-left:24px}
+  body:where(:not([data-page=about],[data-page=projects])) main details > summary .mono {font-size:10px}
   body .education-record .education-highlights {padding:0}
   body .record-links {gap:10px 18px}
   body .record-links .text-link {font-size:13px}
@@ -358,57 +317,19 @@ body #toolkit .skill-evidence > span {font-size:11px}
 
 
 /* Filters keep their selected state legible without a row of boxes. */
-body main :is(.project-filters,.document-filters,.blog-filters) {display:flex;gap:5px clamp(14px,2.5vw,44px);flex-wrap:wrap}
-body main :is(.document-toolbar,.project-filters,.blog-toolbar) {
+body main :is(.document-filters,.blog-filters) {display:flex;gap:5px clamp(14px,2.5vw,44px);flex-wrap:wrap}
+body main :is(.document-toolbar,.blog-toolbar) {
   margin:0; padding:13px 0; border-block:1px solid var(--rule); background:none;
 }
-body main :is(.project-filters,.document-filters,.blog-filters) button {
+body main :is(.document-filters,.blog-filters) button {
   display:inline-flex; align-items:center; gap:7px; background:none; padding:7px 0; min-height:42px; border:0; border-radius:0;
   font:500 15px/1.25 var(--sans); color:var(--faint); letter-spacing:0; box-shadow:none;
 }
-body main :is(.project-filters,.document-filters,.blog-filters) button span {font:400 11px var(--sans);margin:0}
-body main :is(.project-filters,.document-filters,.blog-filters) button:is([aria-pressed="true"],:hover) {
+body main :is(.document-filters,.blog-filters) button span {font:400 11px var(--sans);margin:0}
+body main :is(.document-filters,.blog-filters) button:is([aria-pressed="true"],:hover) {
   color:var(--paper);background:none;border:0;box-shadow:inset 0 -1px var(--ice);
 }
-/* Project plates */
-body .project-grid {display:block;margin:0}
-body .project-grid .project-card:not([hidden]) {
-  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6%;align-items:center;
-  padding-block:clamp(45px,5.4vw,96px);overflow:visible;
-  background:none;border:0;border-bottom:1px solid var(--rule);box-shadow:none;
-}
-body .project-grid .project-card[hidden] {display:none}
-body .project-grid .project-card:hover {box-shadow:none;transform:none}
-body .project-grid .project-card:nth-child(even of :not([hidden])) {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
-.project-card:nth-child(even of :not([hidden])) .project-art-button {grid-row:1; grid-column:2}
-body .project-card .project-art-button {
-  width:100%; aspect-ratio:1.82; border:0; border-radius:4px;
-  box-shadow:0 22px 44px #0004;overflow:hidden;
-}
-body .project-card .project-art-button::after {background:none}
-body .project-card .project-art-meta {background:none; pointer-events:none; opacity:0; transition:opacity .25s}
-body .project-card .project-art-button:is(:hover,:focus-visible) .project-art-meta,
-body .project-card .project-art-meta:has(.project-wip-pill) {opacity:1}
-body .project-card .project-wip-pill {border-radius:2px;font:500 11px var(--sans); animation:none}
-body .project-card .project-open {
-  display:grid;place-items:center; width:38px;height:38px;bottom:12px;right:12px;
-  background:#0d152aef; color:var(--paper); border:1px solid var(--rule); border-radius:3px;
-}
-body .project-card .project-art-button:hover .project-open {background:var(--ice);color:var(--ink)}
-body .project-card .project-content {padding:0;min-width:0; display:block}
-body .project-content .project-title-row {display:flex;flex-direction:column-reverse;align-items:start;gap:15px}
-body .project-content .project-category {max-width:none; text-align:left; font-size:12px; color:var(--ice)}
-body .project-title-row h3,body .project-title-row h3 button {
-  font:400 clamp(38px,3.9vw,66px)/1.05 var(--serif);letter-spacing:-.025em;
-  color:var(--paper); text-align:left; padding:0; margin:0;
-}
-body .project-title-row h3 button:hover {color:var(--ice)}
-body .project-content p {font:400 clamp(16px,1.2vw,20px)/1.72 var(--sans);color:var(--prose);margin:14px 0 0;min-height:0}
-body .project-content .text-link {display:inline-flex;margin-top:20px; font-size:15px}
-body .project-content .project-tags {margin:16px 0 0;padding:0;border:0}
-body .project-content .project-tags span {color:var(--faint);font-size:14px}
-body .project-dialog-body h2 {font:400 clamp(36px,4vw,62px)/1.1 var(--serif);color:var(--paper)}
-body .project-dialog-body :is(.project-dialog-description,.project-dialog-short,.case-study-grid p) {font-size:16px;line-height:1.65}
+
 body dialog:not(.terminal-dialog,.cyber-challenge-dialog,.certificate-dialog) {background:color-mix(in srgb,var(--ui-accent) 5%,#070e1c); border-color:var(--rule)}
 body dialog::backdrop {background:#010615ce}
 /* Original documents stay unfiltered on their original paper. */
@@ -475,10 +396,10 @@ body .study-section :is(.quiz-card,.sg-reader,.study-topic-group) {background:#0
   body .blog-card-footer {grid-column:2;grid-row:1/4}
 }
 @media(max-width:820px) {
-  body .project-grid .project-card:not([hidden]),body .project-grid .project-card:nth-child(even of :not([hidden])) {display:flex;flex-direction:column;align-items:stretch;gap:30px;padding-block:36px}
-  body .project-card .project-title-row {gap:9px}
+
+
   body .study-overview-grid {grid-template-columns:1fr; gap:12px}
-  body main :is(.document-filters,.project-filters,.blog-filters) button {font-size:14px}
+  body main :is(.document-filters,.blog-filters) button {font-size:14px}
   body .document-toolbar {flex-wrap:wrap}
 }
 @media(max-width:760px) {
@@ -497,16 +418,14 @@ body .study-section :is(.quiz-card,.sg-reader,.study-topic-group) {background:#0
   body main .document-toolbar .document-navigation {gap:5px}
   body .document-track > .document-card {flex-basis:100%}
   body .document-track {gap:18px; margin-top:22px}
-  body main :is(.project-filters,.document-filters,.blog-filters) {gap:2px 15px}
-  body main :is(.project-filters,.document-filters,.blog-filters) button {font-size:13px;gap:4px}
-  body main :is(.document-filters,.project-filters) button span {font-size:10px}
+  body main :is(.document-filters,.blog-filters) {gap:2px 15px}
+  body main :is(.document-filters,.blog-filters) button {font-size:13px;gap:4px}
+  body main :is(.document-filters) button span {font-size:10px}
   body main :is(.document-toolbar,.blog-toolbar) {gap:10px}
   body .document-navigation button {width:40px;height:40px}
   body .document-endnote {font-size:11px}
   body main .document-filters button {font-size:12px}
-  body main .project-filters {gap:3px 12px;justify-content:space-between}
-  body main .project-filters button {display:grid;justify-items:start;gap:5px;font-size:12px}
-  body main .project-filters button span {font-size:11px}
+
   body main .document-card .document-meta {font-size:10px;letter-spacing:.025em}
 }
 
@@ -533,7 +452,7 @@ body .project-highlights li::marker {color:var(--ice)}
 @media(max-width:760px) {
   body .hero-socials .copy-email {margin-left:-5px}
   body .footer-socials .copy-email {margin:0}
-  body main .project-filters {justify-content:start;gap:5px 20px}
+
   body .visitor-disclosure > summary .visitor-summary-label.has-count {font-size:12px}
 }
 @media(max-width:365px) {
