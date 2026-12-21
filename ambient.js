@@ -1,3 +1,4 @@
+import { createPassages } from './phenomena.js';
 import {createLunarSurface, MOON_PHASE_PERIOD} from './lunar-surface.js';
 
 // A living, document-relative sky, independent of WebGL. Cached textures follow
@@ -394,6 +395,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
   nextMeteor=9+motionRandom()*14;nextComet+=motionRandom()*21;
   let pointerPresent=false;
   let mouse={x:.5,y:.5},target={x:.5,y:.5};
+  const extendedEvents=createPassages(motionRandom);
   function resize() {
     width=innerWidth;height=innerHeight;const dpr=Math.min(devicePixelRatio||1,compact?1:1.5,Math.sqrt(3200000/(width*height)));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -508,7 +510,8 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     const active=!reduceMotion;
     const px=active?(mouse.x-.5)*18:0,py=active?(mouse.y-.5)*12:0;
     const activeTime=active?time:0;
-    const documentScroll=active?scroll:0;
+    const exploring=document.body.classList.contains('sky-open');
+    const documentScroll=active&&!exploring?scroll:0;
     if(vista && width>760){
       const haze=images.nebula;
       const scale=Math.min(2.6,width/580);
@@ -661,6 +664,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
       const y=((star.y+Math.sin(activeTime*.078+star.phase)*18-activeTime*(.8+star.z)-documentScroll*.32)%height+height)%height;
       circle(ctx,x,y,star.r*.85,'rgba(167,199,255,'+(.13+.11*Math.sin(activeTime*.45+star.phase))+')');
     }
+    const passage=active ? extendedEvents(ctx,activeTime,width,height,compact,exploring) : '';
     if(active)drawRareEvents(activeTime,mobile);
     const positions=JSON.stringify(Object.fromEntries(bodies.map(body=>[body.name,Math.round(body.y)])));
     if(field.dataset.celestialPositions!==positions)field.dataset.celestialPositions=positions;
@@ -670,7 +674,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     field.dataset.spacecraftPassages=JSON.stringify(bodies.filter(body=>body.kind==='ship').map(body=>({name:body.name,state:!active?'still':body.flightState,progress:Number(body.flightProgress.toFixed(3))})));
     const meteorState=String(active&&!!meteor);if(field.dataset.meteorActive!==meteorState)field.dataset.meteorActive=meteorState;
     field.dataset.cursorLinks=String(links);field.dataset.cursorBentStars=String(bentStars);
-    field.dataset.rarePhenomena=[comet&&'comet',traveler&&'astronaut',nova&&'supernova'].filter(Boolean).join(',');
+    field.dataset.rarePhenomena=[comet&&'comet',traveler&&'astronaut',nova&&'supernova',passage].filter(Boolean).join(',');
     field.dataset.renderedFrames=String(++renderedFrames);
     field.dataset.scrollPosition=scroll.toFixed(2);
     field.dataset.scrollTarget=scrollTarget.toFixed(2);
@@ -707,6 +711,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
   window.addEventListener('pointermove',pointer,{passive:true});window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',resize,{passive:true});
   window.addEventListener('pointerout',hidePointer,{passive:true});window.addEventListener('blur',hidePointer);
   document.addEventListener('visibilitychange',resume);document.addEventListener('portfolio:pagechange',onPageChange);reducedMotion.addEventListener('change',resume);
+  document.addEventListener('skychange',resume);
   resize();resume();
-  return()=>{cancelAnimationFrame(frameId);window.removeEventListener('pointermove',pointer);window.removeEventListener('pointerout',hidePointer);window.removeEventListener('blur',hidePointer);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resume);document.removeEventListener('portfolio:pagechange',onPageChange);reducedMotion.removeEventListener('change',resume);field.remove();aura.remove();delete document.documentElement.dataset.cursorActive;};
+  return()=>{document.removeEventListener('skychange',resume);cancelAnimationFrame(frameId);window.removeEventListener('pointermove',pointer);window.removeEventListener('pointerout',hidePointer);window.removeEventListener('blur',hidePointer);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resume);document.removeEventListener('portfolio:pagechange',onPageChange);reducedMotion.removeEventListener('change',resume);field.remove();aura.remove();delete document.documentElement.dataset.cursorActive;};
 }

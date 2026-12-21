@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import { profile, projects } from '../content.js';
 import { exportBlog } from './export-blog.mjs';
-import { pages, renderHead, siteOrigin } from './site-seo.mjs';
+import { pages, previewFor, renderHead, siteOrigin } from './site-seo.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const base = (process.env.PORTFOLIO_QA_URL || 'http://127.0.0.1:4173').replace(/\/$/, '');
@@ -57,7 +57,7 @@ function checkHead(head, expected) {
   assert.equal(meta('og:site_name'), profile.name);
   assert.equal(meta('og:type'), expected.article ? 'article' : 'website');
   assert.equal(meta('twitter:card'), 'summary_large_image');
-  assert.equal(meta('og:image'), `${siteOrigin}/assets/social-preview.png`);
+  assert.equal(meta('og:image'),siteOrigin + previewFor(expected.path));
   assert.equal(meta('twitter:image'), meta('og:image'));
   assert.equal(meta('og:image:width'), '1200');
   assert.equal(meta('og:image:height'), '630');
@@ -138,7 +138,7 @@ try {
     }
   }
 
-  for (const [path, width, height] of [['/assets/brand/logo-512.png',512,512], ['/assets/brand/favicon-96.png',96,96], ['/assets/brand/apple-touch-icon.png',180,180], ['/assets/social-preview.png',1200,630]]) {
+  for (const [path, width, height] of [['/assets/brand/logo-512.png',512,512], ['/assets/brand/favicon-96.png',96,96], ['/assets/brand/apple-touch-icon.png',180,180], ...['preview','projects','experience','blog'].map(name=>['/assets/social-'+name+'.png',1200,630])]) {
     const {body, type} = await request(path);
     assert.match(type, /^image\/png(?:;|$)/);
     assert.equal(body.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');

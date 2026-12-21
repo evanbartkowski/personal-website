@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { getCode } from '../server/public-code.mjs';
 import { stat } from 'node:fs/promises';
 import { existsSync, createReadStream } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
@@ -53,6 +54,11 @@ export function createPortfolioServer({ chatOptions, visitorOptions, arcadeOptio
         return;
       }
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+      if (pathname==='/api/public-code' && req.method==='GET') {
+        const data=await getCode();
+        res.writeHead(data?200:503,{'Content-Type':'application/json'}).end(JSON.stringify(data||{}));
+        return;
+      }
       if (await handleVisitors(req,res,pathname)) return;
       if (await handleArcade(req,res,pathname)) return;
       if (await handleChatRequest(req, res, pathname)) return;
@@ -73,8 +79,17 @@ export function createPortfolioServer({ chatOptions, visitorOptions, arcadeOptio
       const route = pathname === '/' ? '/index.html' : /^\/blog(?:\/editor)?\/?$/.test(pathname) ? '/blog.html' : pathname;
       const target = resolve(siteRoot, `.${route}`);
       if (!target.startsWith(siteRoot + sep)) { res.writeHead(403).end(); return; }
-      const file = await stat(target);
-      if (!file.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found'); return; }
+      const file = await stat(target).catch(error=>{
+        if(error.code==='ENOENT'||error.code==='ENOTDIR')return null;
+        throw error;
+      });
+      if (!file?.isFile()) {
+        const lost=resolve(siteRoot,'404.html');
+        if (!existsSync(lost)) {res.writeHead(404).end('Not found');return;}
+        res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+        if(req.method==='HEAD')res.end();else createReadStream(lost).pipe(res);
+        return;
+      }
       const headers = { 'Content-Type': types[extname(target).toLowerCase()] || 'application/octet-stream', 'Content-Length': file.size, 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
       const range = req.method === 'GET' ? parseByteRange(req.headers.range, file.size) : null;
       if (range === false) {

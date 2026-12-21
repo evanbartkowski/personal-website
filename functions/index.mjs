@@ -1,3 +1,5 @@
+import { countPage } from './runtime/server/insights.mjs';
+import { getCode } from './runtime/server/public-code.mjs';
 import { onRequest } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
 import { getApps, initializeApp } from 'firebase-admin/app';
@@ -39,6 +41,13 @@ export const visitorAnalytics = onRequest({
   minInstances:0, maxInstances:1, concurrency:20, invoker:'public', cors:false,
   secrets:[visitorSalt],
 }, async (request,response) => {
+  if(request.path==='/api/insights')return countPage(request,response,getFirestore(adminApp,'portfolio-visitors'));
+  if(request.path==='/api/public-code'){
+    if(request.method!=='GET')return response.status(405).end();
+    const data=await getCode();
+    if(!data)return response.status(503).json({});
+    return response.set('Cache-Control','public, max-age=1800, s-maxage=14400').json(data);
+  }
   if (!await visitorHandler(request,response)) response.status(404).json({error:'Visitor route not found.'});
 });
 

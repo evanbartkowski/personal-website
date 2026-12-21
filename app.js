@@ -9,11 +9,19 @@ import { mountTerminalArcade } from './terminal-game.js';
 import { terminalHelp } from './terminal-help.js';
 import { mountCyberChallenge } from './cyber-challenge.js';
 
+import { mountUniverse } from './universe.js';
+import { countVisit, mountCode } from './discovery.js';
 import { createPageLifecycle } from './page-lifecycle.js';
 
 export function mountPortfolioPage() {
 const lifecycle = createPageLifecycle();
 const {one: $, all: $$, on, own, timeout: later, request} = lifecycle;
+mountUniverse(lifecycle);
+countVisit(lifecycle);
+mountCode($('#open-source'),lifecycle);
+const charts = $('#personal-chart, #career-chart')
+  ? import('./atlas.js').then(module=>{ if(lifecycle.active)module.mountAtlas(); })
+  : null;
 const portraitChat = mountPortraitChat($('#portrait-conversation'), {
   launch: $('#portrait-launch'), portrait: $('#portrait'), beforeOpen: () => {closeMenu();closeOtherDialogs();},
 });
@@ -33,6 +41,7 @@ for (const link of $$('[data-profile]')) {
 if ($('#year')) $('#year').textContent = new Date().getFullYear();
 
 function openLinkedSkills(hash = location.hash) {
+  if (hash === '#earlier' && $('.experience-history')) $('.experience-history').open=true;
   if (hash === '#toolkit' || hash === '#toolkit-title') {
     const disclosure = $('.skills-disclosure');
     if (disclosure) disclosure.open = true;
@@ -780,5 +789,5 @@ function updateScroll() {
 on(window, 'scroll', () => {if (!scrollScheduled) {scrollScheduled = true; requestAnimationFrame(() => {if (lifecycle.active) updateScroll();});}}, {passive:true});
 updateScroll();
 
-return {dispose: () => lifecycle.dispose()};
+return {ready:charts, dispose: () => lifecycle.dispose()};
 }

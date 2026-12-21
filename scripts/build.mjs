@@ -6,6 +6,7 @@ import { exportBlog } from './export-blog.mjs';
 import { versionBuiltAssets } from './version-assets.mjs';
 import { portraitFallback } from './portrait-fallback.mjs';
 import { createHash } from 'node:crypto';
+import { featured } from '../server/public-code.mjs';
 const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'dist');
 // Start with a fresh export so removed assets cannot linger on the site.
@@ -14,7 +15,7 @@ const config = JSON.parse(await readFile(resolve(root, 'firebase.json'), 'utf8')
 if (config.hosting?.site !== 'personal-website-7d04c' || config.hosting?.public !== 'dist') throw new Error('Invalid Firebase hosting target');
 await rm(output, {recursive: true, force: true});
 await mkdir(resolve(root, 'dist/vendor'), {recursive: true});
-for (const file of ['index.html', 'experience.html', 'credentials.html', 'projects.html', 'about.html', 'style.css', 'background.css', 'credentials.css', 'cyber.css', 'celestial.css', 'interactions.css', 'polish.css', 'settings.css', 'theme.css', 'navigation-layout.css', 'home-polish.css', 'footer.css', 'portfolio.css', 'palette-depth.css', 'visitor-map.css', 'visitor-map.js', 'visitor-tracking.js', 'terminal-experience.css', 'terminal-visuals.js', 'terminal-game.js', 'arcade-model.js', 'terminal-help.js', 'cyber-challenge-model.js', 'cyber-challenge.js', 'cyber-challenge.css', 'settings.js', 'music-player.js', 'navigation.js', 'page-lifecycle.js', 'app.js', 'reactor.js', 'dyson-fallback.js', 'ambient.js', 'lunar-surface.js', 'portrait.js', 'portrait-geometry.js', 'portrait-chat.js', 'portrait-chat.css', 'virtual-shell.js', 'content.js', 'credential-data.js', 'credential-archive.js', 'favicon.svg', 'favicon.ico', 'site.webmanifest', 'blog.html', 'blog.js', 'blog.css', 'study-guide.js', 'study-guide-reader.js', 'study-guide.css']) {
+for (const file of ['universe.css', 'universe.js', 'atlas.js', 'phenomena.js', 'discovery.js', 'index.html', 'experience.html', 'credentials.html', 'projects.html', 'about.html', 'style.css', 'background.css', 'credentials.css', 'cyber.css', 'celestial.css', 'interactions.css', 'polish.css', 'settings.css', 'theme.css', 'navigation-layout.css', 'home-polish.css', 'footer.css', 'portfolio.css', 'palette-depth.css', 'visitor-map.css', 'visitor-map.js', 'visitor-tracking.js', 'terminal-experience.css', 'terminal-visuals.js', 'terminal-game.js', 'arcade-model.js', 'terminal-help.js', 'cyber-challenge-model.js', 'cyber-challenge.js', 'cyber-challenge.css', 'settings.js', 'music-player.js', 'navigation.js', 'page-lifecycle.js', 'app.js', 'reactor.js', 'dyson-fallback.js', 'ambient.js', 'lunar-surface.js', 'portrait.js', 'portrait-geometry.js', 'portrait-chat.js', 'portrait-chat.css', 'virtual-shell.js', 'content.js', 'credential-data.js', 'credential-archive.js', 'favicon.svg', 'favicon.ico', 'site.webmanifest', 'blog.html', 'blog.js', 'blog.css', 'study-guide.js', 'study-guide-reader.js', 'study-guide.css']) {
   await copyFile(resolve(root, file), resolve(root, 'dist', file));
 }
 // Keep the public skills lists and terminal/AI facts on the same source data.
@@ -31,8 +32,12 @@ const publishedPosts = (Array.isArray(records) ? records : records.posts || []).
 await writeFile(resolve(root, 'dist/blog-data.js'), `export const publishedPosts = ${JSON.stringify(publishedPosts, null, 2)};\n`);
 const verification = await readSearchConfig(root);
 // Export content and links as HTML so visitors and crawlers can read it without JS.
-const projectMarkup = projects.map(project => `<article class="project-card reveal" data-category="${escapeHTML(project.group)}" data-project-theme="${escapeHTML(project.id)}"><button class="project-art-button${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" data-project="${escapeHTML(project.id)}" aria-label="Read the ${escapeHTML(project.title)} project dossier"><img src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" loading="lazy" /><span class="project-art-meta" aria-hidden="true"><span>PROJECT ${escapeHTML(project.number)}</span>${project.wip ? '<span class="project-wip-pill">WORK IN PROGRESS</span>' : ''}</span><span class="project-open" aria-hidden="true">&#8599;</span></button><div class="project-content"><div class="project-title-row"><h3><button data-project="${escapeHTML(project.id)}">${escapeHTML(project.title)}</button></h3><span class="project-category">${escapeHTML(project.category)}</span></div><p>${escapeHTML(project.description)}</p><div class="project-tags">${project.tags.map(tag=>`<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" class="text-link" target="_blank" rel="noopener noreferrer">${escapeHTML(project.linkLabel)} <span aria-hidden="true">&#8599;</span></a>` : ''}</div></article>`).join('\n');
-const projectSource = await readFile(resolve(output,'projects.html'),'utf8');
+const projectMarkup = projects.map(project => `<article class="project-card reveal" data-category="${escapeHTML(project.group)}" id="${escapeHTML(project.id)}" data-project-theme="${escapeHTML(project.id)}"><button class="project-art-button${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" data-project="${escapeHTML(project.id)}" aria-label="Read the ${escapeHTML(project.title)} project dossier"><img src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" loading="lazy" /><span class="project-art-meta" aria-hidden="true"><span>PROJECT ${escapeHTML(project.number)}</span>${project.wip ? '<span class="project-wip-pill">WORK IN PROGRESS</span>' : ''}</span><span class="project-open" aria-hidden="true">&#8599;</span></button><div class="project-content"><div class="project-title-row"><h3><button data-project="${escapeHTML(project.id)}">${escapeHTML(project.title)}</button></h3><span class="project-category">${escapeHTML(project.category)}</span></div><p>${escapeHTML(project.description)}</p><div class="project-tags">${project.tags.map(tag=>`<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" class="text-link" target="_blank" rel="noopener noreferrer">${escapeHTML(project.linkLabel)} <span aria-hidden="true">&#8599;</span></a>` : ''}</div></article>`).join('\n');
+const snapshot = JSON.parse(await readFile(resolve(root,'data/github-public.json'),'utf8'));
+const repositoryMarkup = featured.map(([repo,title,language,description])=>
+  `<a data-repository="${repo}" href="https://github.com/evanbartkowski/${repo}" target="_blank" rel="noopener noreferrer"><strong>${escapeHTML(title)} ↗</strong><small>${escapeHTML(language)}</small><p>${escapeHTML(description)}</p><time></time></a>`
+).join('\n') + '<script type="application/json" data-snapshot>'+JSON.stringify(snapshot).replaceAll('<','\\u003c')+'</script>';
+const projectSource = (await readFile(resolve(output,'projects.html'),'utf8')).replace('<!-- repositories -->',repositoryMarkup);
 if (!projectSource.includes('<!-- projects:start -->')) throw new Error('Missing static project template');
 await writeFile(resolve(output,'projects.html'),projectSource.replace(/<!-- projects:start -->[\s\S]*?<!-- projects:end -->/,`<!-- projects:start -->\n${projectMarkup}\n<!-- projects:end -->`));
 const {articlePaths, postsMarkup} = await exportBlog({root, output, posts:publishedPosts, renderHead:page=>renderHead(page,verification)});
@@ -67,6 +72,16 @@ for (const file of ['blog.html', studyGuidePage.file, ...articlePaths.map(path =
   const html = await readFile(resolve(output, file), 'utf8');
   await writeFile(resolve(output, file), html.replace('<!-- shared:header -->', () => blogHeader)
     .replace('<!-- shared:tools -->', () => tools));
+}
+const lost = (await readFile(resolve(root,'404.html'),'utf8'))
+  .replace('<!-- shared:styles -->',projectSource.match(/<link [^>]+href="\/[^"]+\.css"[^>]*>/g).join('\n'))
+  .replace('<!-- shared:header -->',()=>blogHeader.replaceAll(' aria-current="page"',''))
+  .replace('<!-- shared:tools -->',()=>tools);
+await writeFile(resolve(output,'404.html'),lost);
+for (const file of [...pages.map(p=>p.file),studyGuidePage.file,'404.html',...articlePaths.map(p=>p.slice(1))]) {
+  const path = resolve(output, file);
+  const html = await readFile(path, 'utf8');
+  await writeFile(path,html.replace('</head>', '  <link rel="stylesheet" href="/universe.css" />\n</head>'));
 }
 await exportDiscovery({output,articlePaths:[studyGuidePage.path, ...articlePaths],verification});
 // Chat status comes from the server-side function; no credentials or simulated

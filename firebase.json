@@ -103,6 +103,8 @@
       }
     ],
     "rewrites": [
+      {"source":"/api/insights","function":{"functionId":"visitorAnalytics","region":"us-central1"}},
+      {"source":"/api/public-code","function":{"functionId":"visitorAnalytics","region":"us-central1"}},
       {
         "source": "/blog",
         "destination": "/blog.html"

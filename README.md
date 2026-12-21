@@ -30,6 +30,15 @@ Run `npm run test:release` against the preview server to check credentials, proj
 
 The blog and study guide share the portfolio header and dialogs through the build templates. Rebuild after editing these pages. Quiz answers, study bookmarks and terminal awards stay in the current browser. The About page shares its initial seven-day snapshot with the visitor map. Map geometry and periodic updates wait for expansion.
 
+## Personal universe
+
+- The home star chart links into the same documents as the traditional navigation. The timeline and skill charts use curated facts in `atlas.js`. Keep the full text catalog in `content.js` when updating a selection.
+- The sky control uses native fullscreen when available and a viewport overlay otherwise. Arrow keys or a horizontal swipe change the view. Escape and Exit sky restore the page. The extended events in `phenomena.js` run on the existing visible sky clock.
+- Technology icons are local [Devicon](https://github.com/devicons/devicon) assets with the accompanying license in `assets/skills/devicon`. Run `node scripts/generate-brand-assets.mjs --previews` to regenerate the four social images.
+- The portfolio reads GitHub through `/api/public-code` on the visitorAnalytics function. Public metadata refreshes on demand after four hours. The recent events chart counts public pushes, issue events, pull requests, reviews and releases in the latest sample, independent of GitHub’s annual contribution graph. The offline snapshot in `data/github-public.json` contains selected public fields and daily totals only.
+- In the private Firestore database `portfolio-visitors`, sort the `portfolio_activity` collection by `day` for daily counters. Up to 90 date slots rotate on use. Each page departure sends at most one aggregate batch with the page, a broad referral category and distinct interaction types. It omits cookies, free text, visitor identifiers and raw URLs. GPC and DNT suppress the batch. Existing visitor-map processing is documented separately in [the map guide](docs/visitors.md). Browser exits can drop a batch, so these are approximate page counts.
+- The 404 document uses the shared site chrome and returns HTTP 404 on unknown paths. The local preview server must be restarted when the route handlers change.
+
 ## Personalize
 
 - `content.js`: public profile, contact URLs, project summaries and technology tags.

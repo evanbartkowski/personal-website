@@ -42,7 +42,7 @@ async function mountCurrentPage(path = activePath, ticket = generation) {
     beforeLeave: page?.beforeLeave,
     dispose() { page?.dispose(); tools.dispose(); },
   };
-  await page?.ready;
+  await Promise.all([tools.ready,page?.ready]);
 }
 async function prepareStyles(parsed, signal) {
   const existing = new Map([...document.querySelectorAll('head link[rel="stylesheet"]')].map(link => [link.href, link]));
@@ -148,6 +148,7 @@ setState('loading');
 const initialTicket = generation;
 await mountCurrentPage(activePath, initialTicket);
 if (initialTicket === generation) {
+  if(location.hash && !document.querySelector('dialog[open]')) restoreScroll(new URL(location.href));
   rememberPosition(); setState('idle');
   document.dispatchEvent(new CustomEvent('portfolio:pagechange', {detail: {path: activePath, url: location.href, navigationId}}));
 }

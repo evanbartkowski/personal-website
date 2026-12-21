@@ -5,11 +5,11 @@ import { credentialDocuments } from '../credential-data.js';
 
 export const siteOrigin = 'https://evanbartkowski.com';
 export const pages = [
-  {file: 'index.html', path: '/', title: 'Evan Bartkowski | Cybersecurity Engineer & Developer', description: 'Evan Bartkowski, cybersecurity engineer at CyberMaxx and software developer. Explore security implementation experience, credentials, and original projects.'},
+  {file: 'index.html', path: '/', title: 'Evan Bartkowski | Cybersecurity & Software Engineering', description: 'Explore Evan Bartkowski’s cybersecurity engineering at CyberMaxx, software projects, AI and machine learning research, game development, and certifications.'},
   {file: 'about.html', path: '/about.html', title: 'About Evan Bartkowski | Cybersecurity & Software', description: 'Meet Evan Bartkowski, a University of Maryland, Baltimore County computer science graduate studying cybersecurity at the Georgia Institute of Technology.'},
-  {file: 'experience.html', path: '/experience.html', title: 'Experience & Skills | Evan Bartkowski', description: 'Evan Bartkowski’s CyberMaxx security work, certifications, skills, and education at the University of Maryland, Baltimore County and Georgia Institute of Technology.'},
+  {file: 'experience.html', path: '/experience.html', title: 'Cybersecurity Experience & Technical Skills | Evan Bartkowski', description: 'Evan Bartkowski’s CyberMaxx security work, certifications, skills, and education at the University of Maryland, Baltimore County and Georgia Institute of Technology.'},
   {file: 'credentials.html', path: '/credentials.html', title: 'Certifications | Evan Bartkowski', description: 'View Evan Bartkowski’s original certification and learning documents, including Microsoft Certified Information Security Administrator Associate, CompTIA Security+, Google Cloud Architect, and academic honors.'},
-  {file: 'projects.html', path: '/projects.html', title: 'Software & Game Projects | Evan Bartkowski', description: 'Explore Evan Bartkowski’s software and games: MMA Cipher, JinxKiss, Starlight Fishing, Seven Seas, DREADRAIL, Small Hours, Bad Cops, and Jurassic Domination.'},
+  {file: 'projects.html', path: '/projects.html', title: 'Software Engineering, AI & Game Projects | Evan Bartkowski', description: 'Explore Evan Bartkowski’s browser games, Python software, Linux systems work, social bot detection research, and public GitHub repositories.'},
   {file: 'blog.html', path: '/blog.html', title: 'Cybersecurity & Engineering Blog | Evan Bartkowski', description: 'Notes from Evan Bartkowski on cybersecurity, Linux systems, software engineering, machine learning, and building original applications and games.'},
 ];
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
@@ -18,14 +18,21 @@ const personId = `${siteOrigin}/#evan-bartkowski`;
 const siteId = `${siteOrigin}/#website`;
 const logoId = `${siteOrigin}/#logo`;
 
+export function previewFor(path) {
+  if(path==='/projects.html')return '/assets/social-projects.png';
+  if(['/experience.html','/credentials.html'].includes(path))return '/assets/social-experience.png';
+  if(path.startsWith('/blog'))return '/assets/social-blog.png';
+  return '/assets/social-preview.png';
+}
+
 export function structuredData({title, description, path, article}) {
   const url = absolute(path);
   const graph = [
-    {'@type':'Person', '@id':personId, name:profile.name, url:`${siteOrigin}/`, jobTitle:profile.role, worksFor:{'@type':'Organization',name:profile.company}, sameAs:[profile.github,profile.linkedin], alumniOf:{'@type':'CollegeOrUniversity',name:'University of Maryland, Baltimore County'}, knowsAbout:['Cybersecurity', 'SIEM implementation', 'Endpoint detection and response', 'Network defense', 'Linux systems programming', 'Python', 'C', 'Software engineering', 'Machine learning', 'Three.js'], hasCredential:[{'@type':'EducationalOccupationalCredential','name':'Microsoft Certified: Information Security Administrator Associate','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'Microsoft'},'url':'https://learn.microsoft.com/api/credentials/share/en-us/evanbartkowski-7881/BCDDDA1038657C18?sharingId=F5D96E13F7DAC399'},{'@type':'EducationalOccupationalCredential','name':'CompTIA Security+','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'CompTIA'}},{'@type':'EducationalOccupationalCredential','name':'CompTIA CySA+','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'CompTIA'}},{'@type':'EducationalOccupationalCredential','name':'Google Cloud Certified Professional Cloud Architect','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'Google Cloud'}},{'@type':'EducationalOccupationalCredential','name':'CompTIA Security Analytics Professional (CSAP)','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'CompTIA'}},{'@type':'EducationalOccupationalCredential','name':'CompTIA Network+','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'CompTIA'}}]},
+    {'@type':'Person', '@id':personId, name:profile.name, url:`${siteOrigin}/`, jobTitle:profile.role, worksFor:{'@type':'Organization',name:profile.company}, sameAs:[profile.github,profile.linkedin], alumniOf:{'@type':'CollegeOrUniversity',name:'University of Maryland, Baltimore County'}, knowsAbout:['Cybersecurity', 'SIEM implementation', 'Endpoint detection and response', 'Network defense', 'Linux systems programming', 'Python', 'C', 'Software engineering', 'Artificial intelligence', 'Machine learning', 'Game development', 'Cloud computing', 'Three.js'], hasCredential:[{'@type':'EducationalOccupationalCredential','name':'Microsoft Certified: Information Security Administrator Associate','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'Microsoft'},'url':'https://learn.microsoft.com/api/credentials/share/en-us/evanbartkowski-7881/BCDDDA1038657C18?sharingId=F5D96E13F7DAC399'},{'@type':'EducationalOccupationalCredential','name':'CompTIA Security+','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'CompTIA'}},{'@type':'EducationalOccupationalCredential','name':'CompTIA CySA+','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'CompTIA'}},{'@type':'EducationalOccupationalCredential','name':'Google Cloud Certified Professional Cloud Architect','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'Google Cloud'}},{'@type':'EducationalOccupationalCredential','name':'CompTIA Security Analytics Professional (CSAP)','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'CompTIA'}},{'@type':'EducationalOccupationalCredential','name':'CompTIA Network+','credentialCategory':'certification','recognizedBy':{'@type':'Organization','name':'CompTIA'}}]},
     {'@type':'ImageObject', '@id':logoId, url:absolute('/assets/brand/logo-512.png'), contentUrl:absolute('/assets/brand/logo-512.png'), name:'Evan Bartkowski website silver and blue stars and space logo', width:512, height:512},
     {'@type':'WebSite', '@id':siteId, url:`${siteOrigin}/`, name:profile.name, alternateName:'Evan Bartkowski Portfolio', description:pages[0].description, publisher:{'@id':personId}, image:{'@id':logoId}, inLanguage:'en-US'},
   ];
-  const page = {'@type':path === '/about.html' ? 'ProfilePage' : ['/projects.html','/credentials.html','/blog.html'].includes(path) ? 'CollectionPage' : 'WebPage', '@id':`${url}#webpage`, url, name:title, description, isPartOf:{'@id':siteId}, about:{'@id':personId}, primaryImageOfPage:{'@type':'ImageObject',url:absolute('/assets/social-preview.png'),width:1200,height:630}, inLanguage:'en-US'};
+  const page = {'@type':path === '/about.html' ? 'ProfilePage' : ['/projects.html','/credentials.html','/blog.html'].includes(path) ? 'CollectionPage' : 'WebPage', '@id':`${url}#webpage`, url, name:title, description, isPartOf:{'@id':siteId}, about:{'@id':personId}, primaryImageOfPage:{'@type':'ImageObject',url:absolute(previewFor(path)),width:1200,height:630}, inLanguage:'en-US'};
   if (path === '/' || path === '/about.html') page.mainEntity = {'@id':personId};
   if (path !== '/') {
     const label = article ? article.title : pages.find(item => item.path === path)?.title.split(' | ')[0] || title;
@@ -40,7 +47,7 @@ export function structuredData({title, description, path, article}) {
     page.mainEntity = {'@type':'ItemList',itemListElement:credentialDocuments.map((record,index)=>({'@type':'ListItem',position:index+1,item:{'@type':'CreativeWork',name:record.title,description:record.detail,genre:record.categoryLabel,url:absolute(record.pdf),creator:{'@type':'Organization',name:record.issuer}}}))};
   }
   if (article) {
-    const entry = {'@type':'BlogPosting','@id':`${url}#article`,headline:article.title,description,url,mainEntityOfPage:{'@id':page['@id']},author:{'@id':personId},publisher:{'@id':personId},image:absolute('/assets/social-preview.png'),inLanguage:'en-US',articleSection:article.category};
+    const entry = {'@type':'BlogPosting','@id':`${url}#article`,headline:article.title,description,url,mainEntityOfPage:{'@id':page['@id']},author:{'@id':personId},publisher:{'@id':personId},image:absolute(previewFor(path)),inLanguage:'en-US',articleSection:article.category};
     for (const [key,value] of Object.entries({datePublished:article.publishedAt || article.createdAt,dateModified:article.updatedAt || article.publishedAt || article.createdAt})) if (value && Number.isFinite(Date.parse(value))) entry[key]=new Date(value).toISOString();
     graph.push(entry); page.mainEntity={'@id':entry['@id']};
   }
@@ -50,8 +57,8 @@ export function structuredData({title, description, path, article}) {
 
 export function renderHead(page, verification = {}) {
   const {title,description,path,article} = page;
-  const image = absolute('/assets/social-preview.png');
-  const imageAlt = 'Evan Bartkowski — Cybersecurity Engineer & Developer, with his silver and blue stars and space website logo.';
+  const image = absolute(previewFor(path));
+  const imageAlt = title.includes(profile.name) ? title : title + ' · ' + profile.name;
   const meta = (attribute, name, value) => `  <meta ${attribute}="${name}" content="${escapeHTML(value)}" />`;
   return [
     `  <title>${escapeHTML(title)}</title>`,
