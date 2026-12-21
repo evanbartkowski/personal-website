@@ -3,59 +3,55 @@ import { skillGroups } from './content.js';
 // Chart coordinates are local to a constellation. Each path is a walk through
 // its numbered stars. Branches share endpoints, never a second copy of a skill.
 const formations = [
-  ['Cybersecurity','Security','#a2d9ff', [55,0], ['0123450','264'], [
-    [65,112,'SIEM integration','security'],[178,69,'EDR deployment','security'],
-    [310,96,'Security log analysis','defense'],[350,170,'Vulnerability assessment','defense'],
-    [211,218,'Security workflow automation'],[87,192,'Client onboarding'],[181,138,'Platform configuration']
-  ]],
-  ['Security platforms','Platforms','#95eee2', [380,45], ['0123','2456'], [
-    [45,167,'SentinelOne','security'],[130,96,'CrowdStrike','security'],[203,142,'Elastic','security','elasticsearch'],
-    [287,71,'Devo'],[295,210,'LevelBlue'],[364,157,'OSSIM'],[358,85,'Greenbone','defense']
-  ]],
-  ['Networking','Networking','#f7cd98', [750,0], ['01234','15'], [
-    [42,130,'Firewall tuning','defense'],[132,74,'IDS tuning','defense'],[206,171,'FortiGate','security'],
-    [302,214,'Canary','security'],[366,134,'Honeypot configuration','defense'],[293,87,'Network+','network']
-  ]],
-  ['Cloud computing','Cloud','#a8bfff', [0,210], ['0123450','14'], [
-    [52,158,'Google Cloud','cloud','googlecloud'],[111,92,'Firebase','save','firebase'],[250,71,'Hosting','mma'],
-    [352,135,'Cloud saves','save'],[265,212,'Authentication','save'],[130,201,'Architecture','cloud']
-  ]],
-  ['Software engineering','Engineering','#ffd499', [335,295], ['01234','256'], [
-    [50,87,'Linux','linux','linux'],[125,168,'Shell implementation','linux'],[211,130,'POSIX threads','linux'],
-    [295,78,'Thread synchronization','linux'],[351,148,'Priority scheduling','linux'],
-    [274,211,'FUSE filesystems','linux'],[137,223,'Kernel-module integration','linux']
-  ]],
-  ['Programming languages','Languages','#b6e9fa', [650,225], ['01234567','13'], [
-    [42,93,'Python','seas','python'],[148,131,'C','linux','c'],[226,72,'C++','degree','cplusplus'],
-    [293,128,'Java','degree','java'],[365,83,'R','degree'],[332,203,'x86 assembly','degree'],
-    [190,215,'JavaScript','site','javascript'],[70,184,'TypeScript','web','typescript']
-  ]],
-  ['AI & machine learning','AI / ML','#d1bafb', [975,175], ['01234','2567','589'], [
-    [44,185,'TensorFlow','ml','tensorflow'],[96,117,'PyTorch','ml','pytorch'],[183,164,'Neural networks','ml'],
-    [256,107,'Convolutional neural networks','ml'],[182,67,'Adversarial neural networks','ml'],
-    [266,210,'Random forests'],[350,167,'Natural language processing','ml'],[365,77,'Domain adaptation','research'],
-    [175,230,'Metadata models','research'],[87,223,'Relational graph models','research']
-  ]],
-  ['Web development','Web','#84ddbc', [85,455], ['012340','456'], [
-    [58,104,'React','web','react'],[200,69,'Flask','mma','flask'],[334,98,'HTML','site','html5'],
-    [366,183,'CSS','site','css3'],[229,145,'Responsive interfaces','site'],[134,200,'Browser storage','web'],
-    [51,170,'UI state management','web']
-  ]],
-  ['Desktop applications','Desktop','#ffd2c0', [485,480], ['0123456','270'], [
-    [52,156,'Tkinter','desk'],[132,75,'Native desktop interfaces','desk'],[222,131,'Save / load systems','desk'],
-    [306,81,'Persistent state','desk'],[363,156,'Save slots','desk'],[297,216,'Simulation logic','desk'],
-    [190,209,'World maps','desk'],[96,211,'Windows packaging']
-  ]],
-  ['Game development','Games','#b3cdfc', [860,440], ['0123456','3781'], [
-    [41,130,'Three.js','rail','threejs'],[129,73,'HTML5 Canvas','water'],[210,115,'Web Audio','water'],
-    [302,67,'Pygame','seas'],[368,132,'OpenCV','seas','opencv'],[282,212,'Camera systems','rail'],
-    [151,220,'Enemy simulation'],[275,142,'Run-based progression'],[122,155,'Collection systems']
-  ]]
+  ['#a2d9ff', [55,0], ['0123450','264'], [[65,112],[178,69],[310,96],[350,170],[211,218],[87,192],[181,138]]],
+  ['#95eee2', [380,45], ['0123','2456'], [[45,167],[130,96],[203,142],[287,71],[295,210],[364,157],[358,85]]],
+  ['#f7cd98', [750,0], ['01234','15'], [[42,130],[132,74],[206,171],[302,214],[366,134],[293,87]]],
+  ['#a8bfff', [0,210], ['0123450','14'], [[52,158],[111,92],[250,71],[352,135],[265,212],[130,201]]],
+  ['#ffd499', [335,295], ['01234','256'], [[50,87],[125,168],[211,130],[295,78],[351,148],[274,211],[137,223]]],
+  ['#b6e9fa', [650,225], ['01234567','13'], [[42,93],[148,131],[226,72],[293,128],[365,83],[332,203],[190,215],[70,184]]],
+  ['#d1bafb', [975,175], ['01234','2567','589'], [[44,185],[96,117],[183,164],[256,107],[182,67],[266,210],[350,167],[365,77],[175,230],[87,223]]],
+  ['#84ddbc', [85,455], ['012340','456'], [[58,104],[200,69],[334,98],[366,183],[229,145],[134,200],[51,170]]],
+  ['#ffd2c0', [485,480], ['0123456','270'], [[52,156],[132,75],[222,131],[306,81],[363,156],[297,216],[190,209],[96,211]]],
+  ['#b3cdfc', [860,440], ['0123456','3781'], [[41,130],[129,73],[210,115],[302,67],[368,132],[282,212],[151,220],[275,142],[122,155]]],
 ];
+const icons = {
+  "Elastic": "elasticsearch",
+  "Google Cloud": "googlecloud",
+  "Firebase": "firebase",
+  "Linux": "linux",
+  "Python": "python",
+  "C": "c",
+  "C++": "cplusplus",
+  "Java": "java",
+  "JavaScript": "javascript",
+  "TypeScript": "typescript",
+  "TensorFlow": "tensorflow",
+  "PyTorch": "pytorch",
+  "React": "react",
+  "Flask": "flask"
+};
+const evidence = {
+  "Google Cloud": "cloud",
+  "Cloud architecture": "cloud",
+  "Firebase Authentication": "save",
+  "Firebase Hosting": "mma",
+  "Cloud Functions": "site",
+  "Python": "seas",
+  "C": "linux",
+  "JavaScript": "site",
+  "TypeScript": "web",
+  "React": "web",
+  "Flask": "mma",
+  "Scheduled data refreshes": "mma",
+  "Data pipelines": "mma",
+  "Social bot detection": "research",
+  "Domain adaptation": "research",
+  "Metadata models": "research",
+  "Relational graph models": "research"
+};
 
 export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   const {on,cleanup}=lifecycle;
-  const catalog=new Map(skillGroups.flatMap(group=>group.items.map(name=>[name,group])));
   const controls=node('div','tree-tools');
   controls.innerHTML=`<button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Zoom in">+</button>
     <button type="button" class="tree-reset">Reset view</button>`;
@@ -102,18 +98,20 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   webLinks.classList.add('constellation-web');
   webLinks.setAttribute('aria-hidden','true');
   sky.append(webLinks);
-  formations.forEach(([name,short,tint,origin,paths,entries],gi)=>{
+  formations.forEach(([tint,origin,paths,entries],gi)=>{
+    const catalog=skillGroups[gi],{title:name,short}=catalog;
     const field=node('div','constellation');
     field.style.setProperty('--tint',tint);
     const title=node('button','formation-name',name);
     title.setAttribute('aria-label','Zoom to '+name);
     const lines=svgTag('svg');
     lines.setAttribute('aria-hidden','true');
-    const group={name,origin,field,title,short,items:[]};
+    const group={name,origin,field,title,short,catalog,items:[]};
     groups.push(group);
     field.append(lines,title);
     sky.append(field);
-    entries.forEach(([x,y,label,key,icon],j)=>{
+    entries.forEach(([x,y],j)=>{
+      const label=catalog.items[j],key=evidence[label],icon=icons[label];
       const button=star(0,0,label,tint);
       button.style.left=x+'px';
       button.style.top=y+'px';
@@ -180,11 +178,9 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
     current=item;
     item.group.field.classList.add('lit');
     item.button.setAttribute('aria-pressed','true');
-    const entry=catalog.get(item.label);
+    const entry=item.group.catalog;
     const info=proof[item.key] || [entry.context,entry.sourceHref,entry.sourceLabel];
-    if(item.key==='linux' && entry?.title==='Linux & systems'){
-      describe(note,item.group.name,item.label,[info[0],entry.sourceHref,entry.sourceLabel],item.icon);
-    } else describe(note,item.group.name,item.label,info,item.icon);
+    describe(note,item.group.name,item.label,info,item.icon);
   }
   function reveal(item,zoom){
     display(item);

@@ -70,3 +70,19 @@
  .visitor-legend { gap: 13px; }
 }
 @media(prefers-reduced-motion:reduce) { .visitor-self-ring { animation: none; } .visitor-dot { transition: none; } }
+
+.map-notice {font:12px/1.55 var(--sans);color:var(--muted);margin-top:16px}
+.map-owner:not([hidden]) {
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center;
+  padding:14px 0;border-top:1px solid var(--line);font:14px/1.5 var(--sans)
+}
+.map-owner label {display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}
+.map-owner input {max-width:100%;font:inherit;color:var(--muted)}
+.map-owner input::file-selector-button,.map-owner button {
+  padding:6px 12px;color:var(--ice);border:1px solid var(--line);
+  background:#070b13;font:inherit;cursor:pointer
+}
+.map-owner output {
+  display:block;width:100%;max-height:112px;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;
+  font:12px/1.65 var(--mono);color:var(--prose)
+}

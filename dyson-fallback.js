@@ -161,3 +161,65 @@ export function mountDysonFallback(container) {
   });
   svg.addEventListener('pointerleave', () => setGlow(0));
 }
+
+// Native links share this orbit in the WebGL and SVG versions. Only transforms
+// change between resizes. Pause the entire group while a target is being used.
+export function mountDestinations(orbit, motion, lifecycle) {
+  if (!orbit) return;
+  const links = [...orbit.querySelectorAll('.light-globe')];
+  const panel = orbit.parentElement;
+  let visible = false, frame = 0, last = 0, angle = 0;
+  let radius = 0, vertical = 0, width = 0, dimensions = [];
+  const paint = () => {
+    links.forEach((link, index) => {
+      const phase = angle + (index - 1) * Math.PI * 2 / 3 - Math.PI / 6;
+      const x = Math.cos(phase) * radius, y = Math.sin(phase) * vertical;
+      const {label, half, gap} = dimensions[index];
+      // Keep each title upright and inside the panel at both limbs.
+      const inset = Math.max(0, width / 2 - half - 3);
+      const side = Math.sign(x), arc = Math.min(1, Math.abs(y) / (vertical * .42));
+      const edge = Math.min(inset, Math.abs(x) * .82);
+      const offset = Math.max(Math.abs(x) - edge, (half + gap * .65) * Math.cos(arc * Math.PI / 2));
+      const dx = -side * offset;
+      const dy = gap * Math.sin(arc * Math.PI / 2) * Math.sign(y);
+      link.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      label.style.setProperty('--label-x', dx + 'px');
+      label.style.setProperty('--label-y', dy + 'px');
+    });
+  };
+  function resize() {
+    width = panel.clientWidth;
+    radius = Math.max(0, Math.min(orbit.clientWidth * .48, (width - 44) / 2));
+
+    dimensions = links.map(link => {
+      const label = link.querySelector('span');
+      return {label, half:label.offsetWidth / 2, gap:(link.querySelector('i').offsetWidth + label.offsetHeight)/2};
+    });
+    const margin = Math.max(...dimensions.map(({label,gap}) => gap + label.offsetHeight / 2)) + 2;
+    vertical = Math.max(1, Math.min(orbit.clientWidth * .53, panel.clientHeight / 2 - margin));
+    paint();
+    orbit.dataset.live = '';
+  }
+  function tick(now) {
+    if (last) angle += Math.min(80, now - last) * Math.PI * 2 / 40000;
+    last = now;
+    paint();
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (motion.matches) { angle = 0; paint(); return; }
+    if (visible && !document.hidden && !orbit.matches(':focus-within,:hover')) frame = requestAnimationFrame(tick);
+  }
+  const size = new ResizeObserver(resize);
+  size.observe(panel);
+  for (const link of links) size.observe(link.querySelector('span'));
+  const view = new IntersectionObserver(([entry]) => {visible = entry.isIntersecting;sync();});
+  view.observe(panel);
+  resize();
+  for (const event of ['focusin','focusout','pointerenter','pointerleave']) lifecycle.on(orbit,event,sync);
+  lifecycle.on(motion,'change',sync);
+  lifecycle.on(document,'visibilitychange',sync);
+  lifecycle.cleanup(() => {cancelAnimationFrame(frame);size.disconnect();view.disconnect();});
+}

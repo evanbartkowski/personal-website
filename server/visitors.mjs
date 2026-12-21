@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { BlockList, isIP } from 'node:net';
 
 export const VISITOR_WINDOW_DAYS = 7;
@@ -299,11 +299,10 @@ function publicSummary(value) {
     const visits = Number.isSafeInteger(point.visits) && point.visits > 0 ? Math.min(MAX_TOTAL_VISITS, point.visits) : 0;
     if (!visits) return [];
     const label = decoded.regional ? sanitizeStoredLabel(point.label, decoded.country) : decoded.country;
-    const ips = cleanIps(point.ips);
+    // Public snapshots, including the local preview, never contain address lists.
     return [{
       id: decoded.id, label, country: decoded.country, countryCode: decoded.code,
       lat: decoded.lat, lon: decoded.lon, visits,
-      ...(ips.length ? { ips } : {}),
     }];
   });
   return { points, totalVisits: Number.isSafeInteger(value.totalVisits) && value.totalVisits >= 0 ? Math.min(MAX_TOTAL_VISITS, value.totalVisits) : 0 };
@@ -431,6 +430,26 @@ export function createVisitorHandler({
       if (typeof key !== 'string' || !/^[a-f0-9]{64}$/.test(key)) throw new Error();
       if (!permit(key, timestamp)) {
         sendJSON(res, 429, { error: 'Visitor map is busy. Try again shortly.' }, { 'Retry-After': '60' });
+        return true;
+      }
+      // Address lookups are separate from the shared summary and never record visits.
+      const region = req.headers?.['x-map-region'];
+      if (region !== undefined) {
+        const token = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '')?.[1];
+        const expected = env.VISITOR_OWNER_DIGEST || '';
+        if (method !== 'GET' || !token || !/^[a-f0-9]{64}$/.test(expected) ||
+            !timingSafeEqual(createHash('sha256').update(token).digest(), Buffer.from(expected, 'hex'))) {
+          sendJSON(res,403,{error:'Map owner access required.'});
+          return true;
+        }
+        if (!decodePointId(region)) {
+          sendJSON(res,400,{error:'Invalid region.'});
+          return true;
+        }
+        const since = new Date(timestamp - (VISITOR_WINDOW_DAYS - 1) * DAY).toISOString().slice(0,10);
+        const recent = await store.listPoints({since,limit:100,now:timestamp});
+        const point = recent.points.find(item => item.id === region);
+        sendJSON(res,200,{region,ips:cleanIps(point?.ips)}, { Vary:'Authorization, X-Map-Region' });
         return true;
       }
       const trackingDisabled = req.headers?.dnt === '1' || req.headers?.['sec-gpc'] === '1';

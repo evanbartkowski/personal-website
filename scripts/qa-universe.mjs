@@ -45,16 +45,18 @@ try {
     await page.waitForURL('**/experience.html#earlier');await ready();
     await expect(page.locator('#earlier')).toHaveAttribute('open','');
     await expect(page.locator('.orbit-placeholder')).toBeVisible();
+    await expect(page.locator('.milestone')).toHaveCount(12);
+    await expect(page.locator('.milestone').filter({hasText:'NSCS'})).toHaveCount(0);
     for(const b of await page.locator('.milestone').all()){
       await b.click();
       await expect(b).toHaveAttribute('aria-pressed','true');
       await expect(page.locator('.orbit-detail h3')).toHaveText(await b.locator('span').innerText());
     }
     await click('.orbit-next');
-    await expect(page.locator('.orbit-detail h3')).toHaveText('NSCS');
+    await expect(page.locator('.orbit-detail h3')).toHaveText('Ward YMCA');
     const tree=page.locator('#skill-chart');
     const all=tree.locator('.sky-star');
-    const expected=skillGroups.flatMap(g=>g.items).concat('Network+','Architecture','Hosting');
+    const expected=skillGroups.flatMap(g=>g.items);
     assert.deepEqual((await all.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')))).sort(),expected.sort());
     await expect(tree.locator('.constellation')).toHaveCount(10);
     await expect(page.locator('.skills-disclosure,.field-index')).toHaveCount(0);
@@ -91,7 +93,7 @@ try {
     await click('.tree-reset');
     assert.equal(await camera(),initial);
     await page.locator('.constellation').nth(2).locator('.sky-star').first().hover();
-    await click('.formation-name[aria-label="Zoom to Networking"]');
+    await click('.formation-name[aria-label="Zoom to Network defense"]');
     assert.notEqual(await camera(),initial);
     await expect(tree.locator('.constellation .sky-star')).toHaveCount(expected.length);
     await click('.tree-reset');
@@ -113,7 +115,7 @@ try {
     await expect(page.locator('.ambient-field')).toHaveCount(1);
     await expect(page.locator('.observatory')).toHaveCount(0);
     await page.close();
-    console.log(width,'passed: 20 personal stars, 13 milestones, 75 skill stars, sky controls, GitHub and 404 recovery');
+    console.log(width,'passed: 20 personal stars, 12 milestones, 75 skill stars, sky controls, GitHub and 404 recovery');
   }
   // Isolate the client counters on a synthetic first-party origin.
   for(const privacy of [false,true]) {

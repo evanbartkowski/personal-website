@@ -99,6 +99,7 @@ try {
   assert.equal(await page.locator('#home .hero-copy').evaluate(node => getComputedStyle(node).textAlign), 'center');
   assert.equal(await page.locator('.vista,.atlas-link,.hero-socials,#explore').count(), 0, 'unified home without AI landscape backdrop or duplicate intro');
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+  assert.equal(await page.locator('.portrait-action-hint').count(),0);
   assert.equal(await page.locator('#portrait-launch').getAttribute('aria-controls'), 'portrait-conversation');
   assert.equal(await page.locator('.lab-disclosure').count(), 0, 'the home action is a direct Terminal control');
   assert.equal(await page.locator('.career-strip img, .career-symbol, .career-arrow').count(), 0, 'career panes use a text-only timeline');
@@ -218,9 +219,10 @@ try {
   await page.locator('#work').screenshot({ path: join(artifacts, 'projects.png') });
   await navigateTab('/about.html');
   assert.match(await page.locator('#about').textContent(), /CyberMaxx/);
-  assert.equal(await page.locator('.about-fact').count(), 3, 'About retains the job and both degree summaries');
-  assert.equal(await page.locator('.about-fact img,.about-fact svg,.about-fact-art,.about-fact-arrow').count(), 0, 'About background summaries use text in the original profile column');
-  assert.equal(await page.locator('.about-lead br').count(),2);
+  assert.equal(await page.locator('.about-profile,.about-fact').count(),0);
+  assert.equal(await page.locator('.about-copy').evaluate(n=>getComputedStyle(n).textAlign),'center');
+  assert.equal(await page.locator('.about-story a[href="/experience.html#education"]').count(),2);
+  assert.match(await page.locator('.about-story').innerText(),/CyberMaxx[\s\S]*University of Maryland[\s\S]*Georgia Tech/);
   await page.locator('#contact').scrollIntoViewIfNeeded();
   assert.equal(await page.locator('#about img').count(),0);
   assert.equal(await page.locator('.footer-socials [data-profile="email"]').getAttribute('href'), 'mailto:evan.bartkowski@icloud.com');

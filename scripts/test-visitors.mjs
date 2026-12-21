@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import {
@@ -246,7 +247,7 @@ test('POST records at most one visit per IP/day and saves valid public IP', asyn
   assert.equal(observed.length, 1);
   assert.equal(observed[0].point.lat, 39.5);
   assert.equal(first.body.currentIp, GEO.ip);
-  assert.deepEqual(first.body.points[0].ips, [GEO.ip]);
+  assert.equal(first.body.points[0].ips,undefined);
   assert.equal(first.text.includes(GEO.organization_name), false);
   assert.equal(first.headers['Set-Cookie'], undefined);
   assert.equal(first.headers['Access-Control-Allow-Origin'], undefined);
@@ -288,7 +289,7 @@ test('forwarding headers cannot spoof visitors and valid IPs are kept per region
   const other = await call(handler,{method:'POST',ip:'1.1.1.1',headers:{'x-forwarded-for':'9.9.9.9','cf-connecting-ip':'9.9.9.9'}});
   assert.equal(first.body.currentIp,'8.8.8.8');
   assert.equal(other.body.currentIp,'1.1.1.1');
-  assert.deepEqual(other.body.points[0].ips,['8.8.8.8','1.1.1.1']);
+  assert.equal(other.body.points[0].ips,undefined);
   assert.equal(other.text.includes('9.9.9.9'),false);
   assert.equal(other.headers['Cache-Control'],'private, no-store');
   const ipv6 = await call(handler,{ip:'104.16.1.1',headers:{'cf-connecting-ip':'2606:4700:4700::1111'}});
@@ -296,13 +297,13 @@ test('forwarding headers cannot spoof visitors and valid IPs are kept per region
   assert.equal((await call(handler,{ip:'127.0.0.1'})).body.currentIp,null);
 });
 
-test('preview drops invalid/private IPs and preserves valid public IP lists', async () => {
+test('preview drops invalid/private IPs and excludes all region IP lists', async () => {
   for(const currentIp of ['127.0.0.1','192.168.1.1','https://evil.example','8.8.8.8, 1.1.1.1',['8.8.8.8'],null]) {
     const handler = createVisitorPreviewHandler({fetchImpl:async()=>Response.json({points:[{...POINT,visits:1,ips:['127.0.0.1','1.1.1.1']}],totalVisits:1,current:null,currentIp,updatedAt:new Date(NOW).toISOString()})});
     const response = await call(handler);
     assert.equal(response.status,200);
     assert.equal(response.body.currentIp,null);
-    assert.deepEqual(response.body.points[0].ips,['1.1.1.1']);
+    assert.equal(response.body.points[0].ips,undefined);
   }
   const ok = await call(createVisitorPreviewHandler({fetchImpl:async()=>Response.json({points:[],totalVisits:0,current:null,currentIp:'2606:4700:4700::1111',updatedAt:new Date(NOW).toISOString()})}));
   assert.equal(ok.body.currentIp,'2606:4700:4700::1111');
@@ -401,7 +402,7 @@ test('rotating trusted Cloudflare IPv4 edges deduplicate the same connecting vis
   assert.equal(records[0].ip, '8.8.8.8');
   assert.equal(JSON.stringify(records).includes('104.16.1.1'), false);
   assert.equal(first.body.currentIp,'8.8.8.8');
-  assert.deepEqual(first.body.points[0].ips,['8.8.8.8']);
+  assert.equal(first.body.points[0].ips,undefined);
 });
 
 test('trusted Cloudflare IPv6 ranges support public IPv4 and IPv6 visitors', async () => {
@@ -491,7 +492,7 @@ test('database/configuration failures are safe and only a fixed event is logged'
   assert.equal((await call(createVisitorHandler(options({ hashVisitor: () => '8.8.8.8' })))).status, 503);
 });
 
-test('public responses whitelist/quantize legacy and regional aggregate fields and keep valid ips', async () => {
+test('public responses whitelist/quantize legacy and regional aggregate fields and omit region addresses', async () => {
   const legacyPoint = { id: 'US:0:0', label: GEO.ip, country: 'United States', countryCode: 'US', lat: 39.2904, lon: -76.6122, visits: 1, ips: [GEO.ip, '127.0.0.1'] };
   const points = [
     legacyPoint,
@@ -502,7 +503,7 @@ test('public responses whitelist/quantize legacy and regional aggregate fields a
   assert.equal(response.body.points.length, 100);
   assert.equal(response.text.includes(SECRET), false);
   assert.equal(response.body.currentIp, GEO.ip);
-  assert.deepEqual(response.body.points[0].ips, [GEO.ip]);
+  assert.equal(response.body.points[0].ips,undefined);
   assert.equal(response.body.points[0].lat, -87.5);
   assert.equal(response.body.points[0].label, 'United States');
   assert.equal(response.body.points[1].label, 'Baltimore, Maryland');
@@ -612,4 +613,23 @@ test('daily storage exhaustion returns a safe 429', async () => {
   const response = await call(handler, { method: 'POST' });
   assert.equal(response.status, 429);
   assert.equal(response.headers['Retry-After'], '3600');
+});
+
+test('Owner access isolates one region and seven days from shared and preview responses',async()=>{
+  const token='b'.repeat(64),env={VISITOR_HASH_SALT:SECRET,VISITOR_OWNER_DIGEST:createHash('sha256').update(token).digest('hex')};
+  const store=createMemoryVisitorStore();
+  const handler=createVisitorHandler(options({store,env}));
+  await store.recordVisit({visitorId:'old',day:'2026-10-25',point:POINT,ip:'9.9.9.9',now:NOW-9*DAY});
+  await call(handler,{method:'POST',ip:'1.1.1.1'});
+  const headers={'x-map-region':POINT.id,authorization:'Bearer '+token};
+  assert.equal((await call(handler,{headers:{'x-map-region':POINT.id}})).status,403);
+  assert.equal((await call(handler,{headers:{...headers,authorization:'Bearer '+'a'.repeat(64)}})).status,403);
+  assert.equal((await call(createVisitorHandler(options({store})),{headers})).status,403);
+  assert.equal((await call(handler,{headers:{...headers,'x-map-region':'invalid'}})).status,400);
+  assert.equal((await call(handler,{headers:{...headers,'sec-fetch-site':'cross-site'}})).status,403);
+  const owner=await call(handler,{headers});
+  assert.deepEqual(owner.body,{region:POINT.id,ips:['1.1.1.1']});
+  assert.equal(owner.headers['Cache-Control'],'private, no-store');
+  assert.deepEqual((await call(handler,{headers:{...headers,'x-map-region':'CA:29:12'}})).body.ips,[]);
+  assert.equal((await call(handler)).text.includes('1.1.1.1'),false);
 });

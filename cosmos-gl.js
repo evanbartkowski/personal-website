@@ -497,7 +497,9 @@ vec3 diskSample(vec3 hit, vec3 dir) {
   float ang = atan(hit.z, hit.x);
   // Differential Keplerian shear creates silky concentric spun-plasma filaments.
   float omega = 1.85 / pow(max(r, 1.0), 1.35);
-  float shear = ang - omega * (uTime * 0.95 + 6.5) + uSeed * 6.2831;
+  // Periodic azimuth avoids a seam and unbounded winding over long visits.
+  float azimuth = ang - uTime * .38 + uSeed * 6.2831;
+  float shear = sin(azimuth - omega * 6.5) * 2.0 + cos(azimuth * 3.0) * .4;
 
   // High-frequency radial rings + silky azimuthally sheared molten plasma streaks.
   float ring1 = 0.5 + 0.5 * sin(r * 9.5 + vnoise2(vec2(r * 2.0, shear * 1.4)) * 3.4);
@@ -506,6 +508,11 @@ vec3 diskSample(vec3 hit, vec3 dir) {
   float streak2 = ridged2(vec2(r * 5.2 - uTime * 0.085, shear * 0.75 + streak1 * 1.25));
   float wispy = mix(0.36 + 0.72 * streak1, 0.28 + 0.82 * streak2, 0.52);
   float filaments = wispy * (0.45 + 0.52 * ring1 * ring1 + 0.19 * ring2);
+
+  // Hot knots sweep through the disk at different orbital velocities.
+  float knot = pow(max(0.0, cos(ang - uTime * .85 - r * .47)), 14.0);
+  float arc = pow(max(0.0, cos(ang - uTime * .51 - r * .28 + 2.8)), 8.0);
+  filaments *= .84 + 1.38 * knot + .83 * arc;
 
   // Subtle dark dust lanes separating incandescent plasma ribbons.
   float dustGap = smoothstep(0.68, 0.94, vnoise2(vec2(r * 4.4 + 1.9, shear * 0.82)));
@@ -977,6 +984,22 @@ void main() {
     float pLoop2 = exp(-pow(abs(ang + (1.45 - uSeed * 2.5)) * 5.6, 2.0)) * exp(-pow(abs(d - (radius + 0.07)) * 20.0, 2.0));
     float prom = (pLoop1 * (0.55 + 0.45 * sin(uTime * 0.65)) + pLoop2 * (0.45 + 0.55 * cos(uTime * 0.48))) * 1.1;
 
+    // Magnetic arches lift off the limb, then collapse into the photosphere.
+    if (d > radius && d < radius + .28) {
+      float h = d - radius;
+      float longitude = ang - uTime * .094;
+      float plume = sin(19.0 * longitude + 1.7 * sin(8.0 * ang - uTime) + h * 18.0);
+      float width = .045 + .022 * plume + .014 * sin(33.0 * longitude + uTime * 1.7);
+      prom += .86 * exp(-h / width);
+      for (int i=0; i<4; i++) {
+        float k = float(i);
+        float pulse = .5 + .5 * sin(uTime * (.61 + k * .092) + k * 4.0);
+        float a = longitude + k * 1.63 + uSeed * 3.0;
+        float rim = 1.0 - cos(a);
+        float path = h - (.045 + .15 * pulse) * (1.0 - rim * 38.0);
+        prom += pulse * exp(-abs(path) * 84.0) * (1.15 + .25 * plume);
+      }
+    }
     vec3 col = mix(edgeCol, midCol, 0.5) * (corona * streamers + prom * 1.35);
     float alpha = clamp((corona * streamers * 0.92 + prom * 0.78), 0.0, 1.0);
     if (d < radius) {
@@ -1043,7 +1066,7 @@ void main() {
   if (hitSphere) {
     vec3 hp = ro + rd * tSphere;
     vec3 n = normalize(hp);
-    float rotAngle = uTime * (uType == 0 ? 0.016 : 0.010);
+    float rotAngle = uTime * (uType == 0 ? 0.092 : 0.068);
     vec3 rn = vec3(n.x * cos(rotAngle) + n.z * sin(rotAngle), n.y, -n.x * sin(rotAngle) + n.z * cos(rotAngle));
 
     vec3 albedo = vec3(0.5);

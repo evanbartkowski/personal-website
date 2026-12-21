@@ -495,3 +495,46 @@ body .proof-links .credential-proof {color:var(--prose)!important}
 @media(max-width:760px) {
   body .site-header + .mobile-nav {max-height:calc(100dvh - var(--mast)); overflow-y:auto}
 }
+
+/* A single reading column leaves the lunar limb and the sky visible. */
+#about .about-layout {
+  display:block;max-width:790px;margin-inline:auto;text-align:center;
+  padding:clamp(36px,6vh,78px) 0 clamp(36px,5vh,68px);
+}
+#about .about-lead {
+  font:375 clamp(36px,6.2vw,92px)/1.05 var(--serif);
+  color:var(--paper);letter-spacing:-.045em;margin:0 auto 12px;
+  text-wrap:balance;
+}
+#about .about-intro {
+  font:400 clamp(19px,2.1vw,28px)/1.35 var(--display);color:var(--ice);
+  margin:0 auto;max-width:38ch;letter-spacing:-.02em;text-wrap:balance;
+}
+#about .about-intro::after {
+  content:"";display:block;width:min(230px,52%);height:1px;
+  background:linear-gradient(90deg,transparent,var(--ice),transparent);
+  margin:clamp(24px,3.6vh,40px) auto;
+}
+#about .about-story {
+  max-width:71ch;margin-inline:auto;color:var(--prose);
+  font:400 clamp(15px,1.18vw,18px)/1.74 var(--sans);
+  text-wrap:pretty;text-shadow:0 1px 6px #000,0 0 18px #000;
+}
+#about .about-story p {margin:0;text-wrap:balance}
+#about .about-story p+p {margin-top:1.25em}
+#about .about-story a {
+  color:var(--ice);text-decoration:underline;text-underline-offset:.21em;
+  text-decoration-color:color-mix(in srgb,var(--ice) 40%,transparent);
+}
+#about .about-story a:is(:hover,:focus-visible) {color:white;text-decoration-color:currentColor}
+#about .about-links {justify-content:center;margin-top:32px}
+body[data-page=about] .visitor-section .visitor-disclosure:not([open]) {
+  border-inline:none;border-radius:0;background:none;box-shadow:none;max-width:790px;
+}
+body[data-page=about] .visitor-disclosure > summary h2 {font:400 clamp(23px,2.35vw,32px)/1.15 var(--serif)}
+@media(max-width:760px) {
+  #about .about-layout {padding-top:30px}
+  #about .about-story {line-height:1.65}
+  #about .about-lead {font-size:clamp(29px,9.1vw,56px)}
+  #about .about-intro {font-size:clamp(17px,4.7vw,22px)}
+}

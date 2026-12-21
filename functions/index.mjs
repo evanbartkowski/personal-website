@@ -34,7 +34,10 @@ const visitorSalt = defineSecret('VISITOR_HASH_SALT');
 const adminApp = getApps()[0] || initializeApp({projectId:'personal-website-7d04c'});
 const visitorHandler = createVisitorHandler({
   store: createVisitorStore({db:getFirestore(adminApp,'portfolio-visitors')}),
-  env: {get VISITOR_HASH_SALT() {return visitorSalt.value();}},
+  env: {
+    get VISITOR_HASH_SALT() {return visitorSalt.value();},
+    get VISITOR_OWNER_DIGEST() {return process.env.VISITOR_OWNER_DIGEST;},
+  },
 });
 export const visitorAnalytics = onRequest({
   region:'us-central1', memory:'256MiB', timeoutSeconds:20,

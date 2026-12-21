@@ -28,11 +28,11 @@ Search metadata, the logo/favicon, sitemap, IndexNow, and Google/Bing ownership 
 
 Run `npm run test:release` against the preview server to check credentials, project filters and dossiers, navigation, clipboard feedback, study progress and quiz retries. The smoke test stubs clipboard and API calls. Set `PORTFOLIO_QA_URL` to select a different host.
 
-The blog and study guide share the portfolio header and dialogs through the build templates. Rebuild after editing these pages. Quiz answers, study bookmarks and terminal awards stay in the current browser. The About page shares its initial seven-day snapshot with the visitor map. Map geometry and periodic updates wait for expansion.
+The blog and study guide share the portfolio header and dialogs through the build templates. Rebuild after editing these pages. Quiz answers, study bookmarks and terminal awards stay in the current browser. The About page shares its initial historical snapshot with the visitor map. Map geometry and periodic updates wait for expansion.
 
 ## Personal universe
 
-- The home star chart links into the same documents as the traditional navigation. The timeline and personal chart use curated facts in `atlas.js`. The Skills Tree positions are in `skills-tree.js`. Update `skillGroups` in `content.js` for the fallback, terminal, and skill notes. The universe browser checks verify that every catalog entry has a star.
+- The home star chart and 12 career milestones use curated facts in `atlas.js`. The 75 Skills Tree stars share their labels and source notes with the terminal, AI assistant, and static experience catalog in `content.js`. Each group in `skillGroups` follows the coordinate order in `skills-tree.js`. Keep those counts aligned and run `node scripts/qa-universe.mjs` after edits. Professional experience, coursework, certifications, and personal software projects have separate evidence links.
 - The sky control uses native fullscreen when available and a viewport overlay otherwise. Arrow keys or a horizontal swipe change the view. Escape and Exit sky restore the page. The extended events in `phenomena.js` run on the existing visible sky clock.
 - Technology icons are local [Devicon](https://github.com/devicons/devicon) assets with the accompanying license in `assets/skills/devicon`. Run `node scripts/generate-brand-assets.mjs --previews` to regenerate the four social images.
 - The portfolio reads GitHub through `/api/public-code` on the visitorAnalytics function. Public metadata refreshes on demand after four hours. The recent events chart counts public pushes, issue events, pull requests, reviews and releases in the latest sample, independent of GitHub’s annual contribution graph. The offline snapshot in `data/github-public.json` contains selected public fields and daily totals only.
@@ -94,8 +94,18 @@ The selected project is **Personal Website**, ID `personal-website-7d04c`. Deplo
 The project uses Blaze for the Node 22 `portfolioChat` function in `us-central1`. The function binds `GEMINI_API_KEY` from Google Secret Manager, handles only chat routes, and uses public portfolio facts. It scales down to zero idle instances, allows three concurrent requests, and requests at most one instance. Per-client and per-instance rate limits reduce abuse; these are not hard billing caps. Gemini API quotas and any Gemini billing are separate from Firebase hosting/function billing. Blog authoring remains local; publish a note locally, then redeploy to update the public snapshot.
 
 
-The cloud source is prepared by `npm run prepare:functions` using an explicit allowlist: the chat handler/adapter and public profile/credential data. `npm run sync:chat-secret` securely transfers only the project `.env.local` key to Secret Manager using the authenticated Firebase CLI account; it never prints the key or writes it to temporary files. `functions/runtime/` is generated and excluded from Git. The Hosting bundle never contains function code, keys, local drafts, or environment files.
+The cloud source is prepared by `npm run prepare:functions` using an explicit allowlist: the chat, visitor, public code, insights, and arcade handlers and their public portfolio data. `npm run sync:chat-secret` securely transfers only the project `.env.local` key to Secret Manager using the authenticated Firebase CLI account; it never prints the key or writes it to temporary files. `functions/runtime/` is generated and excluded from Git. The Hosting bundle never contains function code, keys, local drafts, or environment files.
 
 ## Artwork and layout
 
-The ringed planet, distant spiral, orbital sunrise and nebula are original generated landscapes. The landing page keeps the portrait and draggable Dyson sphere below the opening scene. Three.js loads as the lab approaches the viewport. The portrait source photographs referenced in docs/portrait.md remain private. The separate Patterson Mill images on About are optimized copies of the wrestling photographs in the recovered WordPress archive (IMG_8895, efa9a561). The childhood and Java recollections come from the archived About Me page.
+Home places the chat portrait and the draggable Dyson sphere on either side of the introduction. They share a row beneath it on phones. Clicking the portrait or using **Ask my AI** opens the same chat. The portrait reacts to thinking and typing with a flowing mesh and a waveform. The source photos referenced in `docs/portrait.md` stay private.
+
+The JinxKiss, LinkedIn, and Starlight Fishing links complete an orbit in about 40 seconds. Hovering or focusing a link holds it in place. Each destination remains a keyboard-accessible link with both the Three.js scene and the SVG fallback. With reduced motion enabled, all three destinations stay still.
+
+`ambient.js` handles celestial motion and drawing on visible pages. `cosmos-gl.js` renders the rotating planet surfaces, solar prominences, and hot arcs in the black hole’s accretion disk. The moon turns as it moves across the sky, with the illumination cycle supplied by `lunar-surface.js`. The About biography uses a single centered column with inline links to the work, education, and projects behind the story.
+
+## Visitor map
+
+The [About page](https://evanbartkowski.com/about.html#visitor-map) shows historical regional visit counts. A visitor can see their own connection address. Public map responses exclude other visitors’ addresses.
+
+For the private view, open the [owner map](https://evanbartkowski.com/about.html?owner=1#visitor-map), choose the local `visitor-map.key` file, and select a regional dot. The owner view shows up to 50 distinct recorded addresses from the last seven UTC days for that region. Hovering leaves the addresses hidden. Closing the map, pressing **Lock**, or waiting ten minutes clears the key. See [visitor map setup](docs/visitors.md) for key rotation, data handling, and verification.

@@ -16,6 +16,77 @@ export function recordSiteVisit() {
   return recording;
 }
 
+// A separate, authenticated lookup runs only on explicit marker selection.
+// Read the local key into this page's closure. Never put it in the URL or storage.
+function mountOwnerView(details, on, hideTooltip) {
+  if (new URLSearchParams(location.search).get('owner') !== '1') return null;
+  const panel=details.querySelector('.map-owner');
+  const input=panel.querySelector('[data-map-key]'),lock=panel.querySelector('[data-map-lock]');
+  const result=panel.querySelector('[data-map-result]');
+  panel.hidden=false;
+  details.open=true;
+  let key='',request,timer,revision=0;
+
+  function clear(){
+    request?.abort();
+    request=null;
+    result.textContent=key?'Select a region to review the last seven days.':'Choose your key file, then select a region.';
+  }
+  function reset(){
+    revision++;
+    key='';
+    input.value='';
+    clearTimeout(timer);
+    lock.hidden=true;
+    clear();
+  }
+  on(input,'change',async()=>{
+    hideTooltip();
+    const file=input.files[0];
+    reset();
+    const id=revision;
+    const value=file?.size===64 ? await file.text().catch(()=>'') : '';
+    if(id!==revision)return;
+    if(!/^[a-f0-9]{64}$/.test(value)){
+      result.textContent='Choose a valid owner key file.';
+      return;
+    }
+    key=value;
+    lock.hidden=false;
+    timer=setTimeout(reset,10*60*1000);
+    clear();
+  });
+  on(lock,'click',reset);
+  on(details,'toggle',()=>{if(!details.open)reset()});
+  on(window,'pagehide',reset);
+  on(document,'visibilitychange',()=>{if(document.hidden)clear()});
+  on(document,'keydown',e=>{if(e.key==='Escape')clear()});
+
+  async function inspect(meta){
+    clear();
+    if(!key||!meta.id)return;
+    const controller=request=new AbortController();
+    result.textContent='Checking '+meta.title+'…';
+    try{
+      const response=await fetch('/api/visitors',{
+        headers:{Authorization:'Bearer '+key,'X-Map-Region':meta.id},
+        signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)]),
+        cache:'no-store',redirect:'error',mode:'same-origin'
+      });
+      if(controller.signal.aborted)return;
+      if(response.status===403){reset();result.textContent='Access denied. Check the owner key.';return}
+      const data=await response.json();
+      if(controller.signal.aborted)return;
+      if(!response.ok||data.region!==meta.id||!Array.isArray(data.ips))throw Error('Lookup unavailable');
+      result.textContent=meta.title+' · Last seven days\n'+(data.ips.join('\n')||'No addresses recorded for this region.');
+      result.scrollTop=0;
+    }catch{
+      if(!controller.signal.aborted)result.textContent='Unable to load this region. Try again shortly.';
+    }
+  }
+  return {inspect,reset};
+}
+
 export function mountVisitorMap(details) {
   if (!details) return () => {};
   const lifetime = new AbortController();
@@ -31,6 +102,7 @@ export function mountVisitorMap(details) {
   let active=true,loaded=false,loading=false,outlineLoaded=false,inViewport=true,currentPoint,currentIp='',devicePoint,renderLifetime,currentLifetime,refreshTimer;
   let box=[0,0,960,480],drag,dragMoved=false,regionMarkers=[],currentMarker,shown,pinned=false,wheelFrame=0,wheelDelta=0,wheelPointer;
   const status=one('.visitor-status');
+  const owner=mountOwnerView(details,on,hideTooltip);
   function scheduleRefresh(){
     clearTimeout(refreshTimer);
     if(active&&details.open&&!document.hidden&&inViewport)refreshTimer=setTimeout(load,60000);
@@ -61,6 +133,7 @@ export function mountVisitorMap(details) {
     if(addressEl){addressEl.textContent=meta.address||'';addressEl.hidden=!meta.address;}
     meta.mark.setAttribute('aria-pressed',String(keep));meta.mark.setAttribute('aria-describedby',tooltip.id);
     tooltip.hidden=false;positionTooltip();
+    if(keep)owner?.inspect(meta);
   }
   function allMarkers(){return currentMarker?[...regionMarkers,currentMarker]:regionMarkers;}
   function nearestMarker(clientX,clientY){
@@ -132,8 +205,7 @@ export function mountVisitorMap(details) {
     const regions=data.points.filter(region=>hasCoordinates(region)&&Number.isFinite(region.visits)&&region.visits>0).slice(0,100);
     for(const region of regions){
       const meta=marker(region);meta.title=placeLabel(region);
-      const ips=Array.isArray(region.ips)?region.ips.filter(v=>typeof v==='string'&&v.trim()):[];
-      meta.address=ips.length?(ips.length===1?`IP: ${ips[0]}`:`IPs (${ips.length}): ${ips.slice(0,6).join(', ')}${ips.length>6?` +${ips.length-6} more`:''}`):'';
+      meta.id=region.id;
       meta.detail=`${region.visits.toLocaleString()} ${region.visits===1?'visit':'visits'}`;
       meta.mark.setAttribute('aria-label',`${meta.title}, ${meta.detail}`);
       register(meta,renderLifetime.signal);points.append(meta.mark);regionMarkers.push(meta);
@@ -244,5 +316,5 @@ export function mountVisitorMap(details) {
     },()=>{if(active){button.disabled=false;status.textContent='Location was not shared. The network estimate remains available.';}},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
   });
   resetView();if(details.open)load();
-  return()=>{active=false;clearTimeout(refreshTimer);cancelAnimationFrame(wheelFrame);observer?.disconnect();sizeObserver?.disconnect();renderLifetime?.abort();currentLifetime?.abort();lifetime.abort();hideTooltip();svg.replaceChildren();regionMarkers=[];currentMarker=undefined;};
+  return()=>{active=false;owner?.reset();clearTimeout(refreshTimer);cancelAnimationFrame(wheelFrame);observer?.disconnect();sizeObserver?.disconnect();renderLifetime?.abort();currentLifetime?.abort();lifetime.abort();hideTooltip();svg.replaceChildren();regionMarkers=[];currentMarker=undefined;};
 }

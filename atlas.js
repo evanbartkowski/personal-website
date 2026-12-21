@@ -37,7 +37,6 @@ const regions = [
  ['Creative work',72,93, [[54,77,'DREADRAIL',...proof.rail],[68,68,'JinxKiss',...proof.web],[75,83,'Jurassic Domination','I’m prototyping species behavior, predator sensing and procedural territory maps.',projects+'#jurassic','Project overview'],[89,74,'Portfolio',...proof.site]]],
 ];
 const milestones = [
- ['Feb 2022','Honor','NSCS','I joined the National Society of Collegiate Scholars as a lifetime member.',documents],
  ['May 2023','Work','Ward YMCA','I designed nature lessons for more than 200 children as a nature specialist.',work+'#earlier'],
  ['Aug 2024','Work','UMBC events','After working as a technician, I became lighting student manager for Events & Conference Services.',work+'#earlier'],
  ['Sep 2024','Study','AI4ALL','I completed the AI4ALL Ignite program.',documents],
@@ -145,10 +144,10 @@ function journey(host,lifecycle) {
   const legend = node('div','track-key');
   const detail = node('div','orbit-detail');
   detail.setAttribute('aria-live','polite');
-  const types=['Work','Study','Credential','Project','Honor'];
-  const y=[50,33,36,59,69,55,31,24,39,63,70,54,32];
+  const types=['Work','Study','Credential','Project'];
+  const y=[43,29,44,66,57,34,24,39,63,70,54,32];
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 1200 100'); svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('viewBox','0 0 '+(milestones.length-1)*100+' 100'); svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('aria-hidden','true');
   const route=connect(svg,y.map((v,i)=>[i*100,v]),y.keys(),'#a9cce5');
   const raySoft=route.cloneNode();
@@ -191,6 +190,7 @@ function journey(host,lifecycle) {
   });
   const viewport=node('div','orbit-window');
   const arc=node('div','orbit-arc');
+  arc.style.setProperty('--stops',milestones.length);
   arc.append(svg,track);
   const prev=node('button','orbit-prev','←'),next=node('button','orbit-next','→');
   for(const [control,direction] of [[prev,-1],[next,1]]) {

@@ -162,6 +162,15 @@ try {
   await page.goto(base);
   await ready(page);
   results.webgl = await diagnostics(page, 'WebGL');
+  const positions=()=>page.locator('.light-globe').evaluateAll(links=>links.map(a=>a.style.transform));
+  const startPositions=await positions();
+  await page.waitForTimeout(650);
+  assert.ok((await positions()).every((value,i)=>value!==startPositions[i]),'all destinations travel around the sphere');
+  await page.locator('.light-globe').first().focus();
+  const focused=await positions();
+  await page.waitForTimeout(200);
+  assert.deepEqual(await positions(),focused,'keyboard focus holds the orbit');
+  await page.locator('.light-globe').first().evaluate(el=>el.blur());
   const initialFrames = await frames(page);
   await page.waitForFunction(count => document.querySelector('#reactor canvas').__qaFrames > count + 1, initialFrames);
 

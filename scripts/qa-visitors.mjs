@@ -154,7 +154,7 @@ try {
       await region.hover();
       await expect(tooltip).toBeVisible();
       await expect(tooltip.locator('[data-map-tooltip-title]')).toHaveText('United States');
-      await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText('IP: 9.9.9.9');
+      await expect(tooltip.locator('[data-map-tooltip-address]')).toBeHidden();
       await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText('7 visits');
       await page.locator('.visitor-map-frame').hover({ position: { x: 8, y: 8 } });
       await expect(tooltip).toBeHidden();
@@ -255,7 +255,7 @@ try {
     await page.locator('.visitor-region').first().focus();
     await page.keyboard.press(' ');
     await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText('8 visits');
-    await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText('IP: 9.9.9.9');
+    await expect(tooltip.locator('[data-map-tooltip-address]')).toBeHidden();
     await page.keyboard.press('Escape');
     await details.locator('summary').click();
     await details.locator('summary').click();
@@ -489,6 +489,41 @@ try {
     const expectedWrites = mode === 'retry' ? 2 : mode === 'normal' ? 1 : 0;
     assert.deepEqual(writes, Array.from({length:expectedWrites},()=>({method:'POST',body:'{}'})), `${mode} privacy mode has the expected write behavior`);
     results.push({ privacyMode: mode, writes: writes.length });
+    await page.close();
+  }
+  {
+    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    await instrument(page);
+    const calls=[];
+    await page.route('**/api/**',route=>{
+      const headers=route.request().headers();
+      if(headers['x-map-region']){
+        calls.push(headers['x-map-region']);
+        if(headers.authorization!=='Bearer '+'a'.repeat(64))return route.fulfill({status:403,json:{}});
+        return route.fulfill({json:{region:headers['x-map-region'],ips:['1.1.1.1','9.9.9.9']}});
+      }
+      return route.fulfill({json:fixture});
+    });
+    await page.goto(base+'/about.html?owner=1#visitor-map');
+    await expect(page.locator('.map-owner')).toBeVisible();
+    const key=page.locator('[data-map-key]'),out=page.locator('[data-map-result]');
+    const select=async value=>{
+      await key.setInputFiles({name:'test.key',mimeType:'text/plain',buffer:Buffer.from(value.repeat(64))});
+      await expect(out).toContainText('Select a region');
+    };
+    const pin=page.locator('.visitor-region').first();
+    await select('b');
+    await pin.focus();
+    await expect(page.locator('[data-map-tooltip-address]')).toBeHidden();
+    assert.equal(calls.length,0);
+    await page.keyboard.press('Enter');
+    await expect(out).toContainText('Access denied');
+    await select('a');
+    await pin.click();
+    await expect(out).toContainText('1.1.1.1');
+    assert.deepEqual(calls,['US:25:15','US:25:15']);
+    await page.locator('[data-map-lock]').click();
+    await expect(out).not.toContainText('1.1.1.1');
     await page.close();
   }
   assert.deepEqual(errors, [], 'visitor interactions and soft navigation produce no uncaught browser errors');

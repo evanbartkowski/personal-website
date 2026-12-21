@@ -42,7 +42,7 @@ body .sky-copy .sky-title {font:400 clamp(32px,3vw,50px)/1.07 var(--serif);color
 .track-key {display:flex;flex-wrap:wrap;gap:12px 30px}
 .track-key span::before {content:'';display:inline-block;background:var(--tint);width:7px;height:7px;margin-right:10px;rotate:45deg}
 .orbit-arc {height:290px;margin-block:24px 30px;min-width:1100px;overflow:visible}
-.orbit-arc>svg {width:calc(100% * 12 / 13);left:calc(50% / 13)}
+.orbit-arc>svg {width:calc(100% - 100% / var(--stops));left:calc(50% / var(--stops))}
 .orbit-track {height:100%;margin:0;padding:0;display:flex;list-style:none}
 .orbit-track li {flex:1;min-width:0;height:100%;position:relative}
 body .milestone {position:absolute;top:var(--altitude);left:0;translate:0 -50%;width:100%;background:none;border:0;height:130px;padding:0;color:var(--paper);font:500 14px/1.32 var(--sans)}

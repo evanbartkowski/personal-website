@@ -1,7 +1,7 @@
 import { profile, projects, portfolioNotes } from './content.js';
 import { mountCredentialArchive } from './credential-archive.js';
 import { createVirtualShell, VIRTUAL_SHELL_COMMANDS } from './virtual-shell.js';
-import { mountDysonFallback } from './dyson-fallback.js';
+import { mountDysonFallback, mountDestinations } from './dyson-fallback.js';
 import { mountVisitorMap } from './visitor-map.js';
 import { mountPortraitChat } from './portrait-chat.js';
 import { mountTerminalVisuals } from './terminal-visuals.js';
@@ -191,6 +191,7 @@ function showReactorFallback() {
 // Import failure never prevents navigation, project dossiers, or the terminal.
 if ($('#reactor')) {
   mountDysonFallback($('#reactor'));
+  mountDestinations($('.dyson-orbit'), reducedMotion, lifecycle);
   const loadReactor = () => import('./reactor.js').then(({ mountReactor }) => {
     if (!lifecycle.active) return;
     reactor = mountReactor($('#reactor'));

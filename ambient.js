@@ -377,11 +377,11 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     let glDrawn = false;
     const baseTilt = variant === 'icy' ? 0.28 : 0.25;
     // Gradual 3D orbital inclination shift over extended sessions.
-    const livingTilt = baseTilt + (reduceMotion ? 0 : Math.sin(sharedUniverse.time * 0.014) * 0.045);
+    const livingTilt = baseTilt + (reduceMotion ? 0 : Math.sin(activeTime * 0.107) * 0.065);
 
     if (glActive) {
       glDrawn = cosmosGL.renderTo(ctx, 'planet', body.x - size / 2, body.y - size / 2, size, size, {
-        uTime: activeTime + sharedUniverse.time * 0.25,
+        uTime: activeTime * 1.35,
         uSeed: (scene.seed % 97) / 97 + (body.warmPalette ? 0.37 : 0),
         uAlpha: Math.min(1, body.alpha * 1.18),
         uType: typeInt,
@@ -406,7 +406,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         ctx.globalAlpha = body.alpha * (glDrawn ? 0.32 : 0.92);
         ctx.beginPath(); ctx.arc(0, 0, glDrawn ? 57.5 : 58.7, 0, TAU); ctx.clip();
         ctx.rotate(-0.18);
-        const travel = (activeTime * 2.5) % clouds.width;
+        const travel = (activeTime * 4.3) % clouds.width;
         for (const wrap of [-1, 0]) ctx.drawImage(clouds, -72 + travel + wrap * clouds.width, -72);
         ctx.restore();
       }
@@ -414,7 +414,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         drawImage(images.planetShadow, body.x, body.y, body.scale, body.alpha, body.angle);
         drawImage(images.planetForeground, body.x, body.y, body.scale, body.alpha, body.angle);
       }
-      drawOrbitalFlow(body, activeTime * 0.085, images.planetRingFlow, -0.4, Math.max(0.18, Math.sin(livingTilt)), 1, glDrawn ? 0.22 : 0.48, true);
+      drawOrbitalFlow(body, activeTime * 0.19, images.planetRingFlow, -0.4, Math.max(0.18, Math.sin(livingTilt)), 1, glDrawn ? 0.22 : 0.48, true);
     }
   }
 
@@ -439,10 +439,10 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     let glDrawn = false;
     if (cosmosGL?.available) {
       glDrawn = cosmosGL.renderTo(ctx, 'blackHole', body.x - size / 2, body.y - size / 2, size, size, {
-        uTime: activeTime + sharedUniverse.time * 0.2,
+        uTime: activeTime * 1.3,
         uSeed: (scene.seed % 53) / 53,
         uAlpha: Math.min(1, body.alpha * 1.15),
-        uTilt: 0.115,
+        uTilt: 0.115 + Math.sin(activeTime * .21) * .035,
         uRoll: -0.48 + body.angle,
       }, { maxDim: compact ? 300 : 560, dprCap: glDprCap, bloom: 0.85, bloomThresh: 0.64, exposure: 1.12 });
     }
@@ -476,7 +476,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     let glDrawn = false;
     if (cosmosGL?.available) {
       glDrawn = cosmosGL.renderTo(ctx, 'planet', body.x - size / 2, body.y - size / 2, size, size, {
-        uTime: activeTime + sharedUniverse.time * 0.2,
+        uTime: activeTime * 1.3,
         uSeed: (scene.seed % 71) / 71,
         uAlpha: Math.min(1, body.alpha * 1.38),
         uType: 3,
@@ -772,7 +772,9 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         alpha: definition.alpha * calmScale,
         angle: (definition.angle || 0) + (
           definition.kind === 'quasar' ? Math.sin(activeTime * 0.038) * 0.075 :
-          definition.kind === 'blackHole' ? Math.sin(activeTime * 0.025) * 0.045 :
+          definition.kind === 'blackHole' ? Math.sin(activeTime * .12) * .12 :
+          definition.kind === 'moon' ? activeTime * .036 :
+          definition.kind === 'planet' ? Math.sin(activeTime * .105) * .08 :
           definition.kind === 'supernova' ? activeTime * 0.085 :
           definition.kind === 'galaxy' ? activeTime * 0.018 :
           definition.kind === 'nebula' ? activeTime * 0.008 :
@@ -786,7 +788,21 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
           body.x = width - (mobile ? 62 : Math.max(52, width*.045)) + px*.18;
           body.y += (mobile ? 166 : 258) - definition.y*height;
         }
-        if (page === 'about' && body.kind === 'moon') body.y += height * 0.18;
+        if (page === 'about' && body.kind === 'moon') {
+          if (mobile) {
+            body.x = width - 37 + px * .18;
+            body.y += 100 - height * .23;
+            body.scale *= .63;
+          } else body.y += height * .18;
+        }
+        // Independent, bounded paths keep luminous bodies near their page margins.
+        if (active && ['moon','sun','planet','blackHole','quasar','supernova'].includes(body.kind)) {
+          const phase = definition.depth * 9 + definition.size * 3;
+          const t = activeTime * (.06 + .052 * definition.size);
+          const travel = (mobile ? .48 : 1) * (body.kind==='blackHole' ? 9 : 21);
+          body.x += Math.sin(t) * travel;
+          body.y += (Math.cos(t*.83+phase)-Math.cos(phase)) * travel*.72;
+        }
         if (requestedPage === 'lost' && body.kind === 'planet') {
           body.scale *= mobile ? 1.15 : 1.25;
         }
