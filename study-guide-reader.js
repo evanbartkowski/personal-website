@@ -407,42 +407,50 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
       card.append(termsRow);
     }
 
-    // Core educational blocks
-    const addBlock = (label, text, toneClass = '') => {
+    // Core educational content rendered cleanly without heavy nested boxes
+    const addProse = (label, text) => {
       if (!text) return;
-      const box = el('div', `sg-edu-block ${toneClass}`.trim());
+      const box = el('div', 'sg-prose-block');
       box.append(el('h4', 'sg-edu-label', label), el('p', 'sg-edu-text', text));
       card.append(box);
     };
 
-    const addListBlock = (label, items, toneClass = '', ordered = false) => {
+    const addSteps = (label, items) => {
       if (!Array.isArray(items) || !items.length) return;
-      const box = el('div', `sg-edu-block ${toneClass}`.trim());
-      box.append(el('h4', 'sg-edu-label', label), renderList(items, ordered));
+      const box = el('div', 'sg-prose-block sg-steps-block');
+      box.append(el('h4', 'sg-edu-label', label), renderList(items, true));
       card.append(box);
     };
 
-    addBlock('Clear Definition', topic.definition, 'tone-definition');
-    addBlock('Purpose & Importance', topic.purpose);
-    addBlock('How the Technology Works', topic.howItWorks);
-    addListBlock('Configuration & Deployment Steps', topic.steps, 'tone-steps', true);
-    addBlock('Real-World Enterprise Scenario', topic.enterpriseExample, 'tone-example');
+    addProse('Definition', topic.definition);
+    addProse('Why it matters', topic.purpose);
+    addProse('How it works', topic.howItWorks);
+    addSteps('Configuration steps', topic.steps);
+    addProse('Example', topic.enterpriseExample);
 
     const twoCol = el('div', 'sg-callout-grid');
     if (Array.isArray(topic.limitations) && topic.limitations.length) {
       const lim = el('div', 'sg-edu-block tone-warning');
-      lim.append(el('h4', 'sg-edu-label', 'Limitations & Prerequisites'), renderList(topic.limitations));
+      lim.append(el('h4', 'sg-edu-label', 'Limitations & prerequisites'), renderList(topic.limitations));
       twoCol.append(lim);
     }
     if (Array.isArray(topic.commonMistakes) && topic.commonMistakes.length) {
       const mis = el('div', 'sg-edu-block tone-mistake');
-      mis.append(el('h4', 'sg-edu-label', 'Common Configuration Mistakes'), renderList(topic.commonMistakes));
+      mis.append(el('h4', 'sg-edu-label', 'Common mistakes'), renderList(topic.commonMistakes));
       twoCol.append(mis);
     }
     if (twoCol.childElementCount) card.append(twoCol);
 
-    addBlock('Licensing Requirements', topic.licensing, 'tone-licensing');
-    addListBlock('Exam-Critical Distinctions', topic.examDistinctions, 'tone-exam');
+    if (topic.licensing) {
+      const lic = el('div', 'sg-edu-block tone-licensing');
+      lic.append(el('h4', 'sg-edu-label', 'Licensing'), el('p', 'sg-edu-text', topic.licensing));
+      card.append(lic);
+    }
+    if (Array.isArray(topic.examDistinctions) && topic.examDistinctions.length) {
+      const ex = el('div', 'sg-edu-block tone-exam');
+      ex.append(el('h4', 'sg-edu-label', 'Key distinctions'), renderList(topic.examDistinctions));
+      card.append(ex);
+    }
 
     if (topic.advancedConcept && topic.advancedConcept.content) {
       const details = el('details', 'sg-advanced');
@@ -517,16 +525,16 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
       }
     }
 
-    // Use the closest existing question bank and show its name before the jump.
+    // Bridge directly to the matching Practice Questions topic tab
     const practiceSet = {
-      'purview-fundamentals': 'Roles',
-      'information-protection': 'Sensitive Info Types',
+      'purview-fundamentals': 'Roles & Case Study',
+      'information-protection': 'Information Protection',
       'data-loss-prevention': 'DLP',
       'data-lifecycle-retention': 'Retention',
-      'insider-risk-management': 'Case Study',
-      'auditing-investigations': 'Auditing',
-      'ai-security-copilot': 'Compliance',
-      'related-security-services': 'Endpoint DLP',
+      'insider-risk-management': 'Insider Risk & AI',
+      'auditing-investigations': 'Auditing & eDiscovery',
+      'ai-security-copilot': 'Insider Risk & AI',
+      'related-security-services': 'Roles & Case Study',
     }[chapter.id];
     if (practiceSet && onPractice) {
       const bridge = el('button', 'sg-practice-link');

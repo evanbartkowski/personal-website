@@ -26,7 +26,7 @@ try {
     await go('/');
     await click('.atlas-link');
     await expect(page.locator('#universe')).toBeInViewport();
-    await expect(page.locator('.sky-enter')).toHaveCount(1);
+    await expect(page.locator('.sky-enter')).toHaveCount(0);
     const stars=page.locator('#personal-chart .sky-star');
     assert.equal(await stars.count(),20);
     for(const star of await stars.all()){
@@ -45,6 +45,7 @@ try {
     await click('#personal-chart .sky-source');
     await page.waitForURL('**/experience.html#earlier');await ready();
     await expect(page.locator('#earlier')).toHaveAttribute('open','');
+    await expect(page.locator('.orbit-placeholder')).toBeVisible();
     for(const b of await page.locator('.milestone').all()){
       await b.click();
       await expect(b).toHaveAttribute('aria-pressed','true');
@@ -95,23 +96,7 @@ try {
     await click('[aria-label="Zoom in"]');
     assert.notEqual(await camera(),initial);
     await click('[aria-label="Zoom out"]');
-    const y=await page.evaluate(()=>{scrollTo({top:610,behavior:'instant'});return scrollY});
-    await page.locator('.sky-enter').evaluate(node=>node.click());
-    await expect(page.locator('main')).toHaveAttribute('inert','');
-    const art=()=>page.locator('.ambient-field').getAttribute('data-celestial-bodies-visible');
-    const first=await art();
-    assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.ambient-field'),'::before').backgroundImage),'none');
-    assert.ok(first);
-    await page.keyboard.press('ArrowRight');
-    assert.notEqual(await art(),first);
-    await click('.north-star');
-    await expect(page.locator('.sky-whisper')).not.toBeEmpty();
-    await page.keyboard.press('Escape');
-    assert.equal(await page.evaluate(()=>scrollY),y);
-    await expect(page.locator('main')).not.toHaveAttribute('inert','');
-    await click('.sky-enter');
-    await click('.leave-sky');
-    await expect(page.locator('.observatory')).toBeHidden();
+    await expect(page.locator('.observatory')).toHaveCount(0);
     updates=0;
     await go('/projects.html#open-source');
     await expect(page.locator('.repo-list a')).toHaveCount(4);
@@ -124,7 +109,7 @@ try {
     await page.waitForURL(base+'/');await ready();
     await expect(page.locator('#hero-title')).toBeVisible();
     await expect(page.locator('.ambient-field')).toHaveCount(1);
-    await expect(page.locator('.observatory')).toHaveCount(1);
+    await expect(page.locator('.observatory')).toHaveCount(0);
     await page.close();
     console.log(width,'passed: 20 personal stars, 13 milestones, 75 skill stars, sky controls, GitHub and 404 recovery');
   }

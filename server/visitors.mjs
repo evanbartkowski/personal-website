@@ -2,8 +2,10 @@ import { createHmac } from 'node:crypto';
 import { BlockList, isIP } from 'node:net';
 
 export const VISITOR_WINDOW_DAYS = 7;
-const MAX_WINDOW_VISITS = VISITOR_WINDOW_DAYS * 2500;
+const MAX_TOTAL_VISITS = 10_000_000;
+const MAX_DAILY_VISITS = 2500;
 const DAY = 86_400_000;
+const GEO_CACHE_TTL_MS = 7 * DAY;
 const MAX_BODY = 256;
 const ORIGINS = new Set([
   'https://evanbartkowski.com',
@@ -95,9 +97,30 @@ export function createDailyVisitorHasher(secret) {
   };
 }
 
+export function createGeoCacheHasher(secret) {
+  return address => {
+    const value = typeof secret === 'function' ? secret() : secret;
+    if (typeof value !== 'string' || value.length < 32) throw new Error('Visitor hashing is not configured.');
+    return createHmac('sha256', value).update(`portfolio-visitor-geo\0${address}`).digest('hex');
+  };
+}
+
 function cleanPlace(value) {
   if (typeof value !== 'string' || value.length > 150 || /\d/.test(value) || isIP(value)) return '';
   return value.normalize('NFKC').replace(/[^\p{L}\p{M}\s.'()-]/gu, '').trim().slice(0, 70);
+}
+
+function formatPointLabel(raw, country) {
+  const city = cleanPlace(raw.city);
+  const region = cleanPlace(raw.region);
+  const parts = city && region
+    ? [city, region]
+    : city
+      ? [city, country]
+      : region
+        ? [region, country]
+        : [country];
+  return [...new Set(parts.filter(Boolean))].join(', ') || country;
 }
 
 export function visitorLocation(raw) {
@@ -109,18 +132,22 @@ export function visitorLocation(raw) {
   const lon = Number(longitude);
   const countryCode = String(raw.country_code ?? raw.countryCode ?? '').toUpperCase();
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180
+      || lat === 0 && lon === 0
       || !/^[A-Z]{2}$/.test(countryCode) || countryCode === 'ZZ') return null;
   const country = countryNames.of(countryCode);
   if (!country || country === countryCode) return null;
-  const latitudeCell = Math.min(35, Math.floor((lat + 90) / 5));
-  const longitudeCell = Math.min(71, Math.floor((lon + 180) / 5));
+  // Quantize public locations to ~1 degree regional cells (~110 km) so maps
+  // stay city/region-level without ever exposing exact personal coordinates.
+  const latCell = Math.min(179, Math.max(0, Math.floor(lat + 90)));
+  const lonCell = Math.min(359, Math.max(0, Math.floor(lon + 180)));
+  const publicLabel = formatPointLabel(raw, country);
   const publicPoint = {
-    id: `${countryCode}:${latitudeCell}:${longitudeCell}`,
-    label: country,
+    id: `${countryCode}:r:${latCell}:${lonCell}`,
+    label: publicLabel,
     country,
     countryCode,
-    lat: latitudeCell * 5 - 87.5,
-    lon: longitudeCell * 5 - 177.5,
+    lat: latCell - 89.5,
+    lon: lonCell - 179.5,
   };
   const label = [...new Set([cleanPlace(raw.city), cleanPlace(raw.region), country].filter(Boolean))].join(', ');
   return {
@@ -219,26 +246,58 @@ function boundedSet(map, key, value, max) {
   map.set(key, value);
 }
 
+function sanitizeStoredLabel(value, country) {
+  if (typeof value !== 'string') return country;
+  const cleaned = value.split(',').map(cleanPlace).filter(Boolean);
+  return [...new Set(cleaned)].join(', ').slice(0, 120) || country;
+}
+
+function decodePointId(id) {
+  if (typeof id !== 'string') return null;
+  const regional = /^([A-Z]{2}):r:(\d{1,3}):(\d{1,3})$/.exec(id);
+  if (regional) {
+    const [, code, latStr, lonStr] = regional;
+    const latCell = Number(latStr);
+    const lonCell = Number(lonStr);
+    if (latCell > 179 || lonCell > 359) return null;
+    const country = countryNames.of(code);
+    if (!country || country === code) return null;
+    return { id, code, country, lat: latCell - 89.5, lon: lonCell - 179.5, regional: true };
+  }
+  const legacy = /^([A-Z]{2}):(\d{1,2}):(\d{1,2})$/.exec(id);
+  if (legacy) {
+    const [, code, latStr, lonStr] = legacy;
+    const latCell = Number(latStr);
+    const lonCell = Number(lonStr);
+    if (latCell > 35 || lonCell > 71) return null;
+    const country = countryNames.of(code);
+    if (!country || country === code) return null;
+    return { id, code, country, lat: latCell * 5 - 87.5, lon: lonCell * 5 - 177.5, regional: false };
+  }
+  return null;
+}
+
 function publicSummary(value) {
   if (!value || !Array.isArray(value.points)) throw new Error('Invalid aggregate result.');
   const points = value.points.slice(0, 100).flatMap(point => {
-    if (!point || !/^[A-Z]{2}:\d{1,2}:\d{1,2}$/.test(point.id)) return [];
-    const [code, latitudeCell, longitudeCell] = point.id.split(':');
-    if (Number(latitudeCell) > 35 || Number(longitudeCell) > 71) return [];
-    const country = countryNames.of(code);
-    if (!country || country === code) return [];
-    const visits = Number.isSafeInteger(point.visits) && point.visits > 0 ? Math.min(MAX_WINDOW_VISITS, point.visits) : 0;
+    const decoded = decodePointId(point?.id);
+    if (!decoded) return [];
+    const visits = Number.isSafeInteger(point.visits) && point.visits > 0 ? Math.min(MAX_TOTAL_VISITS, point.visits) : 0;
     if (!visits) return [];
-    return [{ id: point.id, label: country, country, countryCode: code,
-      lat: Number(latitudeCell) * 5 - 87.5, lon: Number(longitudeCell) * 5 - 177.5, visits }];
+    const label = decoded.regional ? sanitizeStoredLabel(point.label, decoded.country) : decoded.country;
+    return [{
+      id: decoded.id, label, country: decoded.country, countryCode: decoded.code,
+      lat: decoded.lat, lon: decoded.lon, visits,
+    }];
   });
-  return { points, totalVisits: Number.isSafeInteger(value.totalVisits) && value.totalVisits >= 0 ? Math.min(MAX_WINDOW_VISITS, value.totalVisits) : 0 };
+  return { points, totalVisits: Number.isSafeInteger(value.totalVisits) && value.totalVisits >= 0 ? Math.min(MAX_TOTAL_VISITS, value.totalVisits) : 0 };
 }
 
 export function createVisitorHandler({
   store,
   geolocate = createVisitorLocator(),
   hashVisitor,
+  hashGeo,
   env = process.env,
   allowLocal = false,
   now = Date.now,
@@ -250,6 +309,7 @@ export function createVisitorHandler({
   logger = () => {},
 } = {}) {
   const hash = hashVisitor || createDailyVisitorHasher(() => env.VISITOR_HASH_SALT);
+  const geoHash = hashGeo || (hashVisitor ? address => hashVisitor(`geo:${address}`, 'cache') : createGeoCacheHasher(() => env.VISITOR_HASH_SALT));
   const locations = new Map();
   const visitors = new Map();
   const recentWrites = new Map();
@@ -274,15 +334,35 @@ export function createVisitorHandler({
     if (!address || !isPublicVisitorAddress(address)) return null;
     const cached = locations.get(key);
     if (cached && cached.expires > timestamp) return cached.promise;
+    const persistentKey = (() => {
+      try {
+        const value = geoHash(address);
+        return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value) ? value : null;
+      } catch { return null; }
+    })();
     // Cache the promise too, so concurrent visits share one provider lookup.
     const entry = { expires: timestamp + geoCacheMs };
-    entry.promise = Promise.resolve().then(() => geolocate(address)).then(visitorLocation).catch(() => null)
-      .then(value => {
+    entry.promise = (async () => {
+      if (persistentKey && typeof store?.getCachedLocation === 'function') {
+        try {
+          const saved = await store.getCachedLocation(persistentKey, timestamp);
+          if (saved?.publicPoint && saved?.current) return saved;
+        } catch { /* Fall back to live lookup when cache read fails. */ }
+      }
+      const value = await Promise.resolve().then(() => geolocate(address)).then(visitorLocation).catch(() => null);
+      if (!value) {
         // A short retry window prevents a transient provider outage from
         // leaving this network without a marker for an entire hour.
-        if (!value) entry.expires = now() + failedGeoCacheMs;
-        return value;
-      });
+        entry.expires = now() + failedGeoCacheMs;
+        return null;
+      }
+      if (persistentKey && typeof store?.setCachedLocation === 'function') {
+        try {
+          await store.setCachedLocation(persistentKey, value, now());
+        } catch { /* Cache writes are best effort. */ }
+      }
+      return value;
+    })();
     boundedSet(locations, key, entry, 512);
     return entry.promise;
   }
@@ -290,9 +370,8 @@ export function createVisitorHandler({
   async function getSummary(timestamp) {
     if (summary && timestamp - summary.at < summaryCacheMs) return summary.value;
     if (!summaryPromise || summaryPromise.revision !== summaryRevision) {
-      const since = new Date(Date.parse(new Date(timestamp).toISOString().slice(0, 10)) - (VISITOR_WINDOW_DAYS - 1) * DAY).toISOString().slice(0, 10);
       const pending = { revision: summaryRevision };
-      pending.promise = Promise.resolve().then(() => store.listPoints({ since, limit: 100, now: timestamp }))
+      pending.promise = Promise.resolve().then(() => store.listPoints({ limit: 100, now: timestamp }))
         .then(publicSummary).then(value => {
           if (pending.revision === summaryRevision) summary = { at: timestamp, value };
           return value;
@@ -357,12 +436,9 @@ export function createVisitorHandler({
       sendJSON(res, 200, {
         ...value,
         current: geo?.current || null,
-        // This field belongs only to the requesting connection. It is never
-        // part of the shared aggregate, provider payload, or stored record.
-        currentIp: address && isPublicVisitorAddress(address) ? address : null,
         locationStatus: trackingDisabled ? 'privacy' : geo ? 'located' : address && isPublicVisitorAddress(address) ? 'lookup_unavailable' : 'unknown_network',
         dataSource: 'live',
-        windowDays: VISITOR_WINDOW_DAYS,
+        historical: true,
         updatedAt: new Date(timestamp).toISOString(),
         ...(trackingDisabled ? { trackingDisabled: true } : {}),
         ...(method === 'POST' ? { recorded } : {}),
@@ -407,11 +483,10 @@ export function createVisitorPreviewHandler({ fetchImpl = globalThis.fetch, time
         ...geography.current,
         label: String(data.current.label || '').split(',').map(cleanPlace).filter(Boolean).join(', ') || geography.current.country,
       } : null;
-      const ownAddress = normalizeAddress(data.currentIp);
       sendJSON(res, 200, {
-        ...value, current, currentIp: ownAddress && isPublicVisitorAddress(ownAddress) ? ownAddress : null,
+        ...value, current,
         locationStatus: trackingDisabled ? 'privacy' : current ? 'located' : ['lookup_unavailable', 'unknown_network'].includes(data.locationStatus) ? data.locationStatus : 'lookup_unavailable',
-        dataSource: 'live-preview', windowDays: VISITOR_WINDOW_DAYS,
+        dataSource: 'live-preview', historical: true,
         updatedAt: Number.isFinite(Date.parse(data.updatedAt)) ? data.updatedAt : new Date().toISOString(),
         ...(trackingDisabled ? { trackingDisabled: true } : {}),
       });
@@ -423,16 +498,16 @@ export function createVisitorPreviewHandler({ fetchImpl = globalThis.fetch, time
 }
 
 // Useful for local preview; no credentials or database network are required.
-export function createMemoryVisitorStore({ retentionDays = VISITOR_WINDOW_DAYS, maxDailyVisits = 2500, maxRegionsPerDay = 200 } = {}) {
+export function createMemoryVisitorStore({ maxDailyVisits = MAX_DAILY_VISITS, maxRegionsPerDay = 200 } = {}) {
   const days = new Map();
   const seen = new Map();
+  const geoCache = new Map();
   return {
     async recordVisit({ visitorId, day, point, now }) {
       for (const [id, expires] of seen) if (expires <= now) seen.delete(id);
-      for (const [id, entry] of days) if (entry.expires <= now) days.delete(id);
       if (seen.has(`${day}:${visitorId}`)) return { recorded: false };
       let entry = days.get(day);
-      if (!entry) entry = { points: new Map(), total: 0, expires: Date.parse(day) + retentionDays * DAY };
+      if (!entry) entry = { points: new Map(), total: 0 };
       if (entry.total >= maxDailyVisits || !entry.points.has(point.id) && entry.points.size >= maxRegionsPerDay) return { recorded: false, limited: true };
       const previous = entry.points.get(point.id);
       entry.points.set(point.id, { ...point, visits: (previous?.visits || 0) + 1 });
@@ -442,14 +517,23 @@ export function createMemoryVisitorStore({ retentionDays = VISITOR_WINDOW_DAYS, 
       return { recorded: true };
     },
     async listPoints({ since, limit = 100, now }) {
+      const today = new Date(now).toISOString().slice(0, 10);
       const points = new Map();
       let totalVisits = 0;
       for (const [day, entry] of days) {
-        if (day < since || day > new Date(now).toISOString().slice(0, 10) || entry.expires <= now) continue;
+        if (since && day < since || day > today) continue;
         totalVisits += entry.total;
         for (const point of entry.points.values()) points.set(point.id, { ...point, visits: (points.get(point.id)?.visits || 0) + point.visits });
       }
       return { totalVisits, points: [...points.values()].sort((a, b) => b.visits - a.visits || a.id.localeCompare(b.id)).slice(0, Math.min(100, limit)) };
+    },
+    async getCachedLocation(geoKey, now) {
+      const entry = geoCache.get(geoKey);
+      if (!entry || entry.expires <= now) { geoCache.delete(geoKey); return null; }
+      return entry.value;
+    },
+    async setCachedLocation(geoKey, value, now) {
+      boundedSet(geoCache, geoKey, { expires: now + GEO_CACHE_TTL_MS, value }, 5000);
     },
   };
 }

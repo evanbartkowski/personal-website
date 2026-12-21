@@ -91,13 +91,13 @@ test('daily HMAC changes across address/day/salt without exposing the input', ()
 
 test('public geography is coarse while the current visitor receives only approximate location', () => {
   const location = visitorLocation(GEO);
-  assert.deepEqual(location.publicPoint, { id: 'US:25:20', label: 'United States', country: 'United States', countryCode: 'US', lat: 37.5, lon: -77.5 });
+  assert.deepEqual(location.publicPoint, { id: 'US:r:129:103', label: 'Baltimore, Maryland', country: 'United States', countryCode: 'US', lat: 39.5, lon: -76.5 });
   assert.equal(location.current.lat, 39.3);
   assert.equal(location.current.lon, -76.6);
   assert.equal(location.current.accuracyRadiusKm, 50);
   assert.equal(location.current.label, 'Baltimore, Maryland, United States');
   assert.equal(JSON.stringify(location).includes(GEO.ip), false);
-  for (const patch of [{ latitude: '' }, { latitude: [] }, { latitude: 91 }, { longitude: NaN }, { country_code: 'ZZ' }, { country_code: 'not-a-country' }]) assert.equal(visitorLocation({ ...GEO, ...patch }), null);
+  for (const patch of [{ latitude: '' }, { latitude: [] }, { latitude: 91 }, { latitude: 0, longitude: 0 }, { longitude: NaN }, { country_code: 'ZZ' }, { country_code: 'not-a-country' }]) assert.equal(visitorLocation({ ...GEO, ...patch }), null);
   assert.equal(visitorLocation({ ...GEO, city: GEO.ip }).current.label.includes(GEO.ip), false);
 });
 
@@ -196,7 +196,8 @@ test('local preview reads real live records through a fixed GET without recordin
     assert.equal(data.points[0].visits,7);
     assert.equal(data.current.label,'Baltimore, Maryland, United States');
     assert.equal(data.current.accuracyRadiusKm,150);
-    assert.equal(data.currentIp,GEO.ip);
+    assert.equal(data.currentIp,undefined,'preview never exposes raw IP addresses');
+    assert.equal(data.historical,true);
     assert.equal(JSON.stringify(data.points).includes(GEO.ip),false);
     assert.equal(data.current.ip,undefined);
     assert.equal(data.secret,undefined);
@@ -244,9 +245,9 @@ test('POST records at most one visit per IP/day and preserves no raw address', a
   assert.equal(first.body.totalVisits, 1);
   assert.equal((await call(handler, { method: 'POST' })).body.recorded, false);
   assert.equal(observed.length, 1);
-  assert.equal(observed[0].point.lat, 37.5);
+  assert.equal(observed[0].point.lat, 39.5);
   assert.equal(JSON.stringify(observed).includes(GEO.ip), false);
-  assert.equal(first.body.currentIp,GEO.ip);
+  assert.equal(first.body.currentIp,undefined,'API never exposes raw IP addresses');
   assert.equal(JSON.stringify(first.body.points).includes(GEO.ip),false);
   assert.equal(first.text.includes(GEO.organization_name), false);
   assert.equal(first.headers['Set-Cookie'], undefined);
@@ -276,34 +277,36 @@ test('current geography stays specific to the requesting visitor, never to the a
   assert.equal(two.text.includes('Baltimore'), false);
 });
 
-test('only the requesting connection receives its own validated address, never other visitors', async () => {
+test('raw IP addresses are never returned to clients and forwarding headers cannot spoof visitors', async () => {
   const records = [];
   const store = createMemoryVisitorStore();
   const handler = createVisitorHandler(options({store:{
     listPoints: value => store.listPoints(value),
     recordVisit: value => {records.push(value);return store.recordVisit(value);},
+    getCachedLocation: (k, now) => store.getCachedLocation(k, now),
+    setCachedLocation: (k, v, now) => store.setCachedLocation(k, v, now),
   }}));
   const first = await call(handler,{method:'POST',path:'/api/visitors?ip=9.9.9.9'});
   const other = await call(handler,{method:'POST',ip:'1.1.1.1',headers:{'x-forwarded-for':'9.9.9.9','cf-connecting-ip':'9.9.9.9'}});
-  assert.equal(first.body.currentIp,'8.8.8.8');
-  assert.equal(other.body.currentIp,'1.1.1.1','provider and untrusted forwarding headers cannot replace the requester');
+  assert.equal(first.body.currentIp,undefined);
+  assert.equal(other.body.currentIp,undefined);
   assert.equal(other.text.includes('8.8.8.8'),false,'aggregate cache does not disclose a previous requester');
   assert.equal(JSON.stringify(records).includes('8.8.8.8'),false);
   assert.equal(JSON.stringify(records).includes('1.1.1.1'),false);
   assert.equal(JSON.stringify(other.body.points).includes('1.1.1.1'),false);
   assert.equal(other.headers['Cache-Control'],'private, no-store');
   const ipv6 = await call(handler,{ip:'104.16.1.1',headers:{'cf-connecting-ip':'2606:4700:4700::1111'}});
-  assert.equal(ipv6.body.currentIp,'2606:4700:4700::1111');
-  assert.equal((await call(handler,{ip:'127.0.0.1'})).body.currentIp,null);
-  assert.equal((await call(createVisitorHandler(options({geolocate:async()=>null})))).body.currentIp,'8.8.8.8','own IP remains readable when geography is unavailable');
+  assert.equal(ipv6.body.currentIp,undefined);
+  assert.equal(ipv6.text.includes('2606:4700:4700::1111'),false);
+  assert.equal((await call(handler,{ip:'127.0.0.1'})).body.currentIp,undefined);
 });
 
-test('preview forwards only a valid public current address and drops unexpected address lists', async () => {
+test('preview drops raw IP addresses and unexpected address lists', async () => {
   for(const currentIp of ['127.0.0.1','192.168.1.1','https://evil.example','8.8.8.8, 1.1.1.1',['8.8.8.8'],null,'2606:4700:4700::1111']) {
     const handler = createVisitorPreviewHandler({fetchImpl:async()=>Response.json({points:[],totalVisits:0,current:null,currentIp,updatedAt:new Date(NOW).toISOString(),ips:['1.1.1.1']})});
     const response = await call(handler);
     assert.equal(response.status,200);
-    assert.equal(response.body.currentIp,currentIp==='2606:4700:4700::1111'?currentIp:null);
+    assert.equal(response.body.currentIp,undefined);
     assert.equal(response.body.ips,undefined);
   }
 });
@@ -400,7 +403,7 @@ test('rotating trusted Cloudflare IPv4 edges deduplicate the same connecting vis
   assert.equal(records[0].visitorId, createDailyVisitorHasher(SECRET)('8.8.8.8', '2026-11-03'));
   assert.equal(JSON.stringify(records).includes('8.8.8.8'), false);
   assert.equal(JSON.stringify(records).includes('104.16.1.1'), false);
-  assert.equal(first.body.currentIp,'8.8.8.8');
+  assert.equal(first.body.currentIp,undefined);
   assert.equal(JSON.stringify(first.body.points).includes('8.8.8.8'),false);
 });
 
@@ -491,19 +494,24 @@ test('database/configuration failures are safe and only a fixed event is logged'
   assert.equal((await call(createVisitorHandler(options({ hashVisitor: () => '8.8.8.8' })))).status, 503);
 });
 
-test('public responses whitelist/quantize aggregate fields and cap map points', async () => {
-  const points = Array.from({ length: 150 }, (_, i) => ({ ...POINT, id: `US:${Math.floor(i / 72)}:${i % 72}`, visits: 1, ip: GEO.ip, lat: 39.2904, lon: -76.6122, label: GEO.ip }));
+test('public responses whitelist/quantize legacy and regional aggregate fields without exposing IPs', async () => {
+  const legacyPoint = { id: 'US:0:0', label: GEO.ip, country: 'United States', countryCode: 'US', lat: 39.2904, lon: -76.6122, visits: 1, ip: GEO.ip };
+  const points = [
+    legacyPoint,
+    ...Array.from({ length: 149 }, (_, i) => ({ ...POINT, id: `US:r:${Math.floor((i + 1) / 360)}:${(i + 1) % 360}`, visits: 1, ip: GEO.ip, lat: 39.2904, lon: -76.6122, label: 'Baltimore, Maryland, 8.8.8.8' })),
+  ];
   const handler = createVisitorHandler(options({ store: { recordVisit: async () => ({}), listPoints: async () => ({ points, totalVisits: 150, secret: SECRET, ip: GEO.ip }) } }));
   const response = await call(handler);
   assert.equal(response.body.points.length, 100);
   assert.equal(response.text.includes(SECRET), false);
-  assert.equal(response.body.currentIp,GEO.ip);
-  assert.equal(JSON.stringify(response.body.points).includes(GEO.ip),false);
+  assert.equal(response.body.currentIp, undefined);
+  assert.equal(response.text.includes(GEO.ip), false);
   assert.equal(response.body.points[0].lat, -87.5);
   assert.equal(response.body.points[0].label, 'United States');
+  assert.equal(response.body.points[1].label, 'Baltimore, Maryland');
 });
 
-test('new UTC day creates a fresh dedup key and refreshes geolocation', async () => {
+test('new UTC day creates a fresh dedup key and reuses persistent geo cache', async () => {
   let timestamp = NOW;
   let lookups = 0;
   const handler = createVisitorHandler(options({ now: () => timestamp, geolocate: async () => { lookups++; return GEO; } }));
@@ -512,36 +520,43 @@ test('new UTC day creates a fresh dedup key and refreshes geolocation', async ()
   const second = await call(handler, { method: 'POST' });
   assert.equal(second.body.recorded, true);
   assert.equal(second.body.totalVisits, 2);
-  assert.equal(lookups, 2);
+  assert.equal(lookups, 1, 'persistent geo cache avoids redundant external lookup across UTC day rollover');
+  // With persistent geo cache wired, cold-start handlers reuse cached geo without external lookup.
+  const sharedStore = createMemoryVisitorStore();
+  let cachedLookups = 0;
+  const firstCold = createVisitorHandler(options({ store: sharedStore, now: () => NOW, geolocate: async () => { cachedLookups++; return GEO; } }));
+  await call(firstCold, { method: 'POST' });
+  const secondCold = createVisitorHandler(options({ store: sharedStore, now: () => NOW + DAY, geolocate: async () => { cachedLookups++; return GEO; } }));
+  await call(secondCold, { method: 'POST' });
+  assert.equal(cachedLookups, 1);
 });
 
-test('memory storage bounds daily visits and excludes expired aggregates', async () => {
+test('memory storage bounds daily visits and preserves historical aggregates', async () => {
   const store = createMemoryVisitorStore({ maxDailyVisits: 1 });
   assert.deepEqual(await store.recordVisit({ visitorId: 'a', day: '2026-11-03', point: POINT, now: NOW }), { recorded: true });
   assert.deepEqual(await store.recordVisit({ visitorId: 'b', day: '2026-11-03', point: POINT, now: NOW }), { recorded: false, limited: true });
-  assert.equal((await store.listPoints({ since: '2026-10-05', now: NOW })).totalVisits, 1);
-  assert.equal((await store.listPoints({ since: '2026-11-04', now: NOW + 8 * DAY })).totalVisits, 0);
+  assert.equal((await store.listPoints({ now: NOW })).totalVisits, 1);
+  assert.equal((await store.listPoints({ now: NOW + 30 * DAY })).totalVisits, 1);
 });
 
-test('Firestore transaction atomically deduplicates concurrent visits with coarse aggregates only', async () => {
+test('Firestore transaction atomically deduplicates concurrent visits and keeps historical records', async () => {
   const mock = mockFirestore();
   const store = createVisitorStore({ db: mock.db });
   const visitorId = createDailyVisitorHasher(SECRET)('8.8.8.8', '2026-11-03');
-  const record = { visitorId, day: '2026-11-03', point: { ...POINT, ip: GEO.ip, city: GEO.city }, now: NOW };
+  const record = { visitorId, day: '2026-11-03', point: { ...POINT, ip: GEO.ip }, now: NOW };
   const results = await Promise.all([store.recordVisit(record), store.recordVisit(record)]);
   assert.equal(results.filter(value => value.recorded).length, 1);
   assert.equal(mock.documents.size, 2);
   const day = mock.documents.get('visitor_days/2026-11-03');
   assert.equal(day.total, 1);
-  assert.equal(day.regions[POINT.id].lat, 37.5);
+  assert.equal(day.expiresAt, undefined, 'daily historical aggregates must not expire');
+  assert.equal(day.regions[POINT.id].lat, 39.5);
+  assert.equal(day.regions[POINT.id].label, 'Baltimore, Maryland');
   const seen = mock.documents.get(`visitor_seen/2026-11-03_${visitorId}`);
   assert.deepEqual(Object.keys(seen), ['expiresAt']);
   assert.equal(seen.expiresAt.getTime(), Date.parse('2026-11-05'));
-  assert.equal(day.expiresAt.getTime(), Date.parse('2026-11-10'));
   assert.equal(JSON.stringify([...mock.documents]).includes(GEO.ip), false);
-  assert.equal(JSON.stringify([...mock.documents]).includes(GEO.city), false);
-  assert.equal((await store.listPoints({ since: '2026-10-05', now: NOW })).totalVisits, 1);
-  assert.equal(mock.queries[0].max, 7);
+  assert.equal((await store.listPoints({ now: NOW + 90 * DAY })).totalVisits, 1);
 });
 
 test('Firestore daily and region bounds refuse writes without consuming a dedup record', async () => {
@@ -559,22 +574,20 @@ test('Firestore daily and region bounds refuse writes without consuming a dedup 
   assert.equal(secondMock.documents.size, 2);
 });
 
-test('Firestore queries enforce a seven-day window despite TTL delay or an overly early caller cutoff', async () => {
+test('Firestore queries combine legacy and regional historical records without dropping old days', async () => {
   const mock = mockFirestore({ ignoreQueryFilters: true });
   const store = createVisitorStore({ db: mock.db });
-  const row = (day, expiresAt) => ({ day, total: 3, regions: { [POINT.id]: { ...POINT, visits: 3 } }, expiresAt: new Date(expiresAt) });
-  mock.documents.set('visitor_days/2026-10-27', row('2026-10-27', NOW + DAY));
-  mock.documents.set('visitor_days/2026-10-28', row('2026-10-28', NOW + DAY));
-  mock.documents.set('visitor_days/2026-11-03', row('2026-11-03', NOW + DAY));
-  mock.documents.set('visitor_days/2026-11-04', row('2026-11-04', NOW + DAY));
-  mock.documents.set('visitor_days/2026-11-02', row('2026-11-02', NOW - 1));
-  const result = await store.listPoints({ since: '2000-01-01', now: NOW });
-  assert.equal(result.totalVisits, 6);
-  assert.equal(result.points[0].visits, 6);
-  assert.deepEqual(mock.queries[0].filters, [['day', '>=', '2026-10-28'], ['day', '<=', '2026-11-03']]);
+  const legacyPoint = { id: 'US:25:20', countryCode: 'US', lat: 37.5, lon: -77.5, visits: 3 };
+  mock.documents.set('visitor_days/2026-09-15', { day: '2026-09-15', total: 3, regions: { [legacyPoint.id]: legacyPoint } });
+  mock.documents.set('visitor_days/2026-11-03', { day: '2026-11-03', total: 2, regions: { [POINT.id]: { ...POINT, visits: 2 } } });
+  mock.documents.set('visitor_days/2026-11-04', { day: '2026-11-04', total: 9, regions: { [POINT.id]: { ...POINT, visits: 9 } } });
+  const result = await store.listPoints({ now: NOW });
+  assert.equal(result.totalVisits, 5);
+  assert.equal(result.points.length, 2);
+  assert.deepEqual(mock.queries[0].filters, [['day', '<=', '2026-11-03']]);
 });
 
-test('visitor endpoint requests only this week and reports the seven-day window', async () => {
+test('visitor endpoint requests historical totals with no 7-day cap', async () => {
   let query;
   const handler = createVisitorHandler(options({store: {
     async recordVisit() {return {recorded: false};},
@@ -582,8 +595,9 @@ test('visitor endpoint requests only this week and reports the seven-day window'
   }}));
   const result=await call(handler);
   assert.equal(result.status,200);
-  assert.equal(result.body.windowDays,7);
-  assert.equal(query.since,'2026-10-28');
+  assert.equal(result.body.historical,true);
+  assert.equal(result.body.currentIp,undefined);
+  assert.equal(query.since,undefined);
 });
 
 test('Firestore rejects raw-IP identities and precise coordinates without writing', async () => {

@@ -4,14 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#000000" />
-  <title>Microsoft Certified: Information Security Administrator Associate | Study &amp; Practice | Evan Bartkowski</title>
+  <title>Microsoft Certified: Information Security Administrator Associate | SC-401 Guide | Evan Bartkowski</title>
   <link rel="stylesheet" href="/style.css" />
   <link rel="stylesheet" href="/cyber.css" />
   <link rel="stylesheet" href="/blog.css" />
   <link rel="stylesheet" href="/interactions.css" />
   <link rel="stylesheet" href="/terminal-experience.css" />
   <link rel="stylesheet" href="/credentials.css" />
-  <link rel="stylesheet" href="/study-guide.css" />
   <link rel="stylesheet" href="/celestial.css" />
   <link rel="stylesheet" href="/polish.css" />
   <link rel="stylesheet" href="/settings.css" />
@@ -21,6 +20,7 @@
   <link rel="stylesheet" href="/palette-depth.css" />
   <link rel="stylesheet" href="/visitor-map.css" />
   <link rel="stylesheet" href="/portfolio.css" />
+  <link rel="stylesheet" href="/study-guide.css" />
   <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
   <script src="/settings.js" type="module"></script>
   <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
@@ -30,94 +30,69 @@
   <a class="skip-link" href="#study-main">Skip to study guide</a>
   <!-- shared:header -->
   <main id="study-main" class="study-guide-main">
-    <div class="study-breadcrumb">
-      <a class="blog-article-back" href="/blog.html">&#8592; Back to Blog</a>
+    <div class="study-top-row">
+      <a class="blog-article-back" href="/blog.html">&#8592; Blog</a>
+      <span class="study-meta-date">SC-401 &middot; Updated Dec 21, 2026</span>
     </div>
 
     <header class="study-hero">
-      <p class="blog-kicker">MICROSOFT CERTIFICATION / SC-400 &middot; SC-401</p>
       <h1 id="study-page-title">Microsoft Certified: Information Security Administrator Associate</h1>
-      <div class="study-section-nav" role="navigation" aria-label="Study page sections">
-        <a href="#overview" class="study-jump-link"><span>01</span> Overview</a>
-        <a href="#study" class="study-jump-link"><span>02</span> Study</a>
-        <a href="#practice" class="study-jump-link"><span>03</span> Practice Questions</a>
+      <div class="study-tabs" role="tablist" aria-label="SC-401 article sections">
+        <button id="tab-overview" class="study-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="overview" data-tab="overview">Overview</button>
+        <button id="tab-study" class="study-tab" type="button" role="tab" aria-selected="false" aria-controls="study" data-tab="study" tabindex="-1">Study Guide</button>
+        <button id="tab-practice" class="study-tab" type="button" role="tab" aria-selected="false" aria-controls="practice" data-tab="practice" tabindex="-1">Practice Questions <span class="study-tab-count">100</span></button>
       </div>
     </header>
 
-    <section id="overview" class="study-section study-overview-section" aria-labelledby="overview-heading">
-      <div class="study-section-head">
-        <span class="blog-kicker">01 / OVERVIEW</span>
-        <h2 id="overview-heading">Overview</h2>
-        <p class="study-section-sub">A practical roadmap to passing the Microsoft Certified: Information Security Administrator Associate (SC-401) exam in just a few days.</p>
-      </div>
-      <div class="study-overview-shell">
-        <div class="study-overview-grid">
-          <article class="study-overview-card">
-            <span class="sg-subpanel-tag">DIFFICULTY &amp; TIMELINE</span>
-            <h3>Fast, Approachable Prep</h3>
-            <p>The core SC-401 concepts are straightforward once you see how Microsoft Purview fits together — you can grasp the fundamentals in roughly <strong>3+ hours of focused study</strong> and go from start to exam-ready in <strong>a few days</strong>.</p>
-            <p>Strong analytical problem-solving and the ability to eliminate near-right distractors when selecting the best compliant option under constraints will carry you a long way on test day.</p>
-          </article>
-          <article class="study-overview-card">
-            <span class="sg-subpanel-tag">WHAT MAKES IT TRICKY</span>
-            <h3>Exam Format &amp; Breakdown</h3>
-            <p>The main challenge is not obscure trivia — it is <strong>reading stamina and constant context switching</strong> across long scenario prompts packed with fresh tenant tables, roles, and rule tables on every question, alongside non-standard question formats across half the test.</p>
-            <ul class="study-overview-stats">
-              <li><strong>~50 Standalone Questions</strong><span>Standard multiple choice, Yes/No statements, drag-and-drop &amp; multi-select</span></li>
-              <li><strong>~5 Linked Series Questions</strong><span>Sequential questions sharing one tenant setup &amp; configuration change</span></li>
-              <li><strong>~4 Case Study Questions</strong><span>Multi-part enterprise scenario with multiple-choice &amp; requirement checks</span></li>
+    <section id="overview" class="study-section study-tabpanel study-overview-section" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="study-overview-layout">
+        <div class="study-overview-main">
+          <div class="study-prose-block">
+            <h2>What SC-401 covers</h2>
+            <p>Microsoft Certified: Information Security Administrator Associate (SC-401) validates how well you can protect data across Microsoft 365 using Microsoft Purview. It focuses on implementing controls day to day: classifying sensitive content, configuring Data Loss Prevention across cloud workloads and endpoints, setting retention and records rules, investigating insider risks, managing audit and eDiscovery workflows, and reducing data exposure for Microsoft 365 Copilot and third-party AI tools.</p>
+            <p>It is aimed at cybersecurity engineers, Microsoft 365 administrators, and SOC or compliance practitioners who own data protection policies in real tenants.</p>
+          </div>
+
+          <div class="study-prose-block">
+            <h2>Core knowledge areas</h2>
+            <ul class="study-clean-list">
+              <li><strong>Information protection &amp; lifecycle:</strong> Sensitivity labels, container labels, auto-labeling, SITs, Exact Data Match (EDM), trainable classifiers, retention policies vs. labels, Preservation Lock, and records management.</li>
+              <li><strong>DLP &amp; Endpoint DLP:</strong> Rule precedence, Simulation mode, policy tips, Exchange, SharePoint, OneDrive, and Teams policies, device onboarding, browser, USB, and printing controls, and JIT protection.</li>
+              <li><strong>Insider Risk &amp; Adaptive Protection:</strong> Risk templates, HR data connectors, pseudonymization, priority content, and dynamic risk-based enforcement tied back into DLP and Conditional Access.</li>
+              <li><strong>Auditing, eDiscovery &amp; AI security:</strong> Audit Standard vs. Premium, <code>MailItemsAccessed</code>, legal holds, least-privilege Purview RBAC, DSPM, DSPM for AI, and remediating SharePoint oversharing before Copilot rollout.</li>
             </ul>
-          </article>
+          </div>
+
+          <div class="study-prose-block">
+            <h2>Why it is useful in practice</h2>
+            <p>Most organizations already pay for Microsoft 365 licensing they only partially configure. Knowing where label encryption ends and container permissions begin, why a DLP rule quietly fails to show a policy tip, or how retention conflicts resolve prevents real operational mistakes—especially once Copilot starts summarizing whatever files a user already has permission to open.</p>
+          </div>
         </div>
 
-        <div class="study-roadmap-card">
-          <div class="study-roadmap-head">
-            <span class="sg-subpanel-tag">3-STEP PASSING PLAYBOOK</span>
-            <h3>Recommended Preparation Sequence</h3>
+        <aside class="study-overview-aside">
+          <div class="study-aside-card">
+            <h3>My take on the exam</h3>
+            <p>The material itself is very approachable. You can pick up the core model in roughly 3+ hours of focused study and be ready to sit the exam in a few days.</p>
+            <p>What actually makes it tiring is the reading volume: prompts are long, tenant settings reset with almost every question, and roughly half of the exam is not standard single-answer multiple choice (~50 standalone items, ~5 linked series questions sharing one setup, and ~4 case study questions). If you read carefully and pick the best answer out of several plausible options, you will do fine.</p>
           </div>
-          <ol class="study-roadmap-steps">
-            <li class="study-roadmap-step">
-              <span class="study-step-num">01</span>
-              <div class="study-step-body">
-                <h4>Build Foundations with John Christopher on Udemy</h4>
-                <p>Start with the current gold-standard video course: <a href="https://www.udemy.com/course/sc-400-course-microsoft-information-protection-administrator/" class="study-inline-link" target="_blank" rel="noopener noreferrer">SC-401 Information Security Administrator Associate by John Christopher ↗</a>. The first <strong>4 hours</strong> cover the essential mental model before the second half becomes more repetitive, though watching all <strong>8 hours</strong> gives full reinforcement across every exam domain.</p>
-              </div>
-            </li>
-            <li class="study-roadmap-step">
-              <span class="study-step-num">02</span>
-              <div class="study-step-body">
-                <h4>Master Policy Rules &amp; Distinctions in Study</h4>
-                <p>Work through <a href="#study" class="study-inline-link">Section 02: Study</a> below to lock in rule precedence, retention principles, Endpoint DLP prerequisites, Purview RBAC least-privilege boundaries, and licensing limits using the side-by-side comparison tables and cheat sheets.</p>
-              </div>
-            </li>
-            <li class="study-roadmap-step">
-              <span class="study-step-num">03</span>
-              <div class="study-step-body">
-                <h4>Validate Readiness with Practice Questions</h4>
-                <p>Complete <a href="#practice" class="study-inline-link">Section 03: Practice Questions</a> right below. These scenarios closely reflect the style, wording, and rule traps on the live certification exam — if you can score high and understand why each answer wins, you are ready to schedule and pass.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
+
+          <div class="study-aside-card">
+            <h3>How I would prepare</h3>
+            <ol class="study-prep-steps">
+              <li><strong>Watch John Christopher on Udemy.</strong> His <a href="https://www.udemy.com/course/sc-400-course-microsoft-information-protection-administrator/" class="study-inline-link" target="_blank" rel="noopener noreferrer">SC-401 Information Security Administrator Associate course ↗</a> is the best video walkthrough available right now. I watched the first 4 hours because the second half felt repetitive, though watching all 8 hours is still worthwhile for full reinforcement.</li>
+              <li><strong>Skim the <button type="button" class="study-inline-btn" data-switch-tab="study">Study Guide tab</button>.</strong> Use the comparison tables and role distinctions to lock down the exact Purview traps (precedence, licensing, onboarding prerequisites, and PowerShell cmdlets).</li>
+              <li><strong>Work through the <button type="button" class="study-inline-btn" data-switch-tab="practice">100 Practice Questions</button>.</strong> Drill until you can quickly spot why the wrong answers fail under each question's constraints.</li>
+            </ol>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <section id="study" class="study-section study-topics-section" aria-labelledby="study-heading">
-      <div class="study-section-head">
-        <span class="blog-kicker">02 / STUDY</span>
-        <h2 id="study-heading">Study</h2>
-        <p class="study-section-sub">Comprehensive SC-401 Information Security Administrator study guide with searchable chapters, comparison tables, architecture diagrams, glossary, and progress tracking.</p>
-      </div>
+    <section id="study" class="study-section study-tabpanel study-topics-section" role="tabpanel" aria-labelledby="tab-study" hidden>
       <div id="study-topics-container" class="study-topics-container"></div>
     </section>
 
-    <section id="practice" class="study-section study-practice-section" aria-labelledby="practice-heading">
-      <div class="study-section-head">
-        <span class="blog-kicker">03 / PRACTICE QUESTIONS</span>
-        <h2 id="practice-heading">Practice Questions</h2>
-        <p class="study-section-sub">Interactive SC-400 / SC-401 certification practice test. Filter by topic, check your answers, and track your final score.</p>
-      </div>
-
+    <section id="practice" class="study-section study-tabpanel study-practice-section" role="tabpanel" aria-labelledby="tab-practice" hidden>
       <div id="quiz-app" class="quiz-app" aria-live="polite">
         <div class="quiz-toolbar">
           <div id="quiz-topic-filters" class="quiz-topic-filters" role="group" aria-label="Filter practice questions by topic"></div>
@@ -125,10 +100,10 @@
         </div>
 
         <div class="quiz-progress-row">
-          <span id="quiz-progress-text" class="quiz-progress-text">Question 1 of 11</span>
-          <span id="quiz-score-pill" class="quiz-score-pill">0 / 11 Checked</span>
+          <span id="quiz-progress-text" class="quiz-progress-text">Question 1 of 100</span>
+          <span id="quiz-score-pill" class="quiz-score-pill">0 Correct · 0 / 100 Checked</span>
         </div>
-        <div class="quiz-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="11" aria-valuenow="1" aria-label="Quiz progress">
+        <div class="quiz-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1" aria-label="Quiz progress">
           <div id="quiz-progress-fill" class="quiz-progress-fill"></div>
         </div>
 
@@ -150,6 +125,6 @@
     </div>
   </footer>
   <!-- shared:tools -->
-  <noscript><p class="blog-noscript">JavaScript is required for the interactive SC-400 / SC-401 practice questions. <a href="/blog.html">Return to Blog</a>.</p></noscript>
+  <noscript><p class="blog-noscript">JavaScript is required for the tabbed SC-401 study guide and 100 practice questions. <a href="/blog.html">Return to Blog</a>.</p></noscript>
 </body>
 </html>

@@ -112,7 +112,7 @@ try {
     await waitForPage(page, '/about.html');
     const details = page.locator('#visitor-map');
     await expect(details).not.toHaveAttribute('open');
-    await expect(details.locator('.visitor-summary-label')).toHaveText('12 visits · 7 days');
+    await expect(details.locator('.visitor-summary-label')).toHaveText('12 visits');
     assert.equal(gets, 1, 'collapsed summary loads the current aggregate once');
     assert.equal(outlines, 0, 'world geometry is lazy loaded');
     assert.equal(await page.evaluate(() => window.__gpsCalls), 0, 'loading About never requests device location');
@@ -131,8 +131,9 @@ try {
     await expect(page.locator('[data-visitor-updated]')).toContainText('Updated');
     await expect(page.locator('.visitor-empty')).toBeHidden();
     await expect(page.locator('.visitor-status')).toBeEmpty();
-    await expect(page.locator('[data-visitor-ip]')).toHaveText(fixture.currentIp);
+    await expect(page.locator('[data-visitor-ip]')).toHaveCount(0);
     assert.equal((await details.innerText()).includes('9.9.9.9'), false, 'another visitor address is never displayed');
+    assert.equal((await details.innerText()).includes('8.8.8.8'), false, 'visitor IP is never displayed publicly');
     const initialView = (await page.locator('.visitor-world').getAttribute('viewBox')).split(' ').map(Number);
     assert.deepEqual(initialView, [0,0,960,480], 'map starts at Fit world even when the visitor location is available');
     await expect(page.locator('.visitor-selection,.visitor-privacy')).toHaveCount(0);
@@ -156,7 +157,6 @@ try {
       await expect(tooltip).toBeVisible();
       await expect(tooltip.locator('[data-map-tooltip-title]')).toHaveText('United States');
       await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText('7 visits');
-      await expect(tooltip.locator('[data-map-tooltip-address]')).toBeHidden();
       assert.equal((await tooltip.innerText()).includes('9.9.9.9'), false, 'region hover never reveals a supplied visitor IP');
       await page.locator('.visitor-map-frame').hover({ position: { x: 8, y: 8 } });
       await expect(tooltip).toBeHidden();
@@ -170,19 +170,16 @@ try {
     await expect(tooltip).toBeHidden();
     await activateMarker(page, page.locator('.visitor-region').nth(1), width < 761);
     await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText('5 visits');
-    await expect(tooltip.locator('[data-map-tooltip-address]')).toBeHidden();
     await page.keyboard.press('Escape');
     await self.focus();
     await page.keyboard.press('Enter');
     await expect(tooltip).toBeVisible();
-    await expect(tooltip.locator('[data-map-tooltip-address]')).toBeVisible();
-    await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText(fixture.currentIp);
     await expect(tooltip.locator('[data-map-tooltip-title]')).toHaveText('You');
     await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText(fixture.current.label);
     await page.keyboard.press('Escape');
     await expect(tooltip).toBeHidden();
     await activateMarker(page, self, width < 761);
-    await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText(fixture.currentIp);
+    await expect(tooltip.locator('[data-map-tooltip-title]')).toHaveText('You');
     if (width >= 761) {
       await page.locator('.visitor-map-frame').hover({ position: { x: 8, y: 8 } });
       await expect(tooltip).toBeVisible();
@@ -235,7 +232,7 @@ try {
     const deviceMarker = await page.locator('.visitor-self').getAttribute('transform');
     await page.locator('.visitor-self').focus();
     await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText('Your device location');
-    await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText(fixture.currentIp);
+    assert.equal((await tooltip.innerText()).includes(fixture.currentIp), false, 'device tooltip never displays IP');
     assert.equal((await tooltip.innerText()).includes(String(device.latitude)), false, 'device tooltip does not publish precise coordinates');
     await page.keyboard.press('Escape');
     await page.locator('[data-map-zoom-in]').click();
@@ -340,11 +337,9 @@ try {
     else await page.mouse.move(regionCenter.x,regionCenter.y);
     await expect(page.locator('[data-map-tooltip-title]')).toHaveText('United States');
     await expect(page.locator('[data-map-tooltip-detail]')).toHaveText('7 visits');
-    await expect(page.locator('[data-map-tooltip-address]')).toBeHidden();
     if(width<761)await page.touchscreen.tap(ownCenter.x,ownCenter.y);
     else await page.mouse.move(ownCenter.x,ownCenter.y);
     await expect(page.locator('[data-map-tooltip-title]')).toHaveText('You');
-    await expect(page.locator('[data-map-tooltip-address]')).toHaveText(fixture.currentIp);
     results.push({width,nearestOverlappingPoint:true});
     await page.close();
   }
@@ -459,7 +454,7 @@ try {
   await expect(statePage.locator('.visitor-status')).toContainText('Refresh will retry');
   await expect(statePage.locator('.visitor-region')).toHaveCount(2);
   await expect(statePage.locator('[data-visitor-regions]')).toHaveText('2');
-  await expect(statePage.locator('[data-visitor-ip]')).toHaveText(fixture.currentIp);
+  await expect(statePage.locator('[data-visitor-ip]')).toHaveCount(0);
   await expect(statePage.locator('.visitor-world')).toHaveAttribute('viewBox','0 0 960 480');
   await expect(statePage.locator('[data-map-home]')).toBeDisabled();
   state='privacy';
@@ -467,13 +462,6 @@ try {
   await expect(statePage.locator('[data-visitor-current]')).toHaveText('Privacy preference enabled');
   await expect(statePage.locator('.visitor-status')).toContainText('browser privacy preference');
   await expect(statePage.locator('.visitor-self')).toHaveCount(0);
-  await expect(statePage.locator('[data-visitor-ip]')).toHaveText(fixture.currentIp);
-  state='ipv6';
-  await statePage.locator('[data-map-refresh]').click();
-  await expect(statePage.locator('[data-visitor-ip]')).toHaveText('2606:4700:4700::1111');
-  state='invalid_address';
-  await statePage.locator('[data-map-refresh]').click();
-  await expect(statePage.locator('[data-visitor-ip]')).toHaveText('Unavailable on this network');
   await statePage.close();
   for (const mode of ['normal', 'retry', 'dnt', 'gpc']) {
     const page = await browser.newPage();

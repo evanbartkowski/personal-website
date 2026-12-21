@@ -31,7 +31,7 @@ export function countVisit({on,cleanup}) {
     for(const el of document.querySelectorAll('#journey,#skill-map,#open-source,#universe,#practice,#study'))observer.observe(el);
     cleanup(()=>observer.disconnect());
   }
-  const labels={'.sky-enter':'sky','[data-project]':'project','.sky-star':'star','[data-profile="resume"]':'resume','[data-document]':'credential','.repo-list a':'repository','.terminal-launch,.terminal-shell-launch,.cyber-challenge-launch':'lab'};
+  const labels={'[data-project]':'project','.sky-star':'star','[data-profile="resume"]':'resume','[data-document]':'credential','.repo-list a':'repository','.terminal-launch,.terminal-shell-launch,.cyber-challenge-launch':'lab'};
   on(document,'click',e=>{
     if(e.isTrusted)for(const [selector,name] of Object.entries(labels))if(e.target.closest(selector))events.add(name);
   },true);

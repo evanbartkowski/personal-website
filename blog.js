@@ -9,7 +9,6 @@ const localHost = ['127.0.0.1','localhost'].includes(location.hostname);
 let posts = [...publishedPosts];
 let ownerPosts = [];
 let canEdit = false;
-let activeTopic = 'all';
 let selectedId = null;
 let dirty = false;
 let saving = false;
@@ -83,64 +82,61 @@ function make(tag, className, content) {
 }
 const featuredGuide = {
   title: 'Microsoft Certified: Information Security Administrator Associate',
-  category: 'Security',
   date: '2026-12-21',
   dateLabel: 'Dec 21, 2026',
-  excerpt: 'Interactive SC-400 / SC-401 certification hub with Overview, topic-grouped Study Guide, and Practice Questions.',
+  excerpt: 'Practical SC-401 overview, Microsoft Purview study guide, and 100 original practice questions.',
   href: '/blog/microsoft-information-security-administrator.html',
-  footer: '3 SECTIONS · 32 QUESTIONS',
+  meta: '100 questions',
 };
 function renderPosts() {
-  const showGuide = activeTopic === 'all' || activeTopic === featuredGuide.category;
-  const visible = posts.filter(post => activeTopic === 'all' || post.category === activeTopic).sort((a,b) => (b.publishedAt || b.createdAt).localeCompare(a.publishedAt || a.createdAt));
-  const totalCount = visible.length + (showGuide ? 1 : 0);
+  const visible = [...posts].sort((a,b) => (b.publishedAt || b.createdAt).localeCompare(a.publishedAt || a.createdAt));
+  const totalCount = visible.length + 1;
   const grid = $('#blog-posts');
   grid.replaceChildren();
-  $('#post-count').textContent = `${String(totalCount).padStart(2,'0')} ${totalCount === 1 ? 'ENTRY' : 'ENTRIES'}`;
+  const countEl = $('#post-count');
+  if (countEl) countEl.textContent = `${String(totalCount).padStart(2,'0')} ${totalCount === 1 ? 'ENTRY' : 'ENTRIES'}`;
   $('#blog-empty').hidden = totalCount > 0;
-  $('#blog-empty h2').textContent = activeTopic === 'all' ? 'No posts yet.' : `No ${activeTopic.toLowerCase()} notes yet.`;
-  if (showGuide) {
+  {
     const card = make('article','blog-card');
-    const meta = make('div','blog-card-meta');
-    meta.append(make('span','','SECURITY · STUDY GUIDE'),make('time','',featuredGuide.dateLabel));
-    meta.querySelector('time').dateTime = featuredGuide.date;
+    const body = make('div','blog-card-body');
     const heading = make('h2');
     const link = make('a','',featuredGuide.title);
     link.href = featuredGuide.href;
     heading.append(link);
-    const footer = make('div','blog-card-footer');
-    const arrow = make('a','','↗');
-    arrow.href = featuredGuide.href;
-    arrow.setAttribute('aria-label',`Open ${featuredGuide.title} study guide`);
-    footer.append(make('span','',featuredGuide.footer),arrow);
-    card.append(meta,heading,make('p','',featuredGuide.excerpt),footer);
+    body.append(heading,make('p','',featuredGuide.excerpt));
+    const side = make('div','blog-card-side');
+    const metaLine = make('span','blog-card-meta-line');
+    const time = make('time','',featuredGuide.dateLabel);
+    time.dateTime = featuredGuide.date;
+    metaLine.append(time,document.createTextNode(` · ${featuredGuide.meta}`));
+    const arrow = make('span','blog-card-arrow','↗');
+    arrow.setAttribute('aria-hidden','true');
+    side.append(metaLine,arrow);
+    card.append(body,side);
     grid.append(card);
   }
   for (const post of visible) {
     const card = make('article','blog-card');
-    const meta = make('div','blog-card-meta');
-    meta.append(make('span','',post.category.toUpperCase()),make('time','',dateLabel(post.publishedAt || post.createdAt)));
-    meta.querySelector('time').dateTime = post.publishedAt || post.createdAt;
+    const body = make('div','blog-card-body');
     const heading = make('h2');
     const open = make(localHost ? 'button' : 'a','',post.title);
     if (localHost) {open.type = 'button';on(open, 'click',() => {location.hash = `post=${encodeURIComponent(post.slug)}`;});}
     else open.href = `/blog/posts/${encodeURIComponent(post.slug)}.html`;
     heading.append(open);
-    const excerpt = post.excerpt || post.body.replace(/[#*`>\[\]]/g,'').replace(/\s+/g,' ').slice(0,180);
-    const footer = make('div','blog-card-footer');
-    const arrow = make(localHost ? 'button' : 'a','','↗');
-    arrow.setAttribute('aria-label',`Read ${post.title}`);
-    if (localHost) {arrow.type = 'button';on(arrow, 'click',() => open.click());}
-    else arrow.href = open.href;
-    footer.append(make('span','',`${minutes(post.body)} MIN READ`),arrow);
-    card.append(meta,heading,make('p','',excerpt),footer);grid.append(card);
+    const excerpt = post.excerpt || post.body.replace(/[#*`>\[\]]/g,'').replace(/\s+/g,' ').slice(0,160);
+    body.append(heading,make('p','',excerpt));
+    const side = make('div','blog-card-side');
+    const metaLine = make('span','blog-card-meta-line');
+    const time = make('time','',dateLabel(post.publishedAt || post.createdAt));
+    time.dateTime = post.publishedAt || post.createdAt;
+    metaLine.append(time,document.createTextNode(` · ${minutes(post.body)} min read`));
+    const arrow = make('span','blog-card-arrow','↗');
+    arrow.setAttribute('aria-hidden','true');
+    side.append(metaLine,arrow);
+    card.append(body,side);
+    grid.append(card);
   }
 }
-for (const button of $$('[data-topic]')) on(button, 'click',() => {
-  activeTopic = button.dataset.topic;
-  for (const item of $$('[data-topic]')) {item.classList.toggle('active',item === button);item.setAttribute('aria-pressed',String(item === button));}
-  renderPosts();
-});
 function openPost(slug) {
   const post = posts.find(item => item.slug === slug);
   if (!post) {$('#blog-message').textContent = 'This post is not available. It may have been unpublished.';return;}

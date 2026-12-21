@@ -409,11 +409,6 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
       c.fillRect(x*r,y*r,size,size);
     }
   });
-  // Fullscreen pans among live studies rendered by the same paused clock.
-  const studies=['galaxy','planet','blackHole','quasar','sun'].map((kind,i)=>({
-    name:kind,kind,x:.54,y:.47,depth:1,size:[2.65,2.15,1.92,2.6,1.94][i],
-    alpha:.94,radius:200,angle:[-.36,.24,-.15,.35,0][i]
-  }));
   function resize() {
     width=innerWidth;height=innerHeight;const dpr=Math.min(devicePixelRatio||1,compact?1:1.5,Math.sqrt(3200000/(width*height)));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -528,9 +523,8 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     const active=!reduceMotion;
     const px=active?(mouse.x-.5)*18:0,py=active?(mouse.y-.5)*12:0;
     const activeTime=active?time:0;
-    const exploring=document.body.classList.contains('sky-open');
-    const documentScroll=active&&!exploring?scroll:0;
-    if(vista && !exploring && width>760 && documentScroll<height*1.4){
+    const documentScroll=active?scroll:0;
+    if(vista && width>760 && documentScroll<height*1.4){
       const haze=images.nebula;
       const scale=Math.min(2.6,width/580);
       drawImage(haze,width*.56+Math.sin(activeTime*.037)*28,height*.23+Math.cos(activeTime*.053)*21-documentScroll*.18,scale,.12,-.65+activeTime*.003);
@@ -542,7 +536,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
       const depth=Math.min(documentScroll,height)*.145;
       vista.style.transform=active?'translate3d(0,'+depth.toFixed(2)+'px,0) scale('+(1.013+Math.sin(activeTime*.057)*.009).toFixed(5)+')':'none';
     }
-    const skyAmount=vista&&!exploring?clamp(scroll/height,0,1):1;
+    const skyAmount=vista?clamp(scroll/height,0,1):1;
     if(skyAmount){
       const phase=activeTime*.009;
       drawImage(specks,width*(.76+.06*Math.sin(phase))+px*.4,height*.38-documentScroll*.017+py*.35,
@@ -553,8 +547,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
     const drift=active?Math.sin(activeTime*.13)*2.5:0;
     // Body anchors live at document depths and never wrap vertically. Stars
     // and small debris can repeat; planets, clouds and stellar remnants leave.
-    const definitions=exploring ? studies.filter(s=>s.kind===document.body.dataset.skyView) : scene.bodies;
-    const bodies=definitions.map(definition=>{
+    const bodies=scene.bodies.map(definition=>{
       const body={
         ...definition,
         x:width*(mobile?(definition.mobileX??definition.x):definition.x)+px*(definition.depth*.45)+(definition.kind==='planet'?Math.sin(activeTime*.07)*4:0),
@@ -562,9 +555,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
         scale:scale*definition.size*(definition.kind==='nebula'?1+Math.sin(activeTime*.027)*.055:1),
         angle:(definition.angle||0)+(definition.kind==='quasar'?Math.sin(activeTime*.038)*.075:definition.kind==='blackHole'?Math.sin(activeTime*.025)*.045:definition.kind==='supernova'?activeTime*.085:definition.kind==='galaxy'?activeTime*.018:definition.kind==='nebula'?activeTime*.008:0)
       };
-      if(exploring){
-        body.scale=definition.size*clamp(Math.min(width,height)/815,.48,1.48);
-      }else if(!['nebula','ship'].includes(body.kind)){
+      if(!['nebula','ship'].includes(body.kind)){
         if(vista){
           body.y+=height*.31;
           // Keep the wireframe portrait clear as its stage scrolls past.
@@ -700,7 +691,7 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
       const y=((star.y+Math.sin(activeTime*.078+star.phase)*18-activeTime*(.8+star.z)-documentScroll*.32)%height+height)%height;
       circle(ctx,x,y,star.r*.85,'rgba(167,199,255,'+(.13+.11*Math.sin(activeTime*.45+star.phase))+')');
     }
-    const passage=active ? extendedEvents(ctx,activeTime,width,height,compact,exploring) : '';
+    const passage=active ? extendedEvents(ctx,activeTime,width,height,compact,false) : '';
     if(active)drawRareEvents(activeTime,mobile);
     const positions=JSON.stringify(Object.fromEntries(bodies.map(body=>[body.name,Math.round(body.y)])));
     if(field.dataset.celestialPositions!==positions)field.dataset.celestialPositions=positions;
@@ -747,7 +738,6 @@ export function mountAmbient({reducedMotion=matchMedia('(prefers-reduced-motion:
   window.addEventListener('pointermove',pointer,{passive:true});window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',resize,{passive:true});
   window.addEventListener('pointerout',hidePointer,{passive:true});window.addEventListener('blur',hidePointer);
   document.addEventListener('visibilitychange',resume);document.addEventListener('portfolio:pagechange',onPageChange);reducedMotion.addEventListener('change',resume);
-  document.addEventListener('skychange',resume);
   resize();resume();
-  return()=>{document.removeEventListener('skychange',resume);cancelAnimationFrame(frameId);window.removeEventListener('pointermove',pointer);window.removeEventListener('pointerout',hidePointer);window.removeEventListener('blur',hidePointer);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resume);document.removeEventListener('portfolio:pagechange',onPageChange);reducedMotion.removeEventListener('change',resume);field.remove();aura.remove();delete document.documentElement.dataset.cursorActive;};
+  return()=>{cancelAnimationFrame(frameId);window.removeEventListener('pointermove',pointer);window.removeEventListener('pointerout',hidePointer);window.removeEventListener('blur',hidePointer);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resume);document.removeEventListener('portfolio:pagechange',onPageChange);reducedMotion.removeEventListener('change',resume);field.remove();aura.remove();delete document.documentElement.dataset.cursorActive;};
 }

@@ -145,7 +145,7 @@ export async function exportBlog({root, output, posts, renderHead}) {
 `;
     await writeFile(resolve(outputRoot, `.${path}`), html, 'utf8');
     articlePaths.push(path);
-    cards.push(`<article class="blog-card"><div class="blog-card-meta"><span>${escapeHTML(post.category.toUpperCase())}</span><time datetime="${escapeHTML(date)}">${escapeHTML(dateLabel(date))}</time></div><h2><a href="${path}">${escapeHTML(post.title)}</a></h2><p>${escapeHTML(description)}</p><div class="blog-card-footer"><span>${readingMinutes(post.body)} MIN READ</span><a href="${path}" aria-label="Read ${escapeHTML(post.title)}">&#8599;</a></div></article>`);
+    cards.push(`<article class="blog-card"><div class="blog-card-body"><h2><a href="${path}">${escapeHTML(post.title)}</a></h2><p>${escapeHTML(description)}</p></div><div class="blog-card-side"><span class="blog-card-meta-line"><time datetime="${escapeHTML(date)}">${escapeHTML(dateLabel(date))}</time> · ${readingMinutes(post.body)} min read</span><span class="blog-card-arrow" aria-hidden="true">&#8599;</span></div></article>`);
   }
   return {articlePaths, postsMarkup: cards.join('\n')};
 }

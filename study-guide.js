@@ -2,14 +2,14 @@ import { createPageLifecycle } from './page-lifecycle.js';
 import { mountStudyGuideReader } from './study-guide-reader.js';
 
 const TOPIC_ORDER = [
-  'DLP',
-  'Retention',
-  'Endpoint DLP',
-  'Roles',
+  'Information Protection',
   'Sensitive Info Types',
-  'Auditing',
-  'Compliance',
-  'Case Study',
+  'DLP',
+  'Endpoint DLP',
+  'Retention',
+  'Insider Risk & AI',
+  'Auditing & eDiscovery',
+  'Roles & Case Study',
 ];
 
 function createNode(tag, className, text) {
@@ -114,8 +114,54 @@ export function mountStudyGuidePage() {
   const checked = new Map(); // id -> boolean (whether answer has been checked)
   const correctness = new Map(); // id -> boolean
 
-  const storageKey = 'evan-study-sc401-quiz-v1';
+  const storageKey = 'evan-study-sc401-quiz-v2';
   let retryIds = null;
+
+  const TAB_IDS = ['overview', 'study', 'practice'];
+  function activateTab(tabId, { focusTab = false, updateHash = true } = {}) {
+    const targetId = TAB_IDS.includes(tabId) ? tabId : 'overview';
+    for (const id of TAB_IDS) {
+      const btn = $(`#tab-${id}`);
+      const panel = $(`#${id}`);
+      const selected = id === targetId;
+      if (btn) {
+        btn.classList.toggle('is-active', selected);
+        btn.setAttribute('aria-selected', String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+        if (selected && focusTab) btn.focus({ preventScroll: true });
+      }
+      if (panel) panel.hidden = !selected;
+    }
+    if (updateHash && location.hash !== `#${targetId}`) {
+      history.replaceState(history.state, '', targetId === 'overview' ? location.pathname + location.search : `#${targetId}`);
+    }
+  }
+
+  for (const id of TAB_IDS) {
+    const btn = $(`#tab-${id}`);
+    if (!btn) continue;
+    on(btn, 'click', () => activateTab(id));
+    on(btn, 'keydown', event => {
+      const idx = TAB_IDS.indexOf(id);
+      let next;
+      if (event.key === 'ArrowRight') next = TAB_IDS[(idx + 1) % TAB_IDS.length];
+      else if (event.key === 'ArrowLeft') next = TAB_IDS[(idx - 1 + TAB_IDS.length) % TAB_IDS.length];
+      else if (event.key === 'Home') next = TAB_IDS[0];
+      else if (event.key === 'End') next = TAB_IDS[TAB_IDS.length - 1];
+      if (!next) return;
+      event.preventDefault();
+      activateTab(next, { focusTab: true });
+    });
+  }
+  for (const switchBtn of document.querySelectorAll('[data-switch-tab]')) {
+    on(switchBtn, 'click', () => {
+      activateTab(switchBtn.dataset.switchTab);
+      const tabBar = $('.study-tabs');
+      if (tabBar) tabBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  const initialHash = location.hash.replace(/^#/, '');
+  activateTab(TAB_IDS.includes(initialHash) ? initialHash : 'overview', { updateHash: false });
 
   function saveProgress() {
     if (!allQuestions.length || !lifecycle.active) return;
@@ -570,11 +616,14 @@ export function mountStudyGuidePage() {
       async onPractice(topic) {
         await quizTask;
         if (!lifecycle.active) return;
+        activateTab('practice');
         if (allQuestions.some(q => q.topic === topic)) setActiveTopic(topic);
         const practice = $('#practice');
-        practice.tabIndex = -1;
-        practice.focus({preventScroll: true});
-        practice.scrollIntoView({block: 'start'});
+        if (practice) {
+          practice.tabIndex = -1;
+          practice.focus({ preventScroll: true });
+          practice.scrollIntoView({ block: 'start' });
+        }
       },
     })
       .catch(() => {

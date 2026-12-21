@@ -9,14 +9,12 @@ import { mountTerminalArcade } from './terminal-game.js';
 import { terminalHelp } from './terminal-help.js';
 import { mountCyberChallenge } from './cyber-challenge.js';
 
-import { mountUniverse } from './universe.js';
 import { countVisit, mountCode } from './discovery.js';
 import { createPageLifecycle } from './page-lifecycle.js';
 
 export function mountPortfolioPage() {
 const lifecycle = createPageLifecycle();
 const {one: $, all: $$, on, own, timeout: later, request} = lifecycle;
-mountUniverse(lifecycle);
 countVisit(lifecycle);
 mountCode($('#open-source'),lifecycle);
 const charts = $('#personal-chart, #career-chart')
@@ -127,23 +125,34 @@ function notify(message) {
   toast.classList.add('show');
   toastTimer = later(() => toast.classList.remove('show'), 3200);
 }
-for (const link of document.querySelectorAll('.hero-socials [data-profile="email"], .footer-email-link')) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'copy-email';
-  button.title = 'Copy email';
-  button.setAttribute('aria-label', 'Copy email');
-  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg><span>Copy email</span>';
-  link.after(button);
-  on(button, 'click', async () => {
+function copyTextFallback(text) {
+  const input = document.createElement('textarea');
+  input.value = text;
+  input.setAttribute('readonly', '');
+  input.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+  document.body.append(input);
+  input.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  input.remove();
+  return ok;
+}
+for (const link of document.querySelectorAll('[data-profile="email"]')) {
+  on(link, 'click', async event => {
+    event.preventDefault();
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(profile.email);
-      if (lifecycle.active) notify('Email copied.');
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(profile.email);
+        copied = true;
+      }
     } catch {
-      if (!lifecycle.active) return;
-      notify(profile.email);
-      getSelection()?.selectAllChildren($('#toast'));
+      copied = false;
     }
+    if (!copied) copied = copyTextFallback(profile.email);
+    if (!lifecycle.active) return;
+    notify(copied ? 'Email copied!' : profile.email);
+    if (!copied) getSelection()?.selectAllChildren($('#toast'));
   });
 }
 

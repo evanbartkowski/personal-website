@@ -45,7 +45,7 @@ const milestones = [
  ['Mar 2025','Credential','Security+','I earned CompTIA Security+ on March 22, followed by CySA+ and CSAP in June.',documents],
  ['2025','Study','UMBC degree','I completed my B.S. in Computer Science, focusing on artificial intelligence and machine learning.',education],
  ['Jul 2025','Credential','Cloud Architect',proof.cloud[0],documents],
- ['Aug 2025','Work','CyberMaxx','I joined CyberMaxx as a Cybersecurity Operations Implementation Engineer.',work],
+ ['Aug 2025','Work','CyberMaxx','I joined CyberMaxx as a Cybersecurity Operations Implementation Engineer.','#background'],
  ['Oct 2025','Credential','Network+','I earned my CompTIA Network+ certification.',documents],
  ['Sep 2026','Project','Starlight Fishing','I created the public repository for my browser fishing game on September 25.',projects+'#starlight'],
  ['Dec 2026','Credential','Microsoft','I earned the Information Security Administrator Associate credential on December 20.',documents],
@@ -192,20 +192,21 @@ function journey(host,lifecycle) {
     control.onclick=()=>{
       const buttons=[...track.querySelectorAll('button')];
       const index=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
-      buttons[(index+direction+buttons.length)%buttons.length].click();
+      const targetIndex = index === -1 ? (direction < 0 ? buttons.length - 1 : 0) : (index + direction + buttons.length) % buttons.length;
+      buttons[targetIndex].click();
     };
   }
+  const placeholder = node('p','orbit-placeholder','Select a milestone on the timeline to inspect details.');
+  detail.append(placeholder);
   viewport.append(arc);
   host.append(legend,viewport,detail,prev,next);
   // Only animate the arc while it can actually be seen.
   let visible=false;
-  const sync=()=>host.classList.toggle('in-view',visible&&!document.hidden&&!document.body.classList.contains('sky-open'));
+  const sync=()=>host.classList.toggle('in-view',visible&&!document.hidden);
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()});
   observer.observe(viewport);
   lifecycle.cleanup(()=>observer.disconnect());
   lifecycle.on(document,'visibilitychange',sync);
-  lifecycle.on(document,'skychange',sync);
-  track.children[8].firstChild.click();
   track.onclick=e=>showSelection(host,e);
 }
 export function mountAtlas(lifecycle) {

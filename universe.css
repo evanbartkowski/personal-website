@@ -1,6 +1,6 @@
 /* Engraved chart lines sit underneath the interactive stars. */
 body .atlas-section {padding:clamp(52px,7vw,108px) 0;scroll-margin-top:18px;min-width:0}
-body #journey {margin-top:60px;border-top:1px solid var(--rule)}
+body #journey {margin-top:44px;border-top:1px solid var(--rule);padding-block:clamp(38px,5vw,68px) clamp(28px,3.5vw,48px)}
 .atlas-head {display:flex;gap:16px 32px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:32px}
 body .atlas-head h2 {font:370 clamp(43px,5vw,80px)/1.06 var(--serif);color:var(--paper);letter-spacing:-.026em}
 .atlas-head p {color:var(--prose);font:400 16px/1.55 var(--sans)}
@@ -49,12 +49,12 @@ body .milestone {position:absolute;top:var(--altitude);left:0;translate:0 -50%;w
 .milestone small,.milestone span {display:block;position:absolute;width:100%;left:0}
 .milestone small {bottom:calc(50% + 29px);color:var(--tint);font-size:13px;white-space:nowrap}
 .milestone span {top:calc(50% + 29px)}
-.orbit-detail {min-height:208px;padding-right:116px}
+.orbit-detail {min-height:92px;padding-right:116px;display:flex;flex-direction:column;justify-content:center}
+.orbit-placeholder {margin:0;color:var(--faint);font:400 15px/1.6 var(--sans)}
 .orbit-prev,.orbit-next {position:absolute;top:370px;right:54px;border-radius:50%;width:44px;height:44px;font:24px var(--sans);color:var(--ice);background:#0009;border:1px solid var(--rule)}
 .orbit-next {right:0}
 .orbit-prev:hover,.orbit-next:hover {border-color:currentColor}
 .orbit-window {overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--ice) transparent}
-body .experience-index {flex-wrap:wrap}
 @media(max-width:1000px){
   #personal-chart {grid-template-columns:1fr}
   .sky-index {margin-top:0;border-top:none}
@@ -75,35 +75,12 @@ body .experience-index {flex-wrap:wrap}
   .orbit-prev,.orbit-next {top:auto;bottom:0}
   .orbit-detail .sky-copy a {max-width:calc(100% - 104px)}
   .orbit-detail {display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
-  .orbit-detail p {min-height:74px}
-  body .experience-index {gap:7px 16px}
-  body .experience-index a {font-size:13px}
-  body .experience-index a span {display:none}
+  .orbit-detail p {min-height:0}
 }
 @media(max-width:365px){
   .sky-legend {font-size:13px}
   .sky-index button {font-size:12px}
 }
-
-
-.sky-access {display:flex;align-items:center;gap:clamp(14px,2vw,36px);justify-self:start}
-body .sky-enter,.leave-sky {display:inline-flex;align-items:center;gap:10px;font:500 14px var(--sans);color:var(--prose);background:none;border:none;white-space:nowrap;min-height:42px;padding:0 4px}
-body .sky-enter:hover,.leave-sky:hover {color:white}
-.sky-open {overflow:hidden;overscroll-behavior:none}
-body.sky-open > :is(header,nav,main,footer,.scroll-progress,.pointer-aura,.vista) {opacity:0!important;transition:opacity .4s}
-body.sky-open .ambient-field {z-index:130;background-color:#000;animation:sky-fade .55s ease-out}
-@keyframes sky-fade {from {opacity:0}}
-body.sky-open .ambient-field canvas {opacity:.93}
-.observatory:not([hidden]) {display:block;position:fixed;inset:0;z-index:140;overflow:hidden;touch-action:none}
-.leave-sky {position:absolute;top:max(20px,env(safe-area-inset-top));right:4vw;gap:16px;color:#f3f6ff;text-shadow:0 1px 5px #030819;background:#03081999;padding:2px 18px;border-radius:4px}
-.leave-sky span {font:400 25px var(--sans)}
-.north-star {--tint:#fbe7a0;position:absolute;top:26%;left:22%;width:44px;height:44px;border:none;background:none}
-.north-star .spark {scale:.7}
-.north-star:hover .spark {scale:1.1}
-.sky-whisper:not(:empty) {position:absolute;bottom:9%;width:100%;text-align:center;padding:20px;color:white;font:italic 400 clamp(21px,3vw,36px) var(--serif);background:linear-gradient(transparent,#0006,transparent);text-shadow:0 1px 10px #000;animation:chart-in .7s}
-@media(max-width:1070px){.sky-enter span {display:none}}
-@media(max-width:760px){.sky-access {gap:10px}.sky-enter {padding:0!important;width:36px;justify-content:center}}
-@media(max-width:360px){.sky-access {gap:4px}body .site-header .brand {width:46px}body .site-header .header-actions > :is(.header-mute,.settings-launch,.menu-toggle){width:33px}}
 
 
 body #lost {position:relative;min-height:calc(100svh - var(--mast));display:flex;align-items:center;padding-block:45px 100px}

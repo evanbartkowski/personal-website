@@ -1,414 +1,1357 @@
 [
   {
-    "id": 56,
-    "topic": "Retention",
-    "type": "yesno",
-    "question": "Site4 has two retention policies:\n- Site4RetentionPolicy1: Delete items older than 2 years (based on when items were created)\n- Site4RetentionPolicy2: Retain items for 4 years (based on when items were created), then Do nothing\n\nFile created on January 1, 2025.\n\nStatements:",
-    "statements": [
-      "If a user creates a file in Site4 on January 1, 2025, users will be able to access the file on January 15, 2027.",
-      "If a user deletes a file from Site4 that was created on January 1, 2025, an administrative user will be able to recover the file on April 15, 2027.",
-      "If a user deletes a file from Site4 that was created on January 1, 2025, an administrative user will be able to recover the file on April 15, 2030."
-    ],
-    "correct": ["Yes", "Yes", "No"],
-    "explanation": "Longest retention (4 years) applies. Content is recoverable until ~January 2029. After that, recovery is no longer guaranteed."
-  },
-  {
-    "id": 49,
-    "topic": "DLP",
-    "type": "yesno",
-    "question": "Site1 contains:\n- File1.txt (2 IP addresses)\n- File2.docx (6 IP addresses)\n- File3.dst (4 IP addresses)\n\nDLP1 rules:\n- Rule1: 1+ IP addresses → Tip1 (Priority 0)\n- Rule2: 2+ IP addresses → Tip2 (Priority 1)\n- Rule3: 6+ IP addresses → Tip3 (Priority 2)\n\nStatements:",
-    "statements": [
-      "File1.txt has the Tip1 policy tip.",
-      "File2.docx has the Tip3 policy tip.",
-      "File3.dst has the Tip2 policy tip."
-    ],
-    "correct": ["Yes", "No", "No"],
-    "explanation": "Priority 0 is the highest. The highest-priority matching rule determines which tip is shown."
-  },
-  {
-    "id": 46,
-    "topic": "DLP",
+    "id": 1,
+    "topic": "Information Protection",
     "type": "multiplechoice",
-    "question": "You need to review the potential impact of enabling a DLP policy without applying the actions. What should you do?",
+    "question": "A security team defines sensitivity labels ordered as Public (0), General (1), Confidential (2), and Highly Confidential (3). Users frequently try to change a document from Highly Confidential to General. Which label policy setting forces them to document a reason before downgrading?",
     "options": [
-      "A. Enable the policy and then review the alerts",
-      "B. Edit the policy, remove all the actions in DLP rule 1, and select “I’d like to test it out first.”",
-      "C. Enable the policy in Enforce mode",
-      "D. Create a new policy with no rules"
+      "A. Set the label priority order in reverse so Public has priority 3",
+      "B. Require users to provide a justification to remove a label or lower its classification",
+      "C. Disable content marking on the General label",
+      "D. Enable mandatory labeling in the label policy"
     ],
     "correct": "B",
-    "explanation": "Test mode with actions removed allows you to see what would have matched without blocking or notifying users."
+    "explanation": "Higher priority numbers indicate higher sensitivity in Microsoft Purview. Enabling justification for removing or lowering a label prompts users whenever they move to a lower-numbered label."
   },
   {
-    "id": 45,
-    "topic": "DLP",
+    "id": 2,
+    "topic": "Information Protection",
     "type": "multiplechoice",
-    "question": "You need to ensure that when a document matches all the rules, users will see Tip 2. What should you change?",
+    "question": "Which statement accurately describes how Microsoft Purview sublabel inheritance works when you publish sensitivity labels to Microsoft 365 Apps?",
     "options": [
-      "A. Change the priority of Rule2",
-      "B. Change the priority of Rule1",
-      "C. Enable stop processing on Rule1",
-      "D. Enable “If there’s a match for this rule, stop processing additional DLP policies and rules” for Rule3"
+      "A. Users can apply either the parent label or a sublabel simultaneously to stack encryption.",
+      "B. Publishing a sublabel automatically publishes its parent label even if the parent is not selected in the policy.",
+      "C. Parent labels automatically inherit the strongest encryption settings of their child sublabels.",
+      "D. Parent labels act as grouping headers and cannot be applied directly when sublabels exist; users select a specific sublabel."
     ],
     "correct": "D",
-    "explanation": "Stop processing on the higher-priority rule prevents lower-priority rules from overriding the desired tip."
+    "explanation": "When a parent label contains sublabels, it serves only as a container in the labeling UI. Users pick a sublabel, and both the parent and desired sublabels must be included in the publishing policy."
   },
   {
-    "id": 44,
-    "topic": "Endpoint DLP",
+    "id": 3,
+    "topic": "Information Protection",
     "type": "multiplechoice",
-    "question": "Identify which Endpoint DLP activities can be audited vs restricted:",
+    "question": "You publish a new sensitivity label named \"Board Confidential\" to the executive Microsoft 365 group. An executive reports it does not appear in Word for the web 30 minutes later. What is the most likely reason?",
     "options": [
-      "Print a protected document → Can be audited only",
-      "Create a document in a monitored location → Can be restricted only",
-      "Copy a protected document to USB removable media → Can be audited and restricted"
-    ],
-    "correct": "All of the above",
-    "explanation": "These are the standard supported actions for Endpoint DLP."
-  },
-  {
-    "id": 42,
-    "topic": "Endpoint DLP",
-    "type": "multiplechoice",
-    "question": "You have a Microsoft 365 E5 tenant that has devices onboarded to Microsoft Defender for Endpoint:\n- Device1: Windows 11\n- Device2: iOS\n- Device3: macOS\n\nWhich devices support Endpoint DLP?",
-    "options": [
-      "A. Device1 only",
-      "B. Device1 and Device2 only",
-      "C. Device1 and Device3 only",
-      "D. Device1, Device2, and Device3"
-    ],
-    "correct": "D",
-    "explanation": "Windows 11, iOS, and macOS devices onboarded to Microsoft Defender for Endpoint support Endpoint DLP."
-  },
-  {
-    "id": 41,
-    "topic": "Endpoint DLP",
-    "type": "multiplechoice",
-    "question": "Which devices can you apply Endpoint DLP settings to?\n- Device1: Onboarded to Microsoft Purview\n- Device2: Onboarded to Microsoft Defender for Endpoint\n- Device3: Enrolled in Intune only\n- Device4: Not Entra joined",
-    "options": ["Device1 only", "Device1 and Device2 only", "Device1, Device2, and Device3", "All devices"],
-    "correct": "Device1 and Device2 only",
-    "explanation": "Endpoint DLP requires devices to be onboarded to Microsoft Defender for Endpoint or Microsoft Purview."
-  },
-  {
-    "id": 38,
-    "topic": "Endpoint DLP",
-    "type": "multiselect",
-    "partial": true,
-    "question": "You experience intermittent cloud upload issues with Endpoint DLP. Which two configurations are possible causes?",
-    "options": [
-      "The unallowed browsers in the Microsoft 365 Endpoint DLP settings are NOT configured.",
-      "There are file path exclusions in the Microsoft 365 Endpoint DLP settings.",
-      "The device is joined to Microsoft Entra ID.",
-      "The device is running Windows 11."
-    ],
-    "correct": [
-      "The unallowed browsers in the Microsoft 365 Endpoint DLP settings are NOT configured.",
-      "There are file path exclusions in the Microsoft 365 Endpoint DLP settings."
-    ],
-    "explanation": "Missing unallowed browser configurations or file path exclusions in Endpoint DLP settings can allow or inconsistently apply cloud upload restrictions."
-  },
-  {
-    "id": 39,
-    "topic": "Retention",
-    "type": "multiplechoice",
-    "question": "A file has three retention labels applied:\n- Label1: 5 years → Delete\n- Label2: 7 years → Delete\n- Label3: 10 years → Do nothing\n\nHow long will the file be retained?",
-    "options": [
-      "5 years",
-      "7 years",
-      "10 years",
-      "Until the file is deleted manually"
-    ],
-    "correct": "Until the file is deleted manually",
-    "explanation": "The longest retention wins. “Do nothing” means the item stays until manually deleted."
-  },
-  {
-    "id": 47,
-    "topic": "Retention",
-    "type": "multiplechoice",
-    "question": "You need to ensure that when a user sends a message containing a cloud attachment, a retention label is applied to the cloud attachment by using an auto-labeling policy.\nHow should you configure the retention label to start the retention period, and to which locations should you apply the auto-labeling policy?",
-    "options": [
-      "Start based on: Labeled; Locations: Microsoft 365 Group mailboxes & sites, OneDrive accounts, and SharePoint classic and communication sites",
-      "Start based on: Created; Locations: Exchange email mailboxes only",
-      "Start based on: Last modified; Locations: Teams chat and channel messages only",
-      "Start based on: Labeled; Locations: Exchange public folders only"
-    ],
-    "correct": "Start based on: Labeled; Locations: Microsoft 365 Group mailboxes & sites, OneDrive accounts, and SharePoint classic and communication sites",
-    "explanation": "Auto-labeling cloud attachments requires starting the retention period based on when items were labeled and targeting M365 Group mailboxes & sites, OneDrive, and SharePoint sites (or the equivalent Exchange + Teams option)."
-  },
-  {
-    "id": 48,
-    "topic": "Retention",
-    "type": "multiplechoice",
-    "partial": true,
-    "question": "Partial Exhibit: An auto-labeling policy applies the Retention1 label based on sensitive info types (such as IP addresses or SWIFT codes). What determines which files receive the Retention1 label?",
-    "options": [
-      "Instance count thresholds configured in the auto-labeling policy exhibit rules",
-      "File creation timestamp only, regardless of content",
-      "Alphabetical order of the SharePoint document library",
-      "Whether the user holds a Global Reader role"
-    ],
-    "correct": "Instance count thresholds configured in the auto-labeling policy exhibit rules",
-    "explanation": "Partial reconstruction note: which specific files get the Retention1 label applied depends on the exact sensitive info type instance count thresholds shown in the exhibit."
-  },
-  {
-    "id": 37,
-    "topic": "Roles",
-    "type": "multiplechoice",
-    "question": "Least privilege assignment:\n- Create and manage DLP policies\n- Review classified content by using Content explorer",
-    "options": [
-      "User1 (Information Protection Administrator) for both",
-      "User1 for DLP policies, User3 (Investigator) for Content explorer",
-      "User3 for both",
-      "User2 (Analyst) for both"
-    ],
-    "correct": "User1 for DLP policies, User3 (Investigator) for Content explorer",
-    "explanation": "Information Protection Administrator can manage DLP. Investigator can use Content explorer."
-  },
-  {
-    "id": 59,
-    "topic": "Roles",
-    "type": "multiplechoice",
-    "question": "Case Study: You need to meet the technical requirements for the creation of the sensitivity labels.\nTo which user or users must you assign the Information Protection Admin role group?",
-    "options": [
-      "A. Admin1 only",
-      "B. Admin2 and Admin4 only",
-      "C. Admin1 and Admin5 only",
-      "D. All administrators"
+      "A. Sensitivity labels cannot be used in Word for the web without an Intune compliance policy.",
+      "B. Sensitivity labels only appear after a manual SharePoint search crawl completes.",
+      "C. New and updated sensitivity label policies can take up to 24 hours to replicate to all clients and services.",
+      "D. The user must install the legacy Azure Information Protection unified labeling add-in."
     ],
     "correct": "C",
-    "explanation": "Assigning the Information Protection Admin role group to Admin1 and Admin5 only follows least privilege while enabling sensitivity label creation."
+    "explanation": "Microsoft documents up to 24 hours for sensitivity label policy changes to propagate across Office apps and Microsoft 365 web services."
+  },
+  {
+    "id": 4,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "Your organization wants encrypted Word and Excel files shared externally to stay readable only for 30 days after access is granted, with offline access blocked after 3 days. Where do you configure these controls?",
+    "options": [
+      "A. In an Exchange Online mail flow rule that strips attachments after 30 days",
+      "B. Inside a Microsoft Purview Data Lifecycle retention label set to 30 days",
+      "C. In a SharePoint Online external sharing expiration policy inside the SharePoint admin center",
+      "D. On the sensitivity label encryption settings (Assign permissions now -> User access expiration and Allow offline access)"
+    ],
+    "correct": "D",
+    "explanation": "Sensitivity label encryption (powered by Azure RMS) embeds user access expiration and offline access intervals directly into the protected file so they travel wherever the file goes."
+  },
+  {
+    "id": 5,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "A healthcare company needs a sensitivity label that applies a header watermark to emails and documents without encrypting them, while still allowing users to specify custom permissions if they send a file outside the tenant. Which encryption option should you configure?",
+    "options": [
+      "A. Configure dynamic watermarking without encryption",
+      "B. Apply the label exclusively as a container label for Teams and SharePoint sites",
+      "C. Assign permissions now with Do Not Forward disabled",
+      "D. Let users assign permissions when they apply the label (User-defined permissions)"
+    ],
+    "correct": "D",
+    "explanation": "User-defined permissions let end users apply custom rights (such as Do Not Forward in Outlook or custom Word/Excel permissions) when applying the label rather than locking fixed rights for every item."
+  },
+  {
+    "id": 6,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "A financial firm wants to prevent external guests from sharing links to Confidential SharePoint sites, and block unmanaged laptops from downloading files from those sites. Which label scope must be enabled first?",
+    "options": [
+      "A. Meetings and Teams chats only",
+      "B. Schematized data assets only",
+      "C. Items (Files & emails) only",
+      "D. Groups & sites (requires enabling sensitivity labels for containers in Microsoft Entra ID / SharePoint)"
+    ],
+    "correct": "D",
+    "explanation": "Container-level controls (external sharing, privacy, and unmanaged device Conditional Access context) require the Groups & sites label scope and tenant-level enablement."
+  },
+  {
+    "id": 7,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "You enable dynamic watermarking on a \"Top Secret\" sensitivity label. Which Office capability requires this encryption setting to display the recipient’s email address diagonally across the page?",
+    "options": [
+      "A. An Exchange Online transport rule applying HTML disclaimers",
+      "B. Sensitivity label encryption configured with \"Assign permissions now\" (fixed permissions) and a supported Microsoft 365 E5 / Purview license",
+      "C. Microsoft Defender for Endpoint browser isolation",
+      "D. A classic content marking watermark using static text variables only"
+    ],
+    "correct": "B",
+    "explanation": "Dynamic watermarking displays the viewing user’s identity over protected Office documents and requires fixed (\"Assign permissions now\") encryption plus E5-level Information Protection licensing."
+  },
+  {
+    "id": 8,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "Which statement best compares client-side auto-labeling with service-side auto-labeling for Microsoft 365 files?",
+    "options": [
+      "A. Client-side labeling automatically labels existing files sitting untouched in SharePoint libraries.",
+      "B. Client-side labeling requires Microsoft 365 E3 while service-side labeling works without any license.",
+      "C. Service-side labeling overrides manual labels that have a higher priority number.",
+      "D. Client-side labeling runs as the user edits in Office apps and shows a recommendation or applies immediately; service-side labeling scans content at rest in SharePoint, OneDrive, and Exchange in transit via simulation mode."
+    ],
+    "correct": "D",
+    "explanation": "Client-side auto-labeling evaluates open files in Office apps in real time. Service-side auto-labeling policies scan data at rest in SharePoint/OneDrive and email in transit, starting in Simulation mode."
+  },
+  {
+    "id": 9,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "A user manually applies \"Highly Confidential\" (priority 3) to a document containing credit card numbers. Later, a service-side auto-labeling policy matches the same file and wants to apply \"Confidential\" (priority 2). What happens?",
+    "options": [
+      "A. The existing \"Highly Confidential\" label stays applied because service-side auto-labeling never overwrites a manual label or a higher-priority label.",
+      "B. Both labels remain attached and the strictest encryption settings merge.",
+      "C. The auto-labeling policy replaces it with \"Confidential\" after simulation completes.",
+      "D. The file is quarantined until a Compliance Administrator approves the downgrade."
+    ],
+    "correct": "A",
+    "explanation": "Service-side auto-labeling respects manual labels and will never downgrade a higher-priority label. It can only overwrite a lower-priority automatically applied label."
+  },
+  {
+    "id": 10,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "You need to apply a sensitivity label by default to every new Word document created by Finance users, and allow them to change it only if they provide a written justification. Which configuration achieves this?",
+    "options": [
+      "A. Publish a label policy scoped to the Finance group, set a default label for documents, and enable justification for lowering/removing labels.",
+      "B. Configure a retention policy that stamps the Finance site default metadata column.",
+      "C. Create a service-side auto-labeling policy with no conditions and turn on Enforce mode immediately.",
+      "D. Enable mandatory labeling in Exchange Online transport rules."
+    ],
+    "correct": "A",
+    "explanation": "Default labels for documents are configured in the sensitivity label publishing policy scoped to specific users or groups; combining that with justification covers downgrades."
+  },
+  {
+    "id": 11,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "An organization must ensure encrypted PDFs and Office files on an on-premises SMB file server are automatically classified and labeled overnight. Which Microsoft Purview component performs this task?",
+    "options": [
+      "A. Data Loss Prevention policy tips for SharePoint Online",
+      "B. Microsoft Defender for Endpoint device onboarding package",
+      "C. Microsoft Purview eDiscovery Hold policy",
+      "D. Microsoft Purview Information Protection scanner (deployed on a Windows Server)"
+    ],
+    "correct": "D",
+    "explanation": "The Information Protection scanner crawls on-premises Windows file shares and SharePoint Server libraries to discover, classify, and label files using Purview labels."
+  },
+  {
+    "id": 12,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "Before deploying the Microsoft Purview Information Protection scanner in Enforce mode to inspect already-encrypted files on a file share, which PowerShell cmdlet grants the scanner account decryption access?",
+    "options": [
+      "A. Set-RetentionCompliancePolicy -RestrictiveRetention $true",
+      "B. New-ComplianceSearchAction -Export",
+      "C. Add-AIPServiceSuperUser",
+      "D. Set-Mailbox -AuditEnabled $true"
+    ],
+    "correct": "C",
+    "explanation": "The scanner service account needs super-user rights (configured via Add-AIPServiceSuperUser) to decrypt and re-evaluate protected documents during inspection."
+  },
+  {
+    "id": 13,
+    "topic": "Information Protection",
+    "type": "multiplechoice",
+    "question": "A SharePoint document library has \"Default sensitivity label\" configured on the library itself for \"Internal\" (priority 1). A user uploads an unlabeled file directly to the library. What happens?",
+    "options": [
+      "A. The library default label overrides even manually applied \"Highly Confidential\" labels.",
+      "B. The uploaded file automatically receives the \"Internal\" label on upload (if unencrypted and not already labeled with a higher-priority label).",
+      "C. The upload fails unless the user selects a label in Word desktop first.",
+      "D. The file remains unlabeled until a weekly auto-labeling crawl runs."
+    ],
+    "correct": "B",
+    "explanation": "SharePoint default library sensitivity labels automatically apply to new or edited unlabeled/unencrypted files (and supported Office files) without overwriting higher-priority labels."
+  },
+  {
+    "id": 14,
+    "topic": "Information Protection",
+    "type": "multiselect",
+    "question": "Which two Microsoft 365 features rely on enabling sensitivity labels for Microsoft 365 containers (Groups & sites)?",
+    "options": [
+      "Applying Conditional Access authentication context when users access a labeled SharePoint site from an unmanaged device",
+      "Automatically encrypting individual Word documents uploaded to a OneDrive folder",
+      "Controlling external guest sharing settings on SharePoint sites based on the applied label",
+      "Preventing USB copying of local text files on Windows 11 endpoints"
+    ],
+    "correct": [
+      "Applying Conditional Access authentication context when users access a labeled SharePoint site from an unmanaged device",
+      "Controlling external guest sharing settings on SharePoint sites based on the applied label"
+    ],
+    "explanation": "Container labels govern site/group privacy, external sharing, and Conditional Access access controls for unmanaged devices—they do not directly encrypt individual files inside the site."
+  },
+  {
+    "id": 15,
+    "topic": "Information Protection",
+    "type": "yesno",
+    "question": "Evaluate the following statements about sensitivity labels applied to Microsoft Teams meetings:",
+    "statements": [
+      "A sensitivity label scoped to Meetings can restrict who can bypass the lobby and who can present.",
+      "Applying a meeting label retroactively encrypts existing unrelated SharePoint libraries in the same team.",
+      "Meeting organizers with the published label can change the label before the meeting starts."
+    ],
+    "correct": [
+      "Yes",
+      "No",
+      "Yes"
+    ],
+    "explanation": "Teams meeting labels (requiring Teams Premium or E5-level features depending on specific protections like watermarking) can control lobby bypass, recording, and copy/paste protection for chat, and apply to meeting invites—not retroactively remove chat messages sent in unrelated channels."
+  },
+  {
+    "id": 16,
+    "topic": "Information Protection",
+    "type": "yesno",
+    "question": "Does enabling \"Co-authoring for files with sensitivity labels\" in Microsoft Purview allow multiple users to edit an encrypted Word document simultaneously in Microsoft 365 web and desktop apps?",
+    "correct": "Yes",
+    "explanation": "Enabling co-authoring for files with sensitivity labels unlocks real-time collaborative editing and AutoSave for encrypted Office documents in SharePoint and OneDrive."
+  },
+  {
+    "id": 17,
+    "topic": "Sensitive Info Types",
+    "type": "multiplechoice",
+    "question": "You need to build a custom sensitive information type (SIT) to match internal project codes that start with \"pjt\", followed by exactly six digits, and end with \"act\" (for example, pjt482910act). Which regular expression matches this format?",
+    "options": [
+      "A. pjt\\d{1,5}act",
+      "B. pjt[0-9]*act",
+      "C. pjt\\d{6}act",
+      "D. ^pjt[A-Z]{6}act$"
+    ],
+    "correct": "C",
+    "explanation": "The token \\d{6} (equivalent to [0-9]{6}) matches exactly six consecutive digits between \"pjt\" and \"act\"."
   },
   {
     "id": 18,
-    "topic": "Roles",
-    "type": "multiplechoice",
-    "question": "What is the least-privilege role group required to download a message that triggered a DLP alert (false-positive message)?",
-    "options": [
-      "Data Investigator",
-      "Compliance Data Administrator",
-      "Security Reader",
-      "Global Reader"
-    ],
-    "correct": "Data Investigator",
-    "explanation": "Data Investigator provides the least-privilege permissions required to inspect and download items that triggered DLP alerts."
-  },
-  {
-    "id": 36,
     "topic": "Sensitive Info Types",
     "type": "multiplechoice",
-    "question": "Create a regex for a project code that starts with 'pjt', followed by six digits, and ends with 'act' (example: pjt123456act).",
+    "question": "An HR team wants to detect emails containing an employee’s exact full name paired with their specific SSN from a 200,000-row CSV database export, with near-zero false positives. Which classification method should you choose?",
     "options": [
-      "pjt[0-9]{6}act",
-      "pjt\\d{6}act",
-      "Both A and B",
-      "pjt[0-9]*act"
+      "A. Exact Data Match (EDM) based sensitive information type",
+      "B. A custom regex SIT matching any 9 digits",
+      "C. Built-in U.S. Social Security Number (SSN) SIT with low confidence",
+      "D. Document fingerprinting using a blank HR onboarding form"
     ],
-    "correct": "Both A and B",
-    "explanation": "Both \\d{6} and [0-9]{6} correctly match exactly six digits."
+    "correct": "A",
+    "explanation": "EDM hashes structured database rows so Purview matches only exact real combinations of fields (e.g., Name + SSN), dramatically eliminating false positives."
   },
   {
-    "id": 57,
+    "id": 19,
     "topic": "Sensitive Info Types",
     "type": "multiplechoice",
-    "question": "Case Study (Confidential documents with credit card numbers): What should you create first, and which detection method should you use?",
+    "question": "Which sequence correctly describes creating and deploying a custom trainable classifier in Microsoft Purview?",
     "options": [
-      "Create first: a sensitive info type; Detection method: sensitive info type (Credit Card Number)",
-      "Create first: a retention policy; Detection method: document fingerprint",
-      "Create first: a trainable classifier; Detection method: keyword dictionary",
-      "Create first: an insider risk policy; Detection method: Exact Data Match (EDM)"
+      "A. Upload seed content (positive/negative examples) -> Create & train -> Test accuracy against sample items -> Publish",
+      "B. Create blank template -> Fingerprint document -> Assign priority 0 -> Enable Simulation",
+      "C. Create EDM schema -> Upload CSV hash -> Run Test -> Publish",
+      "D. Publish -> Attach to a DLP policy -> Upload seed content -> Train"
     ],
-    "correct": "Create first: a sensitive info type; Detection method: sensitive info type (Credit Card Number)",
-    "explanation": "Create the sensitive info type first, then select the Credit Card Number sensitive info type as the detection method."
+    "correct": "A",
+    "explanation": "Custom trainable classifiers follow a Create (with positive and negative seed examples) -> Test (reviewing false positives/negatives) -> Publish lifecycle before policies can consume them."
   },
   {
-    "id": 23,
+    "id": 20,
     "topic": "Sensitive Info Types",
     "type": "multiplechoice",
-    "question": "What is the correct sequence of stages when creating and deploying a custom trainable classifier in Microsoft Purview?",
+    "question": "Your legal department uses a standardized Non-Disclosure Agreement (NDA) Word template with blank signature lines. You want to detect any filled-out copy traveling through Exchange Online or SharePoint. Which classification method is designed specifically for this?",
     "options": [
-      "Test → Create → Publish",
-      "Create → Test → Publish",
-      "Publish → Test → Create",
-      "Create → Publish → Test"
+      "A. Document fingerprinting",
+      "B. Microsoft Purview Audit (Premium) keyword query",
+      "C. Exact Data Match (EDM)",
+      "D. Built-in Trainable Classifier: Source Code"
     ],
-    "correct": "Create → Test → Publish",
-    "explanation": "A custom trainable classifier must be created with seed content, tested for accuracy, and then published for use in policies."
+    "correct": "A",
+    "explanation": "Document fingerprinting extracts the unique word pattern of a standard blank form so completed copies sharing that structure are flagged automatically."
+  },
+  {
+    "id": 21,
+    "topic": "Sensitive Info Types",
+    "type": "multiplechoice",
+    "question": "When configuring an Exact Data Match (EDM) sensitive information type, how is the sensitive source database file protected before leaving your environment?",
+    "options": [
+      "A. The file is emailed to a Microsoft Purview system mailbox for indexing.",
+      "B. Rows are converted to regular expressions inside the Purview portal UI.",
+      "C. The EDM Upload Agent cryptographically hashes the field values locally with salt before uploading only the hashes to Microsoft 365.",
+      "D. The plaintext CSV is uploaded to a public SharePoint document library encrypted with TLS only."
+    ],
+    "correct": "C",
+    "explanation": "Microsoft Purview EDM hashes values locally using the EDM Upload Agent (with a salt) so raw customer/employee records are never stored in clear text in the cloud."
   },
   {
     "id": 22,
     "topic": "Sensitive Info Types",
     "type": "multiplechoice",
-    "question": "Which PowerShell cmdlet grants super-user rights so the Microsoft Purview / Azure Information Protection (AIP) scanner can decrypt files during inspection?",
+    "question": "Which Purview portal tool shows the current indexed inventory of sensitive info types, trainable classifiers, and sensitivity labels across SharePoint, OneDrive, and Exchange—and which least-privilege role lets a reviewer actually preview those matched files?",
     "options": [
-      "Set-Mailbox -AuditEnabled $true",
-      "Add-AIPServiceSuperUser",
-      "Enable-AIPServiceSuperUserFeatureOnly",
-      "New-DlpCompliancePolicy"
+      "A. Audit log search, viewed with the Compliance Data Administrator role",
+      "B. Content Explorer, viewed with the Content Explorer Content Viewer role (included in Information Protection Investigator)",
+      "C. Content Explorer, viewed with the Global Reader role alone",
+      "D. Activity Explorer, viewed with the Information Protection Analyst role"
     ],
-    "correct": "Add-AIPServiceSuperUser",
-    "explanation": "Add-AIPServiceSuperUser assigns super-user permissions to the scanner service account so it can decrypt protected files for classification and labeling."
+    "correct": "B",
+    "explanation": "Content Explorer displays the current snapshot of classified items. Viewing individual item contents requires the Content Explorer Content Viewer role (not granted by Global Reader or Information Protection Administrator alone)."
+  },
+  {
+    "id": 23,
+    "topic": "Sensitive Info Types",
+    "type": "multiplechoice",
+    "question": "A security analyst needs to investigate who downgraded a \"Confidential\" sensitivity label or copied a sensitive file to a USB drive over the past 14 days. Which tool should they open?",
+    "options": [
+      "A. Retention disposition queue",
+      "B. Activity Explorer",
+      "C. Content Explorer",
+      "D. EDM Upload Agent status console"
+    ],
+    "correct": "B",
+    "explanation": "Activity Explorer records a 30-day trail of label changes, downgrades, removals, and Endpoint DLP file activities, whereas Content Explorer shows only where classified items currently reside."
+  },
+  {
+    "id": 24,
+    "topic": "Sensitive Info Types",
+    "type": "multiselect",
+    "question": "Which two statements accurately describe confidence levels (High, Medium, Low) in a built-in Sensitive Information Type (SIT)?",
+    "options": [
+      "High confidence requires the primary pattern match plus additional corroborating evidence (such as keywords, date proximity, or checksum validation).",
+      "Increasing the required confidence level in a DLP rule reduces false positives while risking more missed matches.",
+      "Low confidence ignores checksum checks and blocks users immediately without policy tips.",
+      "Confidence levels are available only for trainable classifiers and cannot be used with SITs."
+    ],
+    "correct": [
+      "High confidence requires the primary pattern match plus additional corroborating evidence (such as keywords, date proximity, or checksum validation).",
+      "Increasing the required confidence level in a DLP rule reduces false positives while risking more missed matches."
+    ],
+    "explanation": "SIT confidence tiers balance precision vs. recall by checking supporting evidence (like proximity keywords, formatting, and Luhn/checksum validation) within a character proximity window."
+  },
+  {
+    "id": 25,
+    "topic": "Sensitive Info Types",
+    "type": "yesno",
+    "question": "If you need to automatically classify custom software source code repositories where exact keywords and rigid regex patterns do not reliably capture unstructured code files, is a trainable classifier a better fit than a custom regex SIT?",
+    "correct": "Yes",
+    "explanation": "Trainable classifiers use machine learning to recognize unstructured categories such as source code, contracts, or resumes where fixed patterns produce high false positives."
   },
   {
     "id": 26,
     "topic": "Sensitive Info Types",
-    "type": "multiselect",
-    "partial": true,
-    "question": "Partial Exhibit: Which three core Microsoft Purview classification methods are used in content classification matching?",
-    "options": [
-      "Exact Data Match (EDM)",
-      "Sensitive info type",
-      "Trainable classifier",
-      "Windows Update ring"
+    "type": "yesno",
+    "question": "Does Activity Explorer retain historical label change and Endpoint DLP events for 365 days by default?",
+    "correct": "No",
+    "explanation": "Activity Explorer keeps 30 days of historical classification and Endpoint DLP telemetry. Longer retention requires Microsoft Purview Audit searches (180 days Standard / 1 year+ Premium)."
+  },
+  {
+    "id": 27,
+    "topic": "DLP",
+    "type": "yesno",
+    "question": "A SharePoint Online site named Site1 contains:\n- File1.txt (2 IP addresses)\n- File2.docx (6 IP addresses)\n- File3.pdf (4 IP addresses)\n\nDLP policy DLP1 contains these rules:\n- Rule1: 1 or more IP addresses -> Tip1 (Priority 0)\n- Rule2: 2 or more IP addresses -> Tip2 (Priority 1)\n- Rule3: 6 or more IP addresses -> Tip3 (Priority 2)\n\nEvaluate each statement:",
+    "statements": [
+      "File1.txt displays the Tip1 policy tip.",
+      "File2.docx displays the Tip3 policy tip.",
+      "File3.pdf displays the Tip2 policy tip."
     ],
     "correct": [
-      "Exact Data Match (EDM)",
-      "Sensitive info type",
-      "Trainable classifier"
+      "Yes",
+      "No",
+      "No"
     ],
-    "explanation": "Partial reconstruction note: the drag-and-drop exhibit matches scenarios across Exact Data Match (EDM), Sensitive info type, and Trainable classifier."
+    "explanation": "In Microsoft Purview DLP, Priority 0 is evaluated first (highest priority). Because Rule1 matches 1+ IP addresses, all three files trigger Rule1 first and display Tip1—not Tip2 or Tip3."
+  },
+  {
+    "id": 28,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "You want to evaluate the real-world impact of a new DLP policy—seeing matched items and simulated alerts—without blocking users or sending policy tips. Which deployment mode should you select?",
+    "options": [
+      "A. Create a retention label policy instead of a DLP policy",
+      "B. Run the policy in Simulation mode (with notifications disabled if you want zero user impact)",
+      "C. Assign the policy to an empty Microsoft Entra group with Enforce mode enabled",
+      "D. Enable the policy in Enforce mode with Severity set to Low"
+    ],
+    "correct": "B",
+    "explanation": "Microsoft Purview replaced legacy \"Test it out first\" states with Simulation mode, which lets you inspect matched items and tune conditions in a simulation dashboard without interrupting users."
+  },
+  {
+    "id": 29,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "In a DLP policy containing three rules ordered Priority 0 (RuleA), Priority 1 (RuleB), and Priority 2 (RuleC), a single file matches all three rules. How do you guarantee lower-priority RuleC is NOT evaluated after RuleB matches?",
+    "options": [
+      "A. Enable \"Stop processing additional DLP policies and rules\" on RuleC only.",
+      "B. Change RuleA and RuleB to use Low confidence SIT matching.",
+      "C. Lower the incident alert severity on RuleC to Informational.",
+      "D. Enable \"Stop processing additional DLP policies and rules\" on RuleB (assuming RuleA did not already stop processing)."
+    ],
+    "correct": "D",
+    "explanation": "The \"Stop processing\" toggle stops evaluation of subsequent lower-priority rules/policies once the current rule matches."
+  },
+  {
+    "id": 30,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "A company deploys a DLP policy across Exchange Online and SharePoint Online blocking external sharing of documents with 2 or more SWIFT codes. How should you allow finance managers to bypass the block for legitimate wire transfers while capturing an audit trail?",
+    "options": [
+      "A. Enable user overrides with a required business justification on the DLP rule.",
+      "B. Create an exception excluding all PDF and DOCX file extensions.",
+      "C. Set the policy back to Simulation mode permanently.",
+      "D. Add the finance managers to the Global Administrator role."
+    ],
+    "correct": "A",
+    "explanation": "Allowing overrides with mandatory business justification keeps the guardrail active while recording why an authorized user proceeded."
+  },
+  {
+    "id": 31,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "You need a DLP policy to detect sensitive payroll numbers sent inside Microsoft Teams chat messages and block external guests from viewing them. Which license level is required for Microsoft Teams DLP?",
+    "options": [
+      "A. Microsoft 365 Business Basic",
+      "B. Microsoft 365 E5 (or Microsoft 365 E5 Compliance / Purview Suite add-on)",
+      "C. Exchange Online Plan 1",
+      "D. Microsoft 365 E3 only"
+    ],
+    "correct": "B",
+    "explanation": "DLP for Exchange, SharePoint, and OneDrive is included in M365 E3, whereas Microsoft Teams chat/channel DLP requires M365 E5 / E5 Compliance / Purview Suite."
+  },
+  {
+    "id": 32,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "An organization wants a single DLP policy that treats a user pasting customer SSNs into a Teams chat differently depending on whether the user is currently flagged as \"Elevated\" risk in Insider Risk Management. Which condition should you add to the DLP rule?",
+    "options": [
+      "A. Document is shared with external users",
+      "B. Sender domain equals internal corporate domain",
+      "C. Content contains Microsoft Entra dynamic group tag",
+      "D. Insider risk level (powered by Adaptive Protection)"
+    ],
+    "correct": "D",
+    "explanation": "Adaptive Protection links Insider Risk Management risk levels (Minor, Moderate, Elevated) directly as real-time conditions inside DLP rules."
+  },
+  {
+    "id": 33,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "Which statement accurately describes the precedence order when multiple DLP rules inside the same policy match an email attachment?",
+    "options": [
+      "A. The most restrictive action applies across matching rules, while the highest-priority matching rule (lowest priority number, starting at 0) controls the displayed policy tip.",
+      "B. Actions cancel each other out unless Stop Processing is enabled.",
+      "C. The last rule created always overrides both actions and policy tips.",
+      "D. The lowest-priority rule always displays its policy tip to users."
+    ],
+    "correct": "A",
+    "explanation": "Purview enforces the most restrictive action from all matching rules (unless stopped early) and displays the policy tip from the highest-priority matching rule (Priority 0 is highest)."
+  },
+  {
+    "id": 34,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "You configure an Exchange Online DLP rule to notify users with a policy tip when they attach a file containing credit card numbers. Why might a policy tip NOT appear in Outlook when testing immediately?",
+    "options": [
+      "A. Exchange Online policy tips only evaluate configured external/internal conditions after policy propagation (up to 1+ hour) and some rule conditions (like specific regex/complex predicates) are unsupported in certain Outlook client tips.",
+      "B. Policy tips require Microsoft Intune enrollment for Outlook on the web.",
+      "C. Policy tips only trigger when the DLP policy is deleted and recreated.",
+      "D. Policy tips appear exclusively in SharePoint Online and never in Outlook."
+    ],
+    "correct": "A",
+    "explanation": "DLP policy propagation takes time, and certain conditions or Outlook client versions do not render live MailTips/Policy Tips—especially if conditions require server-side scanning."
+  },
+  {
+    "id": 35,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "A security team wants to reduce alert fatigue in the Microsoft Defender portal from a noisy DLP rule detecting single credit card numbers. Which rule setting lets them group 20 matching events from the same user within 1 hour into one alert?",
+    "options": [
+      "A. Move the rule priority from 0 to 10.",
+      "B. Switch the rule action from Block to Audit only.",
+      "C. Configure alert aggregation (volume threshold / single alert per event volume within a time window) in the rule’s Incident reports / Alerts settings.",
+      "D. Delete the user from Microsoft Entra ID dynamic groups."
+    ],
+    "correct": "C",
+    "explanation": "DLP alert volume aggregation rolls repeated triggers within a defined window into a single high-signal alert rather than generating an alert flood."
+  },
+  {
+    "id": 36,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "You want to prevent sensitive corporate strategy documents from being forwarded via Exchange Online even if an employee copies text directly into the message body rather than attaching a file. Does Exchange DLP inspect email body text as well as attachments?",
+    "options": [
+      "A. Yes—Exchange DLP scans both message body content and supported file attachments when evaluating sensitive info type conditions.",
+      "B. Only when the sender manually applies a retention label.",
+      "C. No—Exchange DLP inspects only file attachments larger than 10 KB.",
+      "D. No—body scanning requires Endpoint DLP on every sender’s laptop."
+    ],
+    "correct": "A",
+    "explanation": "Exchange Online DLP evaluates message subjects, bodies, and supported attachments against configured SITs, EDM, trainable classifiers, and sensitivity labels."
+  },
+  {
+    "id": 37,
+    "topic": "DLP",
+    "type": "multiselect",
+    "question": "Which two Microsoft Purview DLP workloads are included in a base Microsoft 365 E3 license without requiring an E5 Compliance add-on?",
+    "options": [
+      "Endpoint DLP on Windows and macOS devices",
+      "Microsoft Teams chat and channel messages",
+      "Exchange Online email",
+      "SharePoint Online sites and OneDrive accounts"
+    ],
+    "correct": [
+      "Exchange Online email",
+      "SharePoint Online sites and OneDrive accounts"
+    ],
+    "explanation": "M365 E3 covers DLP for Exchange Online, SharePoint Online, and OneDrive. Teams DLP and Endpoint DLP require E5 / Purview Suite licensing."
+  },
+  {
+    "id": 38,
+    "topic": "DLP",
+    "type": "multiselect",
+    "question": "Which two actions can a DLP policy apply directly when a file stored in SharePoint Online matches a restrictive rule?",
+    "options": [
+      "Send an incident report email and generate an alert in the Purview / Defender portal",
+      "Uninstall Microsoft Edge from the user’s Windows 11 laptop",
+      "Restrict access or encrypt the content in Microsoft 365 locations so external users cannot open it",
+      "Permanently purge the SharePoint site collection from Microsoft 365"
+    ],
+    "correct": [
+      "Send an incident report email and generate an alert in the Purview / Defender portal",
+      "Restrict access or encrypt the content in Microsoft 365 locations so external users cannot open it"
+    ],
+    "explanation": "SharePoint DLP can block/restrict access to matching items (external-only or everyone except owners/modified-by), display policy tips, and raise alerts/incident reports."
+  },
+  {
+    "id": 39,
+    "topic": "DLP",
+    "type": "yesno",
+    "question": "In a DLP Simulation mode cycle, does Microsoft Purview evaluate matches for up to 15 days per cycle before asking administrators to review or launch a new cycle?",
+    "correct": "Yes",
+    "explanation": "Each Simulation mode cycle runs up to 15 days, gathering item matches in the simulation dashboard so admins can fine-tune rules before enforcing."
+  },
+  {
+    "id": 40,
+    "topic": "DLP",
+    "type": "yesno",
+    "question": "A SharePoint DLP rule blocks access to files containing 2 or more bank routing numbers for everyone except the site owner, file owner, and last modifier. Site2 has 3 files: FileA (0 routing numbers), FileB (2 routing numbers), and FileC (5 routing numbers). Both User1 and User2 are ordinary Members (not owners or last modifiers). Can User1 open FileB?",
+    "correct": "No",
+    "explanation": "Because FileB contains 2 routing numbers (matching the 2+ threshold) and User1 is neither an owner nor the last modifier, only FileA remains accessible to User1 and User2."
+  },
+  {
+    "id": 41,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "Which DLP location uniquely supports blocking sensitive prompts pasted directly into browser-based generative AI tools (such as ChatGPT or Gemini) without requiring a third-party web proxy?",
+    "options": [
+      "A. Exchange Online distribution lists",
+      "B. Power BI semantic models",
+      "C. Devices (Endpoint DLP browser/inline web protection) and Microsoft Purview DLP for AI / inline browser controls",
+      "D. SharePoint classic wiki pages"
+    ],
+    "correct": "C",
+    "explanation": "Endpoint DLP browser monitoring (with supported browsers/extensions such as Edge and Chrome) inspects and restricts sensitive text pasted or uploaded to unallowed cloud/AI sites."
+  },
+  {
+    "id": 42,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "You evaluate four Windows 11 devices joined to Microsoft Entra ID (except Device4):\n- Device1: Joined to Entra ID + Onboarded to Microsoft Purview\n- Device2: Joined to Entra ID + Onboarded to Microsoft Defender for Endpoint\n- Device3: Joined to Entra ID + Enrolled in Microsoft Intune only\n- Device4: Not Entra joined + Enrolled in Microsoft Intune only\n\nTo which devices can you apply Endpoint DLP settings?",
+    "options": [
+      "A. Device1 and Device2 only",
+      "B. Device1, Device2, and Device3",
+      "C. All four devices",
+      "D. Device1 only"
+    ],
+    "correct": "A",
+    "explanation": "Endpoint DLP requires devices to be onboarded to either Microsoft Defender for Endpoint or Microsoft Purview. Intune enrollment alone does not onboard a device into Endpoint DLP."
+  },
+  {
+    "id": 43,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "Your tenant has Windows 11, macOS, and iOS devices fully onboarded to Microsoft Defender for Endpoint. Which platforms support Microsoft Purview Endpoint DLP?",
+    "options": [
+      "A. Windows 11 and macOS only",
+      "B. Windows 11 and iOS only",
+      "C. Windows 11, macOS, and iOS",
+      "D. Windows 11 only"
+    ],
+    "correct": "C",
+    "explanation": "Microsoft Purview Endpoint DLP supports Windows 10/11, macOS, and iOS devices when properly onboarded to Defender for Endpoint / Purview."
+  },
+  {
+    "id": 44,
+    "topic": "Endpoint DLP",
+    "type": "multiselect",
+    "question": "An engineer notices that sensitive documents are inconsistently blocked when uploaded to cloud storage from employee workstations running Endpoint DLP. Which two issues commonly explain intermittent cloud upload gaps?",
+    "options": [
+      "The users hold Microsoft 365 E5 licenses instead of E3.",
+      "Unallowed browsers are not configured in Endpoint DLP settings.",
+      "The workstations are joined to Microsoft Entra ID instead of an on-premises domain.",
+      "File path exclusions bypass monitoring for specific folders."
+    ],
+    "correct": [
+      "Unallowed browsers are not configured in Endpoint DLP settings.",
+      "File path exclusions bypass monitoring for specific folders."
+    ],
+    "explanation": "Endpoint DLP relies on configured unallowed browsers (or Purview browser extensions on Chrome/Firefox) and respects file path exclusions—either misconfiguration creates bypass gaps."
+  },
+  {
+    "id": 45,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "Which Endpoint DLP activity location supports Just-in-Time (JIT) protection while Purview finishes classifying a newly created or modified sensitive file?",
+    "options": [
+      "A. Devices (with a supported Microsoft Defender Antivirus / antimalware client version)",
+      "B. Microsoft Teams live event captions",
+      "C. Exchange Online outbound mail connectors",
+      "D. Azure Blob Storage immutable containers"
+    ],
+    "correct": "A",
+    "explanation": "Just-in-Time (JIT) protection holds or blocks risky endpoint actions (like USB copy or cloud upload) on onboarded Devices until Endpoint DLP classification finishes."
+  },
+  {
+    "id": 46,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "Which Endpoint DLP policy setting lets you allow developers to copy sensitive files onto company-issued encrypted USB drives while blocking personal USB flash drives?",
+    "options": [
+      "A. Removable USB device groups (defining Allowed vs. Blocked USB groups by device ID/vendor/serial)",
+      "B. Sensitivity label dynamic watermarking",
+      "C. Service domain exclusion lists",
+      "D. Browser and domain restrictions -> Unallowed browsers"
+    ],
+    "correct": "A",
+    "explanation": "Endpoint DLP removable USB device groups allow granular allow/block enforcement per USB hardware attributes (manufacturer, vendor ID, serial number)."
+  },
+  {
+    "id": 47,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "You want to prevent employees from printing sensitive PDFs to home printers while permitting printing to corporate office network printers. Which Endpoint DLP setting defines that distinction?",
+    "options": [
+      "A. Application restrictions for notepad.exe",
+      "B. Network share groups",
+      "C. Printer groups (defining Allowed corporate printers vs. blocked local/personal printers)",
+      "D. SharePoint conditional access session control"
+    ],
+    "correct": "C",
+    "explanation": "Printer groups let admins allow specific corporate printers (by IP range, name, or type) while blocking or auditing all other printers under Endpoint DLP rules."
+  },
+  {
+    "id": 48,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "An organization wants to block employees from pasting content labeled \"Confidential\" into unallowed cloud domains using Google Chrome on Windows 11. What must be deployed in addition to the Endpoint DLP policy?",
+    "options": [
+      "A. An Exchange Online inbox rule forwarding Chrome traffic",
+      "B. The Microsoft Purview extension for Google Chrome (deployed via managed browser policy) and Chrome listed outside unallowed browsers",
+      "C. A SharePoint retention label with Preservation Lock",
+      "D. A Defender for Identity domain controller sensor"
+    ],
+    "correct": "B",
+    "explanation": "Microsoft Edge enforces Endpoint DLP natively. Monitoring and blocking clipboard/upload activity in Chrome or Firefox requires the Microsoft Purview browser extension."
+  },
+  {
+    "id": 49,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "How does Endpoint DLP’s \"Block with override\" action differ from \"Block\" for copying a protected document to a network share?",
+    "options": [
+      "A. \"Block\" automatically deletes the source file from the user’s hard drive.",
+      "B. \"Block with override\" restricts only administrators and lets standard users bypass silently.",
+      "C. \"Block with override\" prevents the action initially but lets the user proceed after confirming (and optionally providing business justification), whereas \"Block\" cannot be bypassed by the user.",
+      "D. \"Block with override\" runs in Simulation mode and never shows a popup."
+    ],
+    "correct": "C",
+    "explanation": "Block with override balances security with business continuity by requiring deliberate user confirmation/justification and logging the override event in Activity Explorer."
   },
   {
     "id": 50,
-    "topic": "Auditing",
-    "type": "yesno",
-    "question": "Does running Set-Mailbox -Identity 'User1' -AuditEnabled $true meet the goal of enabling future mailbox sign-in auditing?",
-    "correct": "Yes",
-    "explanation": "This command enables mailbox auditing for the user."
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "Which Endpoint DLP feature allows an admin to prevent specific desktop applications (such as an unapproved third-party zip utility or FTP client) from reading or exfiltrating protected files?",
+    "options": [
+      "A. Restricted apps and app groups in Endpoint DLP settings",
+      "B. Sensitivity label visual header markings",
+      "C. Auto-labeling simulation dashboards",
+      "D. eDiscovery legal holds"
+    ],
+    "correct": "A",
+    "explanation": "Restricted apps / app groups identify executable names/paths so Endpoint DLP rules can audit or block those apps from accessing sensitive files."
   },
   {
     "id": 51,
-    "topic": "Auditing",
-    "type": "yesno",
-    "question": "Mailbox Auditing Series: Does running the Set-MailboxFolderPermission command meet the goal of enabling mailbox auditing?",
-    "correct": "No",
-    "explanation": "Set-MailboxFolderPermission modifies folder access delegates/permissions, not mailbox audit logging."
+    "topic": "Endpoint DLP",
+    "type": "multiselect",
+    "question": "Which two deployment methods onboard Windows 11 endpoints so they begin reporting device telemetry to Microsoft Purview Endpoint DLP?",
+    "options": [
+      "Use Microsoft Configuration Manager (SCCM) to apply the Endpoint DLP onboarding package",
+      "Install the Microsoft Purview Information Protection unified labeling client only",
+      "Deploy the Microsoft Defender for Endpoint / Purview onboarding script/package via Microsoft Intune or Group Policy",
+      "Assign a Microsoft Entra P1 license without running any device onboarding configuration"
+    ],
+    "correct": [
+      "Use Microsoft Configuration Manager (SCCM) to apply the Endpoint DLP onboarding package",
+      "Deploy the Microsoft Defender for Endpoint / Purview onboarding script/package via Microsoft Intune or Group Policy"
+    ],
+    "explanation": "Endpoints must execute the Defender for Endpoint / Purview onboarding package (via Intune, GPO, or ConfigMgr). Installing only the labeling client or assigning a license does not onboard the OS."
   },
   {
     "id": 52,
-    "topic": "Auditing",
+    "topic": "Endpoint DLP",
     "type": "yesno",
-    "question": "Mailbox Auditing Series: Does running the Set-AuditConfig -Workload Exchange command meet the goal of enabling mailbox auditing?",
-    "correct": "No",
-    "explanation": "Enabling auditing per mailbox uses Set-Mailbox -AuditEnabled $true rather than Set-AuditConfig -Workload Exchange."
+    "question": "Are \"Print a protected document\", \"Copy to USB removable media\", and \"Copy to clipboard\" all controllable activities when configuring Endpoint DLP rules on onboarded Windows 11 devices?",
+    "correct": "Yes",
+    "explanation": "Onboarded Windows 11 devices support auditing and restricting printing, USB copy, clipboard copy, network share copy, cloud uploads, Bluetooth transfer, and unallowed browser access."
   },
   {
     "id": 53,
     "topic": "Endpoint DLP",
     "type": "yesno",
-    "question": "Endpoint / Auditing Series (Q53): Does deploying the Endpoint DLP configuration package to the computers meet the goal?",
-    "correct": "Yes",
-    "explanation": "Deploying the Endpoint DLP onboarding/configuration package registers the endpoints for Endpoint DLP monitoring and enforcement."
+    "question": "If a folder path such as C:\\Engineering\\Builds\\ is added to Endpoint DLP file path exclusions, will sensitive files created inside that folder still trigger USB copy blocks?",
+    "correct": "No",
+    "explanation": "File path exclusions instruct Endpoint DLP to skip monitoring and enforcement for files located inside excluded directories."
   },
   {
     "id": 54,
-    "topic": "Endpoint DLP",
+    "topic": "Retention",
     "type": "yesno",
-    "question": "Endpoint / Auditing Series (Q54): Does deploying the Microsoft Purview Information Protection client to the computers meet the goal?",
-    "correct": "No",
-    "explanation": "The legacy Information Protection client alone does not onboard devices to Endpoint DLP or configure mailbox auditing."
+    "question": "SharePoint site Site4 has two retention policies:\n- PolicyA: Delete items older than 2 years (based on creation date)\n- PolicyB: Retain items for 4 years (based on creation date), then Do nothing\n\nA file is created in Site4 on January 1, 2025. Evaluate each statement:",
+    "statements": [
+      "Users can still access the undeleted file on January 15, 2027.",
+      "If a user deletes the file on February 1, 2026, an admin can recover it from the Preservation Hold Library on April 15, 2027.",
+      "If a user deletes the file in 2026, retention guarantees an admin can recover it on April 15, 2030."
+    ],
+    "correct": [
+      "Yes",
+      "Yes",
+      "No"
+    ],
+    "explanation": "Under the Principles of Retention, retention beats deletion and the longest retention wins (4 years). The file remains protected and recoverable in the Preservation Hold Library until January 1, 2029. Recovery after that window (e.g., April 2030) is no longer guaranteed."
   },
   {
     "id": 55,
-    "topic": "Endpoint DLP",
-    "type": "yesno",
-    "question": "Endpoint / Auditing Series (Q55): Does enrolling the computers in Microsoft Intune meet the goal?",
-    "correct": "Yes",
-    "explanation": "Enrolling the computers in Microsoft Intune allows pushing onboarding/configuration packages to prepare endpoints."
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "A document has three rules applied simultaneously:\n- Label1: Retain 5 years -> Delete automatically\n- Label2: Retain 7 years -> Delete automatically\n- Label3: Retain 10 years -> Do nothing\n\nHow long will the file be retained before automatic deletion occurs?",
+    "options": [
+      "A. 10 years, then deleted automatically",
+      "B. 5 years, then deleted automatically",
+      "C. It is retained for 10 years and then stays until someone deletes it manually (no automatic deletion).",
+      "D. 7 years, then deleted automatically"
+    ],
+    "correct": "C",
+    "explanation": "Longest retention wins (10 years). Because the winning 10-year rule specifies \"Do nothing\" at the end, the file is never automatically deleted by policy."
   },
   {
-    "id": 21,
-    "topic": "Compliance",
+    "id": 56,
+    "topic": "Retention",
     "type": "multiplechoice",
-    "question": "You need a policy that monitors responses from Microsoft Copilot matched by the Protected Materials trainable classifier. Which policy type should you use?",
+    "question": "Which conflict-resolution rule is the FIRST (highest) principle evaluated under Microsoft Purview’s Principles of Retention?",
     "options": [
-      "Communication compliance",
-      "Retention policy",
-      "Insider risk analytics",
-      "Endpoint DLP"
+      "A. Newest policy creation date wins over oldest policy.",
+      "B. Retention always wins over deletion.",
+      "C. Explicit inclusion wins over implicit inclusion.",
+      "D. Shortest deletion period wins over longest deletion period."
     ],
-    "correct": "Communication compliance",
-    "explanation": "Communication compliance monitors Microsoft Copilot prompts and responses using trainable classifiers such as Protected Materials."
+    "correct": "B",
+    "explanation": "The exact order is: (1) Retention beats Deletion -> (2) Longest Retention wins -> (3) Explicit Inclusion beats Implicit -> (4) Shortest Deletion wins."
   },
   {
-    "id": 20,
-    "topic": "DLP",
+    "id": 57,
+    "topic": "Retention",
     "type": "multiplechoice",
-    "question": "Which DLP locations support Just-in-time (JIT) protection?",
+    "question": "A SharePoint site is covered by a tenant-wide deletion policy (\"All SharePoint sites: delete after 3 years\"), and also explicitly targeted by a separate deletion policy (\"HR Site: delete after 7 years\"). Neither policy retains content—both only delete. Which deletion period applies to the HR Site?",
     "options": [
-      "Exchange email only",
-      "SharePoint sites only",
-      "Devices (with specific antimalware client requirements)",
-      "Teams chat and channel messages only"
+      "A. 10 years because the two deletion periods add together.",
+      "B. 3 years because shortest deletion always takes priority before scope.",
+      "C. 7 years (explicit inclusion beats implicit/tenant-wide inclusion for deletion).",
+      "D. Indefinite retention because two delete policies cancel out."
     ],
-    "correct": "Devices (with specific antimalware client requirements)",
-    "explanation": "Just-in-time (JIT) protection applies to the Devices (Endpoint DLP) location and requires supported antimalware client versions."
-  },
-  {
-    "id": 17,
-    "topic": "DLP",
-    "type": "multiplechoice",
-    "question": "Which compliance solution best addresses accidental oversharing of sensitive information?",
-    "options": [
-      "Data leaks policy template (requires a DLP policy as a prerequisite)",
-      "eDiscovery hold only",
-      "Sensitivity label encryption without policies",
-      "Conditional Access session controls only"
-    ],
-    "correct": "Data leaks policy template (requires a DLP policy as a prerequisite)",
-    "explanation": "Insider Risk Management’s Data leaks policy template detects and helps prevent accidental oversharing, with a DLP policy serving as a prerequisite signal."
-  },
-  {
-    "id": 40,
-    "topic": "DLP",
-    "type": "multiplechoice",
-    "partial": true,
-    "question": "Partial Exhibit: When configuring location dropdowns for a Teams chat DLP policy, which locations should you include?",
-    "options": [
-      "Teams chat and channel messages (and Exchange email when scoped)",
-      "Power BI workspaces only",
-      "Devices only",
-      "On-premises repositories only"
-    ],
-    "correct": "Teams chat and channel messages (and Exchange email when scoped)",
-    "explanation": "Partial reconstruction note: Teams chat DLP policies target Teams chat and channel messages, often paired with Exchange email."
-  },
-  {
-    "id": 43,
-    "topic": "DLP",
-    "type": "multiplechoice",
-    "partial": true,
-    "question": "Partial Exhibit: A SharePoint DLP policy is applied to a site with User1 and User2 for files containing IP addresses. How is file access determined?",
-    "options": [
-      "By the IP address instance count thresholds in the exhibit (higher-count files are blocked for non-owners)",
-      "All files are permanently deleted on upload",
-      "Only Site1 administrators are blocked",
-      "Access ignores IP address instance counts"
-    ],
-    "correct": "By the IP address instance count thresholds in the exhibit (higher-count files are blocked for non-owners)",
-    "explanation": "Partial reconstruction note: exact Yes/No answers depend on the instance count thresholds shown in the exhibit; typically higher-count files are restricted for non-owners."
+    "correct": "C",
+    "explanation": "Step 3 (Explicit inclusion wins over Implicit) runs before Step 4 (Shortest deletion wins). Because the HR Site is explicitly included in the 7-year policy, it overrides the tenant-wide 3-year policy."
   },
   {
     "id": 58,
-    "topic": "Case Study",
+    "topic": "Retention",
     "type": "multiplechoice",
-    "question": "After enabling DLPpolicy1 on Site2 (blocks files with 2+ SWIFT codes), how many files can User1 and User2 access?",
-    "options": ["0 and 0", "1 and 1", "2 and 1", "1 and 2"],
-    "correct": "1 and 1",
-    "explanation": "Only files with fewer than 2 SWIFT codes remain accessible."
+    "question": "What is the key operational difference between a Microsoft Purview Retention Policy and a Retention Label?",
+    "options": [
+      "A. Retention Labels automatically encrypt files using Azure RMS, whereas Retention Policies cannot.",
+      "B. Retention Policies support disposition reviews while Retention Labels do not.",
+      "C. Retention Policies work only on Exchange Online, whereas Retention Labels work only on SharePoint.",
+      "D. A Retention Policy applies uniformly at the container level (mailbox, site, OneDrive) invisible to end users, while a Retention Label attaches to individual items and supports records management, disposition reviews, and event-based retention."
+    ],
+    "correct": "D",
+    "explanation": "Retention Policies govern whole locations silently. Retention Labels travel with individual items and unlock disposition reviews, records/regulatory records locking, and event-based triggers."
   },
   {
-    "id": 27,
-    "topic": "Case Study",
+    "id": 59,
+    "topic": "Retention",
     "type": "multiplechoice",
-    "partial": true,
-    "question": "Partial Exhibit: After enabling SharePoint external sharing and applying Conditional Access policies paired with sensitivity labels, what governs external user access?",
+    "question": "A compliance officer needs a retention rule that automatically targets all current and future SharePoint sites whose department property equals \"Finance\" and all users whose Entra ID Department equals \"Legal\". Which scope type should be created?",
     "options": [
-      "Both SharePoint external sharing settings and Conditional Access / sensitivity label enforcement",
-      "Mailbox auditing settings alone",
-      "Endpoint DLP USB block policies",
-      "Retention label deletion timers"
+      "A. Adaptive policy scope (requires Microsoft 365 E5 / Purview Suite)",
+      "B. Static policy scope",
+      "C. Manual CSV distribution scope",
+      "D. Sensitivity label container scope"
     ],
-    "correct": "Both SharePoint external sharing settings and Conditional Access / sensitivity label enforcement",
-    "explanation": "Partial reconstruction note: external access Yes/No statements evaluate the combined SharePoint external sharing permissions and Conditional Access restrictions linked to sensitivity labels."
+    "correct": "A",
+    "explanation": "Adaptive policy scopes dynamically query Entra ID user attributes and SharePoint site properties so policy targets update automatically as people and sites change."
+  },
+  {
+    "id": 60,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "You need to apply a retention label to cloud attachments shared inside Microsoft Teams chats and Exchange Online messages so the clock starts when the item is shared/labeled. Which start trigger and locations are required?",
+    "options": [
+      "A. Start retention based on when items were \"Created\", applied to Exchange mailboxes only.",
+      "B. Start retention based on when items were \"Labeled\", applied to SharePoint/OneDrive/M365 Group sites where cloud attachments actually live.",
+      "C. Start retention based on \"Last modified\", applied only to Microsoft Teams chat history.",
+      "D. Start retention based on \"Event\", applied to Endpoint DLP devices only."
+    ],
+    "correct": "B",
+    "explanation": "Cloud attachments are stored in OneDrive/SharePoint (not inside the mailbox itself), and starting the period from when items were \"Labeled\" ensures consistent counting from sharing time."
+  },
+  {
+    "id": 61,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "A broker-dealer subject to SEC Rule 17a-4 needs a retention label that makes marked financial records completely immutable—no user, SharePoint admin, or Global Administrator can edit, delete, or even remove the label during the retention period. Which label option is required?",
+    "options": [
+      "A. Apply a Confidential sensitivity label with Do Not Forward",
+      "B. Mark items as a standard Record",
+      "C. Mark items as a Regulatory Record",
+      "D. Create a standard retention policy with \"Delete items automatically\""
+    ],
+    "correct": "C",
+    "explanation": "A standard Record can be unlocked or relabeled by authorized admins; a Regulatory Record cannot be unlocked, edited, removed, or deleted by anyone (even Global Admins) until retention expires."
+  },
+  {
+    "id": 62,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "Your legal team asks you to guarantee that nobody—not even a Global Administrator—can disable a 7-year retention policy, remove its scoped locations, or shorten its duration. Which irreversible action enforces this?",
+    "options": [
+      "A. Setting the policy to Simulation mode",
+      "B. Adding a disposition review approval stage",
+      "C. Assigning the Compliance Administrator role to fewer users",
+      "D. Enabling Preservation Lock via PowerShell (Set-RetentionCompliancePolicy -Identity \"<Policy>\" -RestrictiveRetention $true)"
+    ],
+    "correct": "D",
+    "explanation": "Preservation Lock is an irreversible PowerShell lock preventing anyone from turning off the policy, deleting it, shrinking the retention duration, or removing locations."
+  },
+  {
+    "id": 63,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "Where does SharePoint Online temporarily store a copy of a document that a user deletes or modifies while it is protected by an active retention policy, retention label, or eDiscovery hold?",
+    "options": [
+      "A. The user’s local Windows Recycle Bin",
+      "B. The Microsoft Defender portal quarantine queue",
+      "C. The hidden Preservation Hold Library on the SharePoint site",
+      "D. Exchange Online Recoverable Items folder"
+    ],
+    "correct": "C",
+    "explanation": "SharePoint and OneDrive copy modified or deleted retained items into the hidden Preservation Hold Library so users see normal UX while compliance preserves original versions."
+  },
+  {
+    "id": 64,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "An HR team wants employee personnel files to be retained for 5 years starting on the exact day the employee leaves the company—not the day the file was created. Which retention feature supports this?",
+    "options": [
+      "A. Document fingerprinting rule",
+      "B. Static scope deletion policy based on creation date",
+      "C. Event-based retention (triggered by an asset ID / employee offboarding event)",
+      "D. Activity Explorer alert threshold"
+    ],
+    "correct": "C",
+    "explanation": "Event-based retention starts the retention countdown only when an administrator or automated workflow triggers the associated event (such as employee departure or contract expiration)."
+  },
+  {
+    "id": 65,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "Which statement best describes the purpose of Disposition Review at the end of a retention label’s period?",
+    "options": [
+      "A. Designated reviewers explicitly approve or reject permanent deletion (or extend retention / relabel items) before content is purged.",
+      "B. Users lose access to the document 30 days before the label is applied.",
+      "C. Retention locks are silently removed with no audit record.",
+      "D. Microsoft automatically forwards every expiring document to the CEO’s mailbox."
+    ],
+    "correct": "A",
+    "explanation": "Disposition reviews insert human sign-off (single or multi-stage) with a documented audit trail before expired business records are permanently destroyed."
+  },
+  {
+    "id": 66,
+    "topic": "Retention",
+    "type": "yesno",
+    "question": "Can a tenant administrator unlock and remove a \"Regulatory Record\" label from a SharePoint file 6 months into a 7-year retention period if the author uploaded it by mistake?",
+    "correct": "No",
+    "explanation": "Regulatory Records are permanently locked for the duration of the retention period. Neither the uploader nor a Global Administrator can remove or unlock the label."
+  },
+  {
+    "id": 67,
+    "topic": "Retention",
+    "type": "yesno",
+    "question": "When a retention label is configured as \"Retain for 3 years based on when items were created\", can an employee still edit the file freely in SharePoint if it is NOT marked as a Record or Regulatory Record?",
+    "correct": "Yes",
+    "explanation": "Standard retention preserves original versions in the Preservation Hold Library when modified or deleted, while allowing everyday collaboration on the live copy."
+  },
+  {
+    "id": 68,
+    "topic": "Insider Risk & AI",
+    "type": "multiplechoice",
+    "question": "Which Microsoft Purview feature allows you to monitor Microsoft 365 Copilot prompt and response interactions specifically for risky or prohibited content matched by trainable classifiers like \"Protected Materials\"?",
+    "options": [
+      "A. Data Lifecycle Management disposition reviews",
+      "B. Microsoft Entra ID Self-Service Password Reset",
+      "C. Communication Compliance",
+      "D. SharePoint Online external sharing settings"
+    ],
+    "correct": "C",
+    "explanation": "Communication Compliance policies inspect Microsoft 365 Copilot interactions alongside Teams, Exchange, and Viva Engage against policy classifiers including Protected Materials."
+  },
+  {
+    "id": 69,
+    "topic": "Insider Risk & AI",
+    "type": "multiplechoice",
+    "question": "A security administrator wants to detect when an employee who recently submitted their resignation downloads an unusual volume of SharePoint files and copies them to USB media. Which Insider Risk Management policy template fits best?",
+    "options": [
+      "A. Patient data misuse",
+      "B. Data theft by departing users",
+      "C. Security policy violations",
+      "D. Risky AI usage"
+    ],
+    "correct": "B",
+    "explanation": "The \"Data theft by departing users\" template correlates an HR resignation connector event with exfiltration indicators such as bulk SharePoint downloads, USB copies, or cloud uploads."
+  },
+  {
+    "id": 70,
+    "topic": "Insider Risk & AI",
+    "type": "multiplechoice",
+    "question": "By default in Insider Risk Management, how are employee identities displayed to analysts inspecting newly triggered alerts?",
+    "options": [
+      "A. In full plaintext with their home address and salary.",
+      "B. Only as their raw IPv4 address.",
+      "C. Hidden completely so cases can never be escalated to Legal or HR.",
+      "D. Pseudonymized (masked with anonymized strings such as \"AnonIS8-988\") until an authorized user escalates or reveals identity under privacy controls."
+    ],
+    "correct": "D",
+    "explanation": "Insider Risk Management enables pseudonymization by design to protect employee privacy and reduce analyst bias until a confirmed risk warrants escalation."
+  },
+  {
+    "id": 71,
+    "topic": "Insider Risk & AI",
+    "type": "multiplechoice",
+    "question": "An organization wants Insider Risk Management to detect mass file deletions, bulk downloads, and anomalous copying of files from critical corporate \"Executive Strategy\" SharePoint sites with higher sensitivity than ordinary sites. Which setting amplifies scoring for those assets?",
+    "options": [
+      "A. Audit Standard 180-day search rules",
+      "B. Priority content (designating specific SharePoint sites, sensitivity labels, or SITs as high-value content)",
+      "C. Activity Explorer filter presets",
+      "D. Static retention scopes"
+    ],
+    "correct": "B",
+    "explanation": "Marking sites, labels, or SITs as Priority content (and configuring Priority user groups) boosts risk scoring signals whenever insiders perform unusual actions against crown-jewel data."
+  },
+  {
+    "id": 72,
+    "topic": "Insider Risk & AI",
+    "type": "multiplechoice",
+    "question": "Which prerequisite is mandatory for the \"Data theft by departing users\" Insider Risk Management policy template to automatically start scoring a departing employee?",
+    "options": [
+      "A. A Preservation Lock on all SharePoint sites",
+      "B. A Microsoft Defender for Endpoint macOS profile only",
+      "C. Enabling Audit (Standard) mailbox forwarding",
+      "D. An active HR data connector (Microsoft 365 HR connector) feeding resignation/termination dates into Microsoft Purview"
+    ],
+    "correct": "D",
+    "explanation": "The HR data connector supplies triggering resignation and termination events; without it, Purview does not know when an employee has entered their departing window."
+  },
+  {
+    "id": 73,
+    "topic": "Insider Risk & AI",
+    "type": "multiplechoice",
+    "question": "Before rolling out Microsoft 365 Copilot company-wide, a security architect needs a unified dashboard showing which SharePoint sites are oversharing sensitive files and how users interact with generative AI apps. Which Microsoft Purview solution provides this?",
+    "options": [
+      "A. Exchange Online Transport Rules",
+      "B. Document fingerprinting wizard",
+      "C. Data Security Posture Management (DSPM) and DSPM for AI",
+      "D. Windows Event Viewer"
+    ],
+    "correct": "C",
+    "explanation": "DSPM and DSPM for AI surface sensitive data exposure, SharePoint oversharing assessments, and AI prompt/response activity across Microsoft 365 Copilot and third-party AI apps."
+  },
+  {
+    "id": 74,
+    "topic": "Insider Risk & AI",
+    "type": "multiplechoice",
+    "question": "How does Microsoft 365 Copilot enforce data access boundaries when answering a user’s prompt inside Word or Teams?",
+    "options": [
+      "A. Copilot respects the requesting user’s existing Microsoft 365 permissions and sensitivity label access rights—it cannot summarize files the user cannot already open.",
+      "B. Copilot ignores sensitivity label encryption unless the document is marked as a Regulatory Record.",
+      "C. Copilot grants temporary Read rights to all site owners’ OneDrive folders.",
+      "D. Copilot bypasses SharePoint permissions and indexes the entire tenant globally for every user."
+    ],
+    "correct": "A",
+    "explanation": "Copilot honors existing RBAC/ACL permissions and sensitivity labels. The primary risk before rollout is pre-existing oversharing (e.g., \"Everyone except external users\" links), which DSPM highlights."
+  },
+  {
+    "id": 75,
+    "topic": "Insider Risk & AI",
+    "type": "multiplechoice",
+    "question": "What happens to a Copilot-generated summary or Word document when it synthesizes information from multiple source files carrying different sensitivity labels?",
+    "options": [
+      "A. The generated content inherits the highest-priority sensitivity label from the referenced source files.",
+      "B. The file is blocked from saving unless the user holds the Global Administrator role.",
+      "C. Copilot randomly picks one label from the first file scanned.",
+      "D. The generated content automatically strips all sensitivity labels and becomes Public."
+    ],
+    "correct": "A",
+    "explanation": "Microsoft 365 Copilot applies label inheritance so outputs retain the highest-sensitivity label among the underlying referenced sources."
+  },
+  {
+    "id": 76,
+    "topic": "Insider Risk & AI",
+    "type": "multiselect",
+    "question": "Which two statements correctly contrast Insider Risk Management (IRM) with Data Loss Prevention (DLP)?",
+    "options": [
+      "IRM replaces DLP entirely and blocks USB transfers directly without any DLP policy.",
+      "DLP detects and blocks specific policy-violating data transfers in real time, whereas IRM correlates sequences of user behaviors over time to score risk.",
+      "DLP requires an HR resignation connector to inspect Exchange emails.",
+      "Adaptive Protection connects the two by feeding IRM user risk levels (Minor, Moderate, Elevated) directly into DLP rule conditions."
+    ],
+    "correct": [
+      "DLP detects and blocks specific policy-violating data transfers in real time, whereas IRM correlates sequences of user behaviors over time to score risk.",
+      "Adaptive Protection connects the two by feeding IRM user risk levels (Minor, Moderate, Elevated) directly into DLP rule conditions."
+    ],
+    "explanation": "DLP enforces point-in-time content rules; IRM tracks behavioral risk trajectories. Adaptive Protection bridges them dynamically."
+  },
+  {
+    "id": 77,
+    "topic": "Insider Risk & AI",
+    "type": "yesno",
+    "question": "Does Microsoft Purview DSPM for AI provide one-click readiness policies (such as detecting sensitive data in AI prompts and monitoring Copilot/third-party AI browser usage)?",
+    "correct": "Yes",
+    "explanation": "DSPM for AI ships with guided default recommendations and one-click policy templates for monitoring Copilot and third-party AI app interactions."
+  },
+  {
+    "id": 78,
+    "topic": "Insider Risk & AI",
+    "type": "yesno",
+    "question": "Can an Insider Risk Management policy automatically detect a user who has elevated risk and apply strict SharePoint blocks without configuring Adaptive Protection and a DLP/Conditional Access policy?",
+    "correct": "No",
+    "explanation": "IRM calculates risk levels and generates alerts/cases. Real-time enforcement (blocking downloads, tightening DLP) happens only when Adaptive Protection integrates those risk levels with DLP or Conditional Access."
+  },
+  {
+    "id": 79,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiplechoice",
+    "question": "How long are unified audit log records retained by default in Microsoft Purview Audit (Standard) versus core workloads in Audit (Premium)?",
+    "options": [
+      "A. 90 days in Audit (Standard); 3 years in Audit (Premium) with no add-on required.",
+      "B. 1 year in Audit (Standard); indefinite retention in Audit (Premium) by default.",
+      "C. 30 days in Audit (Standard); 180 days in Audit (Premium).",
+      "D. 180 days in Audit (Standard); 1 year in Audit (Premium) for Exchange, SharePoint, OneDrive, and Entra ID (up to 10 years with the 10-Year Audit Log Retention add-on)."
+    ],
+    "correct": "D",
+    "explanation": "Microsoft expanded default Audit (Standard) retention to 180 days. Audit (Premium) retains core workloads (Exchange, SharePoint, OneDrive, Entra ID) for 1 year by default and supports custom retention policies up to 10 years with the add-on."
+  },
+  {
+    "id": 80,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiplechoice",
+    "question": "During a Business Email Compromise (BEC) investigation, your incident response team needs to prove exactly which messages an attacker opened or synced in a compromised Exchange mailbox. Which Audit (Premium) event provides that evidence?",
+    "options": [
+      "A. DlpRuleSimulationMatched",
+      "B. MailboxPermissionChanged",
+      "C. MailItemsAccessed",
+      "D. SharePointFilePreviewed"
+    ],
+    "correct": "C",
+    "explanation": "MailItemsAccessed is a high-value Audit (Premium) event specifically designed to identify email access during forensic investigations (not available in Audit Standard)."
+  },
+  {
+    "id": 81,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiplechoice",
+    "question": "You need to enable mailbox auditing for a single user named User1 using Exchange Online PowerShell. Which command accomplishes this?",
+    "options": [
+      "A. Set-MailboxFolderPermission -Identity \"User1:\\Inbox\"",
+      "B. Set-AuditConfig -Workload Exchange",
+      "C. Set-Mailbox -Identity \"User1\" -AuditEnabled $true",
+      "D. Add-AIPServiceSuperUser -EmailAddress \"User1@contoso.com\""
+    ],
+    "correct": "C",
+    "explanation": "Set-Mailbox -Identity \"User1\" -AuditEnabled $true explicitly enables mailbox auditing for that mailbox. The other cmdlets manage folder permissions, legacy config, or AIP scanner decryption."
+  },
+  {
+    "id": 82,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiplechoice",
+    "question": "In Security & Compliance PowerShell (ExchangeOnlineManagement module v3.9.0+), which parameter is required with Connect-IPPSSession to run eDiscovery search and export cmdlets?",
+    "options": [
+      "A. -UseModernAuthOnly",
+      "B. -EnableSearchOnlySession",
+      "C. -AuditEnabled $true",
+      "D. -RestrictiveRetention $true"
+    ],
+    "correct": "B",
+    "explanation": "ExchangeOnlineManagement v3.9.0+ requires Connect-IPPSSession -EnableSearchOnlySession to expose eDiscovery search/action cmdlets cleanly."
+  },
+  {
+    "id": 83,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiplechoice",
+    "question": "What distinguishes an eDiscovery Manager from an eDiscovery Administrator in Microsoft Purview?",
+    "options": [
+      "A. An eDiscovery Administrator is restricted to Exchange Online, while a Manager covers Teams only.",
+      "B. There is no difference; both see every legal hold tenant-wide.",
+      "C. An eDiscovery Manager can view and manage only cases they create or are assigned to; an eDiscovery Administrator can view and manage all eDiscovery cases across the entire tenant.",
+      "D. An eDiscovery Manager cannot export search results, whereas an Administrator cannot create holds."
+    ],
+    "correct": "C",
+    "explanation": "Purview enforces strict case isolation: eDiscovery Managers see only assigned/owned cases, whereas eDiscovery Administrators hold tenant-wide visibility over all cases."
+  },
+  {
+    "id": 84,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiplechoice",
+    "question": "A legal counsel places an eDiscovery hold on an employee’s mailbox and OneDrive site during pending litigation. Later, the employee deletes 500 emails and empties their Deleted Items folder. What happens to those emails?",
+    "options": [
+      "A. They are emailed automatically to the employee’s manager.",
+      "B. They are preserved immutably in the mailbox’s Recoverable Items / SubstrateHolds area until the legal hold is released.",
+      "C. They move to the SharePoint Preservation Hold Library on the employee’s laptop.",
+      "D. They are purged permanently after 14 days regardless of the hold."
+    ],
+    "correct": "B",
+    "explanation": "In-place eDiscovery holds override user deletions and retention deletions, keeping deleted Exchange items searchable inside Recoverable Items until the hold is lifted."
+  },
+  {
+    "id": 85,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiplechoice",
+    "question": "A SOC analyst notices a sudden spike in DLP and Insider Risk alerts for a single executive account. Which Microsoft portal unifies Purview DLP alerts alongside Microsoft Defender XDR endpoint and identity incidents for coordinated triage?",
+    "options": [
+      "A. Microsoft Defender portal (security.microsoft.com)",
+      "B. Microsoft 365 Admin Center billing dashboard",
+      "C. Azure DevOps Boards",
+      "D. Power Platform admin center"
+    ],
+    "correct": "A",
+    "explanation": "Microsoft Purview DLP and Insider Risk alerts correlate directly inside the unified Microsoft Defender XDR portal alongside endpoint, email, and identity signals."
+  },
+  {
+    "id": 86,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiplechoice",
+    "question": "Which statement best summarizes the difference between Microsoft Purview Audit (Standard), Microsoft Defender XDR, and Microsoft Sentinel?",
+    "options": [
+      "A. Purview stores compliance/data audit trails, Defender XDR investigates active cross-domain security threats and incidents, and Sentinel acts as the cloud-native SIEM/SOAR aggregating Microsoft and third-party logs.",
+      "B. Purview is only for Azure VMs, Defender XDR is only for SharePoint, and Sentinel replaces Microsoft Entra ID.",
+      "C. All three are identical products sold under different billing names.",
+      "D. Sentinel stores sensitivity labels, Defender XDR runs retention policies, and Purview replaces firewalls."
+    ],
+    "correct": "A",
+    "explanation": "Each platform owns a distinct security layer: Purview (data security & governance), Defender XDR (threat detection & response), and Sentinel (SIEM/SOAR correlation & KQL hunting)."
+  },
+  {
+    "id": 87,
+    "topic": "Auditing & eDiscovery",
+    "type": "multiselect",
+    "question": "Which two capabilities are added by Microsoft Purview Audit (Premium) over Audit (Standard)?",
+    "options": [
+      "Manual sensitivity labeling in Word desktop",
+      "Basic 180-day default retention for unified audit logs",
+      "Custom audit log retention policies (1 year to 10 years with the 10-Year Audit Log Retention add-on)",
+      "Higher bandwidth limits for accessing the Office 365 Management Activity API and crucial forensic events like MailItemsAccessed"
+    ],
+    "correct": [
+      "Custom audit log retention policies (1 year to 10 years with the 10-Year Audit Log Retention add-on)",
+      "Higher bandwidth limits for accessing the Office 365 Management Activity API and crucial forensic events like MailItemsAccessed"
+    ],
+    "explanation": "Audit (Standard) already includes 180-day retention and basic auditing. Audit (Premium) unlocks custom retention policies, higher API throughput, and high-value forensic events."
+  },
+  {
+    "id": 88,
+    "topic": "Auditing & eDiscovery",
+    "type": "yesno",
+    "question": "Does running Set-MailboxFolderPermission -Identity \"User1:\\Inbox\" -User \"Admin\" -AccessRights Reviewer enable mailbox auditing for User1?",
+    "correct": "No",
+    "explanation": "Set-MailboxFolderPermission changes delegate folder access rights only; it does not turn on or configure mailbox auditing."
+  },
+  {
+    "id": 89,
+    "topic": "Auditing & eDiscovery",
+    "type": "yesno",
+    "question": "If a security administrator runs a unified audit log search immediately after an incident occurs, can certain Microsoft 365 workload events experience slight ingestion latency before appearing in search results?",
+    "correct": "Yes",
+    "explanation": "Audit log events typically appear within minutes to an hour (occasionally longer for certain workloads), which incident responders must account for during live triage."
+  },
+  {
+    "id": 90,
+    "topic": "Roles & Case Study",
+    "type": "multiplechoice",
+    "question": "Case Study — Least Privilege Delegation:\n- User1: Information Protection Administrator\n- User2: Information Protection Analyst\n- User3: Information Protection Investigator\n\nYou must assign the minimum necessary roles for two tasks:\n1. Create and manage DLP policies.\n2. Review classified item contents in Content explorer.\n\nWhich assignment follows least privilege?",
+    "options": [
+      "A. User2 for both tasks",
+      "B. User1 for both DLP policies and viewing Content explorer contents",
+      "C. User3 for DLP policies; User2 for Content explorer",
+      "D. User1 for DLP policies; User3 for reviewing classified content in Content explorer"
+    ],
+    "correct": "D",
+    "explanation": "Information Protection Administrator authors DLP and sensitivity label policies (without Content explorer content preview rights). Information Protection Investigator includes Content Explorer Content Viewer."
+  },
+  {
+    "id": 91,
+    "topic": "Roles & Case Study",
+    "type": "multiplechoice",
+    "question": "A SOC tier-2 analyst needs to download the original email message that triggered a Microsoft Purview DLP alert to determine whether it was a false positive. Which least-privilege Purview role group grants that access?",
+    "options": [
+      "A. Helpdesk Administrator",
+      "B. Data Investigator",
+      "C. Compliance Reader",
+      "D. Information Protection Analyst"
+    ],
+    "correct": "B",
+    "explanation": "Data Investigator (and specifically Content Explorer Content Viewer scoped inside DLP incident handling) allows authorized investigators to inspect and download matched DLP alert payloads."
+  },
+  {
+    "id": 92,
+    "topic": "Roles & Case Study",
+    "type": "multiplechoice",
+    "question": "A Global Administrator in Microsoft Entra ID opens the Microsoft Purview portal and receives \"Access Denied\" when attempting to view decrypted documents in an eDiscovery case and Insider Risk Management alerts. Why?",
+    "options": [
+      "A. Global Administrators are blocked from signing in to purview.microsoft.com.",
+      "B. Purview enforces segregation of duties: Global Administrator does NOT automatically grant access to eDiscovery case evidence, Insider Risk alerts, or Content Explorer item previews.",
+      "C. The tenant requires a separate Microsoft Entra P2 license for Global Administrators.",
+      "D. Insider Risk Management can be viewed only from PowerShell."
+    ],
+    "correct": "B",
+    "explanation": "By design, Purview isolates sensitive employee investigations and decrypted content. Even Global Administrators must be explicitly added to the relevant Purview role groups (e.g., eDiscovery Administrator, Insider Risk Management Investigator)."
+  },
+  {
+    "id": 93,
+    "topic": "Roles & Case Study",
+    "type": "multiplechoice",
+    "question": "Case Study — Sensitivity Label Rollout:\nAdmin1 needs to create sensitivity labels and label policies for the entire tenant. Admin2 only needs to inspect aggregate classification dashboards (no file contents, no policy edits). Admin3 needs to review Insider Risk Management alerts without authoring DLP policies.\n\nWhich role mapping follows least privilege?",
+    "options": [
+      "A. Assign Global Administrator to all three admins",
+      "B. Admin1: Data Investigator · Admin2: eDiscovery Administrator · Admin3: Compliance Administrator",
+      "C. Admin1: Information Protection Administrator · Admin2: Information Protection Analyst · Admin3: Insider Risk Management Analyst",
+      "D. Admin1: Information Protection Analyst · Admin2: Information Protection Investigator · Admin3: Organization Management"
+    ],
+    "correct": "C",
+    "explanation": "Information Protection Administrator creates labels/policies; Analyst views classification dashboards without previewing items; Insider Risk Management Analyst triages IRM alerts only."
+  },
+  {
+    "id": 94,
+    "topic": "Roles & Case Study",
+    "type": "multiplechoice",
+    "question": "Case Study — Contoso M365 Copilot Readiness:\nContoso plans to license 500 executives for Microsoft 365 Copilot. A pre-rollout DSPM for AI assessment reveals 42 SharePoint sites with \"Everyone except external users\" links containing unlabelled HR and financial spreadsheets.\n\nWhat is the safest FIRST remediation step before enabling Copilot?",
+    "options": [
+      "A. Turn off Microsoft Purview Audit logging to reduce telemetry.",
+      "B. Disable Microsoft Entra ID Conditional Access policies so Copilot answers faster.",
+      "C. Remediate oversharing (remove broad links / enforce restricted SharePoint access), apply sensitivity labels with encryption/access rules, and deploy DLP for Copilot/AI monitoring.",
+      "D. Delete all SharePoint sites containing Excel files."
+    ],
+    "correct": "C",
+    "explanation": "Because Copilot honors existing user permissions, fixing SharePoint oversharing first (followed by sensitivity labeling and DLP/DSPM monitoring) prevents unintended data exposure."
+  },
+  {
+    "id": 95,
+    "topic": "Roles & Case Study",
+    "type": "multiplechoice",
+    "question": "Case Study — Multi-Location Policy Design:\nLitware uses Entra ID, Microsoft Defender for Endpoint, Defender for Cloud Apps, and Microsoft Sentinel. They want real-time SaaS session controls blocking downloads of \"Highly Confidential\" files from unmanaged browsers on Salesforce and Box.\n\nWhich Microsoft product provides those SaaS session controls?",
+    "options": [
+      "A. Microsoft Defender for Cloud Apps (integrated with Entra ID Conditional Access App Control)",
+      "B. Microsoft Purview Disposition Reviews",
+      "C. Microsoft Purview Retention Policies",
+      "D. Azure DNS Private Resolver"
+    ],
+    "correct": "A",
+    "explanation": "Defender for Cloud Apps integrates with Entra Conditional Access App Control to proxy and block downloads of labeled files inside third-party SaaS apps from unmanaged devices."
+  },
+  {
+    "id": 96,
+    "topic": "Roles & Case Study",
+    "type": "multiplechoice",
+    "question": "Case Study — Administrative Units in Purview:\nA multinational company wants European compliance admins to manage DLP and retention policies ONLY for EU users and SharePoint sites—never for North American employees. What Microsoft feature enables this scoped delegation?",
+    "options": [
+      "A. Moving EU users into a shared mailbox",
+      "B. Using DLP Simulation mode for North America only",
+      "C. Creating separate Microsoft 365 passwords for EU admins",
+      "D. Microsoft Entra ID Administrative Units assigned to Purview role groups (scoped RBAC)"
+    ],
+    "correct": "D",
+    "explanation": "Microsoft Purview supports assigning Administrative Units to role groups so regional admins can manage policies strictly within their geographic or departmental boundary."
+  },
+  {
+    "id": 97,
+    "topic": "Roles & Case Study",
+    "type": "multiplechoice",
+    "question": "Case Study — Incident Escalation:\nA departing engineer copies files tagged \"Source Code\" to a personal USB drive and then accesses 400 old emails via IMAP. The SOC wants to correlate Endpoint DLP blocks, Insider Risk elevated score, and MailItemsAccessed logs in one timeline.\n\nWhich Zero Trust architecture pattern connects these Microsoft products end-to-end?",
+    "options": [
+      "A. Operating Purview completely isolated with no alerts sent outside the compliance portal",
+      "B. Replacing Endpoint DLP with Exchange Online transport disclaimers",
+      "C. Relying solely on manual monthly CSV exports from Activity Explorer",
+      "D. Purview (IRM + Endpoint DLP + Audit Premium) forwarding alerts and telemetry to Microsoft Defender XDR and Microsoft Sentinel"
+    ],
+    "correct": "D",
+    "explanation": "Integrated Zero Trust security operations correlate Purview data signals (DLP, IRM, Audit Premium) inside Defender XDR and forward them to Sentinel for cross-vendor SIEM correlation and automated response."
+  },
+  {
+    "id": 98,
+    "topic": "Roles & Case Study",
+    "type": "multiselect",
+    "question": "Case Study — Sensitivity Label Creation Prerequisites:\nYou are tasked with creating a new sensitivity label that automatically detects and encrypts files containing customer Credit Card Numbers. Which two components must be prepared or selected first?",
+    "options": [
+      "A Regulatory Record retention policy with Preservation Lock",
+      "The Credit Card Number Sensitive Information Type (SIT) as the detection condition",
+      "An active Microsoft Sentinel Logic App playbook",
+      "A user account holding the Information Protection Administrator (or Compliance Administrator) role group"
+    ],
+    "correct": [
+      "The Credit Card Number Sensitive Information Type (SIT) as the detection condition",
+      "A user account holding the Information Protection Administrator (or Compliance Administrator) role group"
+    ],
+    "explanation": "Auto-labeling sensitivity rules consume a detection method (like the Credit Card Number SIT) and must be authored by an account assigned Information Protection Administrator (or equivalent)."
+  },
+  {
+    "id": 99,
+    "topic": "Roles & Case Study",
+    "type": "yesno",
+    "question": "Case Study — Site2 External Collaboration:\nContoso applies a DLP policy on Site2 that blocks external sharing of files containing 2+ IBAN numbers. Site2 has two files: Summary.docx (0 IBANs) and Transfers.xlsx (3 IBANs). An external partner attempts to open both via previously shared links. Evaluate each statement:",
+    "statements": [
+      "The external partner can still access Summary.docx.",
+      "The external partner can still download Transfers.xlsx.",
+      "The Site2 owner can still view Transfers.xlsx internally to remediate or reclassify it."
+    ],
+    "correct": [
+      "Yes",
+      "No",
+      "Yes"
+    ],
+    "explanation": "Summary.docx does not meet the 2+ IBAN threshold so external access continues. Transfers.xlsx hits 3 IBANs so DLP blocks external access, while the site owner retains internal access to remediate it."
+  },
+  {
+    "id": 100,
+    "topic": "Roles & Case Study",
+    "type": "yesno",
+    "question": "Can a Microsoft Purview role group change (for example, adding a new user to Information Protection Administrator) sometimes take up to several hours before taking effect across all Purview blades?",
+    "correct": "Yes",
+    "explanation": "Microsoft Purview notes that RBAC role group membership propagation can take up to several hours (and signing out/back in refreshes tokens once propagated)."
   }
 ]

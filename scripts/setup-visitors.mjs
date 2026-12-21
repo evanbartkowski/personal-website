@@ -31,7 +31,7 @@ try {
     await call(`https://firestore.googleapis.com/v1/projects/${project}/databases?databaseId=${database}`,'POST',{locationId:'us-central1',type:'FIRESTORE_NATIVE'},[200,201]);
     for(let i=0;i<60;i++){if((await call(databaseURL,'GET',undefined,[200,404])).status===200)break;if(i===59)throw new Error('Visitor database creation is still pending.');await delay(1000);}
   }
-  for(const collection of ['visitor_days','visitor_seen']){
+  for(const collection of ['visitor_seen','visitor_geo_cache']){
     await call(`${databaseURL}/collectionGroups/${collection}/fields/expiresAt?updateMask=ttlConfig`,'PATCH',{ttlConfig:{}},[200]);
   }
   const secret=`https://secretmanager.googleapis.com/v1/projects/${project}/secrets/VISITOR_HASH_SALT`;

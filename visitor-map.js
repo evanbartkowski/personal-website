@@ -3,12 +3,6 @@ const node = (tag, attributes = {}) => {const element = document.createElementNS
 const project = (lat,lon) => [480 + lon * 8 / 3, 240 - lat * 8 / 3];
 const placeLabel = point => {const label=point.label || point.country || 'Unknown region';return point.country && !label.toLowerCase().includes(point.country.toLowerCase()) ? `${label}, ${point.country}` : label;};
 const hasCoordinates = point => point && Number.isFinite(point.lat) && Number.isFinite(point.lon) && Math.abs(point.lat) <= 90 && Math.abs(point.lon) <= 180;
-const ownAddress = value => {
-  if (typeof value !== 'string' || value.length > 45 || !/^[\da-f:.]+$/i.test(value)) return null;
-  if (value.includes(':')) {try {new URL(`http://[${value}]/`);return value;} catch {return null;}}
-  const parts = value.split('.');
-  return parts.length === 4 && parts.every(part => /^(0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255) ? value : null;
-};
 let recording;
 let recordedThisDocument = false;
 export function recordSiteVisit() {
@@ -29,12 +23,12 @@ export function mountVisitorMap(details) {
   const one = selector => details.querySelector(selector);
   const svg=one('.visitor-world'), frame=one('.visitor-map-frame'), tooltip=one('.visitor-tooltip');
   tooltip.id='visitor-map-tooltip';
-  const title=one('[data-map-tooltip-title]'), address=one('[data-map-tooltip-address]'), detail=one('[data-map-tooltip-detail]');
+  const title=one('[data-map-tooltip-title]'), detail=one('[data-map-tooltip-detail]');
   const viewport=node('g'), land=node('path',{class:'visitor-land'}), grid=node('g',{class:'visitor-grid'}), points=node('g'), current=node('g');
   for(let x=80;x<960;x+=80)grid.append(node('path',{d:`M${x} 0V480`}));
   for(let y=80;y<480;y+=80)grid.append(node('path',{d:`M0 ${y}H960`}));
   viewport.append(grid,land,points,current);svg.append(viewport);
-  let active=true,loaded=false,loading=false,outlineLoaded=false,inViewport=true,currentPoint,devicePoint,currentIp,renderLifetime,currentLifetime,refreshTimer;
+  let active=true,loaded=false,loading=false,outlineLoaded=false,inViewport=true,currentPoint,devicePoint,renderLifetime,currentLifetime,refreshTimer;
   let box=[0,0,960,480],drag,dragMoved=false,regionMarkers=[],currentMarker,shown,pinned=false,wheelFrame=0,wheelDelta=0,wheelPointer;
   const status=one('.visitor-status');
   function scheduleRefresh(){
@@ -43,7 +37,7 @@ export function mountVisitorMap(details) {
   }
   function hideTooltip(){
     if(shown){shown.mark.setAttribute('aria-pressed','false');shown.mark.removeAttribute('aria-describedby');}
-    tooltip.hidden=true;address.textContent='';address.hidden=true;shown=undefined;pinned=false;
+    tooltip.hidden=true;shown=undefined;pinned=false;
   }
   function screenPoint(meta){
     const matrix=svg.getScreenCTM();
@@ -64,7 +58,6 @@ export function mountVisitorMap(details) {
     if(!active||!details.open||!meta)return;
     if(shown&&shown!==meta){shown.mark.setAttribute('aria-pressed','false');shown.mark.removeAttribute('aria-describedby');}
     shown=meta;pinned=keep;title.textContent=meta.title;detail.textContent=meta.detail;
-    address.textContent=meta.address||'';address.hidden=!meta.address;
     meta.mark.setAttribute('aria-pressed',String(keep));meta.mark.setAttribute('aria-describedby',tooltip.id);
     tooltip.hidden=false;positionTooltip();
   }
@@ -126,7 +119,7 @@ export function mountVisitorMap(details) {
   function drawCurrent(){
     if(shown?.own)hideTooltip();currentLifetime?.abort();currentLifetime=new AbortController();current.replaceChildren();currentMarker=undefined;
     const point=devicePoint||currentPoint;if(!point)return;
-    const meta=marker(point,true);meta.title='You';meta.address=currentIp;
+    const meta=marker(point,true);meta.title='You';
     meta.detail=devicePoint?'Your device location':placeLabel(point);
     meta.mark.setAttribute('aria-label',`Your location: ${meta.detail}`);
     register(meta,currentLifetime.signal);current.append(meta.mark);currentMarker=meta;resizeMarkers();
@@ -134,7 +127,6 @@ export function mountVisitorMap(details) {
   function render(data){
     if(!data||typeof data!=='object'||!Array.isArray(data.points)||!Number.isFinite(data.totalVisits)||data.totalVisits<0)throw new Error('Invalid visitor data');
     hideTooltip();renderLifetime?.abort();renderLifetime=new AbortController();points.replaceChildren();regionMarkers=[];
-    currentIp=ownAddress(data.currentIp);
     const regions=data.points.filter(region=>hasCoordinates(region)&&Number.isFinite(region.visits)&&region.visits>0).slice(0,100);
     for(const region of regions){
       const meta=marker(region);meta.title=placeLabel(region);meta.detail=`${region.visits.toLocaleString()} ${region.visits===1?'visit':'visits'}`;
@@ -147,7 +139,6 @@ export function mountVisitorMap(details) {
     one('[data-visitor-regions]').textContent=String(regions.length);
     const unavailable=data.locationStatus==='privacy'?'Privacy preference enabled':data.locationStatus==='lookup_unavailable'?'Location temporarily unavailable':'Unavailable on this network';
     one('[data-visitor-current]').textContent=devicePoint?'Device location':currentPoint?placeLabel(currentPoint):unavailable;
-    one('[data-visitor-ip]').textContent=currentIp||'Unavailable on this network';
     one('.visitor-empty').hidden=regions.length>0;one('.visitor-empty').textContent='New visitor regions will appear here.';
     status.textContent=regions.length?'':'No mapped visits yet.';
     if(data.locationStatus==='lookup_unavailable'&&!devicePoint)status.textContent='Your location is temporarily unavailable. Refresh will retry.';
@@ -158,8 +149,7 @@ export function mountVisitorMap(details) {
   function showTotal(data) {
     if (!active || !Number.isSafeInteger(data?.totalVisits) || data.totalVisits < 0) return;
     const label = one('.visitor-summary-label');
-    const days = Number.isSafeInteger(data.windowDays) && data.windowDays > 0 ? data.windowDays : 7;
-    label.textContent = data.totalVisits.toLocaleString() + (data.totalVisits === 1 ? ' visit' : ' visits') + ' · ' + days + ' days';
+    label.textContent = data.totalVisits.toLocaleString() + (data.totalVisits === 1 ? ' visit' : ' visits');
     label.classList.add('has-count');
   }
   async function fetchSnapshot(){
@@ -191,7 +181,7 @@ export function mountVisitorMap(details) {
       loaded=true;
     }catch(error){if(active&&error.name!=='AbortError'){
       status.textContent=loaded?'Live update could not be loaded. The previous map is still shown. Try Refresh in a moment.':'Visitor regions could not be loaded. Try Refresh in a moment.';
-      if(!loaded){one('[data-visitor-current]').textContent='Location unavailable';one('[data-visitor-ip]').textContent='Unavailable';one('.visitor-empty').textContent='The visitor service is unavailable. Refresh to retry.';one('.visitor-empty').hidden=false;}
+      if(!loaded){one('[data-visitor-current]').textContent='Location unavailable';one('.visitor-empty').textContent='The visitor service is unavailable. Refresh to retry.';one('.visitor-empty').hidden=false;}
     }}finally{loading=false;if(active){one('[data-map-refresh]').disabled=false;svg.setAttribute('aria-busy','false');scheduleRefresh();}}
   }
   on(details,'toggle',()=>{hideTooltip();if(details.open&&!loaded)load();else{resizeMarkers();scheduleRefresh();}});
