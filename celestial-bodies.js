@@ -393,31 +393,100 @@ function blackHoleSprite() {
 }
 
 function supernovaSprite() {
-  return sprite(170, ctx => {
+  return sprite(176, ctx => {
     const random = seeded(8116);
-    for (let index = 0; index < 110; index++) {
-      const angle = index / 110 * TAU, radius = 34 + random() * 38;
+    // Layered expanding shells: cool O-III cyan-teal inner tendrils & warm H-alpha copper-ochre outer arcs.
+    for (let index = 0; index < 128; index++) {
+      const angle = index / 128 * TAU;
+      const innerShell = index % 3 === 0;
+      const baseR = innerShell ? 24 + random() * 26 : 44 + random() * 34;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(angle) * radius * 0.65, Math.sin(angle) * radius * 0.6);
+      ctx.moveTo(Math.cos(angle) * baseR * 0.72, Math.sin(angle) * baseR * 0.66);
       ctx.quadraticCurveTo(
-        Math.cos(angle + 0.12) * radius, Math.sin(angle + 0.12) * radius * 0.9,
-        Math.cos(angle + 0.2) * (radius + 14), Math.sin(angle + 0.2) * (radius + 14) * 0.85
+        Math.cos(angle + 0.14) * baseR, Math.sin(angle + 0.14) * baseR * 0.90,
+        Math.cos(angle + 0.24) * (baseR + 14), Math.sin(angle + 0.24) * (baseR + 14) * 0.84
       );
-      const col = index % 3 === 0 ? '138,184,218' : index % 3 === 1 ? '210,152,98' : '168,148,196';
-      ctx.strokeStyle = `rgba(${col},${0.045 + random() * 0.13})`;
-      ctx.lineWidth = 0.4 + random() * 0.8; ctx.stroke();
+      const col = innerShell ? '118,192,226' : (index % 2 === 0 ? '214,148,96' : '168,144,198');
+      ctx.strokeStyle = `rgba(${col},${(innerShell ? 0.06 : 0.042) + random() * 0.12})`;
+      ctx.lineWidth = (innerShell ? 0.45 : 0.35) + random() * 0.75;
+      ctx.stroke();
     }
-    const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 100);
-    halo.addColorStop(0, 'rgba(252,235,190,.24)');
-    halo.addColorStop(0.09, 'rgba(244,205,133,.08)');
-    halo.addColorStop(0.4, 'rgba(176,148,196,.018)');
-    halo.addColorStop(1, 'rgba(176,148,196,0)');
-    circle(ctx, 0, 0, 100, halo);
-    diffraction(ctx, 0, 0, 42, 4, '255,241,204', 0.34);
-    diffraction(ctx, 0, 0, 16, 8, '255,246,222', 0.44);
-    circle(ctx, 0, 0, 2.5, '#eae3c8');
-    circle(ctx, -0.3, -0.3, 0.95, '#fff8e3');
+    const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 102);
+    halo.addColorStop(0, 'rgba(220,238,255,.28)');
+    halo.addColorStop(0.08, 'rgba(176,214,248,.11)');
+    halo.addColorStop(0.35, 'rgba(196,154,126,.024)');
+    halo.addColorStop(1, 'rgba(168,144,198,0)');
+    circle(ctx, 0, 0, 102, halo);
+    // Compact hot white-dwarf core left behind by the remnant.
+    diffraction(ctx, 0, 0, 44, 4, '232,244,255', 0.38);
+    diffraction(ctx, 0, 0, 17, 8, '255,250,238', 0.48);
+    circle(ctx, 0, 0, 2.7, '#d8ebff');
+    circle(ctx, -0.3, -0.3, 1.0, '#ffffff');
   });
+}
+
+function ancientProbeSprite() {
+  const image = sprite(56, ctx => {
+    ctx.save();
+    ctx.rotate(-0.34);
+    // Magnetometer truss boom extending into deep space.
+    ctx.strokeStyle = 'rgba(148,162,176,0.52)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(42, 0);
+    ctx.moveTo(8, -2); ctx.lineTo(8, 2);
+    ctx.moveTo(16, -1.6); ctx.lineTo(16, 1.6);
+    ctx.moveTo(24, -1.2); ctx.lineTo(24, 1.2);
+    ctx.moveTo(32, -0.9); ctx.lineTo(32, 0.9);
+    ctx.stroke();
+    // RTG power boom opposite the dish.
+    ctx.strokeStyle = 'rgba(116,126,136,0.68)';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.moveTo(-4, 2); ctx.lineTo(-22, 10); ctx.stroke();
+    // Octagonal spacecraft bus.
+    ctx.fillStyle = '#3a4650';
+    ctx.strokeStyle = 'rgba(202,216,226,0.45)';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.rect(-6, -5, 11, 10); ctx.fill(); ctx.stroke();
+    // Parabolic high-gain dish catching distant starlight.
+    const dish = ctx.createLinearGradient(-14, -12, 4, 8);
+    dish.addColorStop(0, '#c8d6e2');
+    dish.addColorStop(0.45, '#6d7e8c');
+    dish.addColorStop(1, '#121a22');
+    ctx.fillStyle = dish;
+    ctx.beginPath();
+    ctx.ellipse(-4, -3, 13, 6.2, -0.2, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(226,236,244,0.55)';
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+    // Feed horn & faint beacon dot.
+    ctx.strokeStyle = 'rgba(182,198,210,0.6)';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(-4, -3); ctx.lineTo(-8, -11); ctx.stroke();
+    circle(ctx, -8, -11, 0.85, '#dcebf8');
+    circle(ctx, 2, -2, 0.7, '#d8b482');
+    ctx.restore();
+  });
+  if (image) image.dataset.celestialTexture = 'ancient-probe';
+  return image;
+}
+
+function whiteDwarfSprite() {
+  const image = sprite(72, ctx => {
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 56);
+    glow.addColorStop(0, 'rgba(226,242,255,0.62)');
+    glow.addColorStop(0.10, 'rgba(156,204,255,0.22)');
+    glow.addColorStop(0.38, 'rgba(116,154,228,0.045)');
+    glow.addColorStop(1, 'rgba(92,130,210,0)');
+    circle(ctx, 0, 0, 56, glow);
+    diffraction(ctx, 0, 0, 26, 4, '218,238,255', 0.42);
+    diffraction(ctx, 0, 0, 12, 8, '240,248,255', 0.55);
+    circle(ctx, 0, 0, 2.1, '#eef6ff');
+    circle(ctx, 0, 0, 0.9, '#ffffff');
+  });
+  if (image) image.dataset.celestialTexture = 'white-dwarf';
+  return image;
 }
 
 function shipSprite() {
@@ -514,6 +583,8 @@ export function createCelestialSprites(seed, lunarImage = null) {
     novaGlow: stellarHaloSprite('distant-supernova'),
     ship: shipSprite(),
     astronaut: astronautSprite(),
+    probe: ancientProbeSprite(),
+    whiteDwarf: whiteDwarfSprite(),
     asteroids: [191, 422, 751, 1033, 1487].map(asteroidSprite),
   };
   for (const layer of ['gas', 'dust', 'clusters', 'core']) {

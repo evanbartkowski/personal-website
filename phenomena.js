@@ -8,12 +8,13 @@ const timings = {
   alignment: [340, 780, 52],
 };
 
-// Full 10-phenomenon catalog for the living universe engine.
+// Full 11-phenomenon catalog for the living universe engine.
 export const PHENOMENA_SPEC = {
   'shooting-star':   { frequency: 'common',      minWait: 10,  maxWait: 26,  duration: 1.4 },
   comet:             { frequency: 'occasional',  minWait: 42,  maxWait: 120, duration: 10 },
   shower:            { frequency: 'occasional',  minWait: 55,  maxWait: 135, duration: 11 },
   transit:           { frequency: 'uncommon',    minWait: 95,  maxWait: 210, duration: 22 },
+  sunrise:           { frequency: 'uncommon',    minWait: 120, maxWait: 260, duration: 26 },
   aurora:            { frequency: 'uncommon',    minWait: 85,  maxWait: 220, duration: 28 },
   eclipse:           { frequency: 'rare',        minWait: 175, maxWait: 420, duration: 40 },
   alignment:         { frequency: 'rare',        minWait: 300, maxWait: 680, duration: 50 },
@@ -22,7 +23,7 @@ export const PHENOMENA_SPEC = {
   'black-hole-lens': { frequency: 'exceptional', minWait: 620, maxWait: 1280, duration: 30 },
 };
 
-const EXTENDED_KEYS = ['shower', 'transit', 'aurora', 'eclipse', 'alignment', 'pulsar', 'black-hole-lens'];
+const EXTENDED_KEYS = ['shower', 'transit', 'sunrise', 'aurora', 'eclipse', 'alignment', 'pulsar', 'black-hole-lens'];
 const TAU = Math.PI * 2;
 
 function orb(c, x, y, r, color) {
@@ -86,6 +87,24 @@ function renderAuroraFallback(c, p, w, h, seed) {
     c.closePath();
     c.fill();
   }
+  c.restore();
+}
+
+export function renderAmbientAurora(c, time, w, h, seed, alpha, compact, cosmosGL) {
+  if (alpha <= 0.002) return;
+  c.save();
+  c.globalAlpha = alpha;
+  if (cosmosGL?.available) {
+    const dh = Math.min(h * 0.42, 360);
+    const ok = cosmosGL.renderTo(c, 'aurora', 0, 0, w, dh, {
+      uTime: time,
+      uSeed: seed,
+      uAlpha: Math.min(0.65, alpha * 2.2),
+      uProgress: 0.5,
+    }, { maxDim: compact ? 320 : 520, dprCap: compact ? 0.65 : 0.85 });
+    if (ok) { c.restore(); return; }
+  }
+  renderAuroraFallback(c, (time * 0.04) % 1, w, h * 0.72, seed);
   c.restore();
 }
 
@@ -247,6 +266,49 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
     return;
   }
 
+  if (kind === 'sunrise') {
+    // Distant star emerging behind a dark silhouetted planetary limb, igniting a sapphire-to-gold crescent.
+    const pr = unit * 0.24;
+    const px = w * (0.34 + 0.32 * seed);
+    const py = h * 0.62;
+    const riseAngle = -Math.PI * 0.68 + (p - 0.5) * 0.24;
+    const riseDist = pr * (0.90 + p * 0.26);
+    const sx = px + Math.cos(riseAngle) * riseDist;
+    const sy = py + Math.sin(riseAngle) * riseDist;
+    const peek = Math.max(0, Math.min(1, (riseDist - pr * 0.94) / (pr * 0.16)));
+
+    // Rayleigh atmospheric crescent hugging the star-facing edge.
+    const atmo = c.createRadialGradient(sx, sy, pr * 0.04, px, py, pr * 1.12);
+    atmo.addColorStop(0, `rgba(255,222,172,${0.48 * peek})`);
+    atmo.addColorStop(0.28, `rgba(116,174,232,${0.28 * (0.4 + peek * 0.6)})`);
+    atmo.addColorStop(1, 'rgba(56,104,186,0)');
+    orb(c, px, py, pr * 1.12, atmo);
+
+    // Rising star & diamond flare.
+    halo(c, sx, sy, pr * (0.28 + 0.32 * peek), '255,232,190', 0.85 * peek);
+    spikes(c, sx, sy, pr * (0.22 + 0.42 * peek), 4, '255,244,218', 0.65 * peek);
+    orb(c, sx, sy, 3.2 + peek * 3.2, `rgba(255,248,228,${0.85 * peek})`);
+
+    // Pure-black planetary silhouette occludes the lower star disc & stars behind it.
+    const prevAlpha = c.globalAlpha;
+    c.globalAlpha = 1;
+    orb(c, px, py, pr, '#010205');
+    c.globalAlpha = prevAlpha;
+
+    // Fine sunlit blue-gold atmospheric limb arc.
+    c.beginPath();
+    c.arc(px, py, pr + 1.0, riseAngle - 0.85, riseAngle + 0.85);
+    c.strokeStyle = `rgba(156,204,248,${0.42 * (0.45 + 0.55 * peek)})`;
+    c.lineWidth = 2.0;
+    c.stroke();
+    c.beginPath();
+    c.arc(px, py, pr + 0.6, riseAngle - 0.32, riseAngle + 0.32);
+    c.strokeStyle = `rgba(255,222,164,${0.68 * peek})`;
+    c.lineWidth = 1.6;
+    c.stroke();
+    return;
+  }
+
   if (kind === 'pulsar') {
     const px = w * (0.22 + 0.56 * seed);
     const py = h * (0.20 + 0.34 * seed);
@@ -267,6 +329,13 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
         bg.addColorStop(1, `rgba(${rgb},0)`);
         orb(c, len * 0.32 * dir, 0, len * 0.72, bg);
         c.restore();
+      }
+      // Subtle energetic synchrotron particles drifting outward along each jet.
+      for (let k = 0; k < 6; k++) {
+        const flow = ((p * 2.2 + k / 6 + seed) % 1);
+        const pxj = dir * (10 + flow * beamLen * 0.78);
+        const pyj = Math.sin(k * 2.3 + flow * 6) * (3 + flow * 7);
+        orb(c, pxj, pyj, 0.8 + (1 - flow) * 0.7, `rgba(198,232,255,${Math.sin(flow * Math.PI) * 0.55 * pulse})`);
       }
     }
     // Delicate synchrotron nebula shell.
@@ -334,10 +403,11 @@ export function createPassages(random) {
   };
 }
 
-// Extended 10-event scheduler for the living universe engine.
-// Supports preview override via forceEvent(name, progress) for QA inspection.
+// Extended 11-event scheduler for the living universe engine.
+// Includes randomized quiet cooldowns between major events and preview override for QA inspection.
 export function createUniverseEvents(random) {
   let current = null;
+  let cooldownUntil = 0;
   const next = {};
   function schedule(name, time) {
     const spec = PHENOMENA_SPEC[name];
@@ -346,15 +416,16 @@ export function createUniverseEvents(random) {
   for (const name of EXTENDED_KEYS) schedule(name, 0);
 
   return function stepEvents(ctx, time, width, height, compact, cosmosGL = null, override = null) {
-    if (override && override.name && override.name !== 'shooting-star' && override.name !== 'comet' && override.name !== 'supernova') {
+    if (override && override.name && override.name !== 'shooting-star' && override.name !== 'comet' && override.name !== 'supernova' && override.name !== 'ancient-probe') {
       const p = Math.max(0.05, Math.min(0.95, Number(override.progress) || 0.5));
       ctx.save();
-      ctx.globalAlpha = override.name === 'shower' ? 0.85 : override.name === 'aurora' ? 0.52 : 0.78;
+      ctx.globalAlpha = override.name === 'shower' ? 0.85 : override.name === 'aurora' ? 0.52 : 0.80;
       renderPassage(ctx, override.name, p, width, height, override.seed ?? 0.37, compact, { cosmosGL, time });
       ctx.restore();
       return override.name;
     }
     if (!current) {
+      if (time < cooldownUntil) return '';
       const name = EXTENDED_KEYS.find(key => time >= next[key]);
       if (!name) return '';
       const spec = PHENOMENA_SPEC[name];
@@ -364,11 +435,12 @@ export function createUniverseEvents(random) {
     const p = (time - start) / duration;
     if (p >= 1) {
       schedule(name, time);
+      cooldownUntil = time + 14 + random() * 28;
       current = null;
       return '';
     }
     const env = Math.sin(Math.PI * p) ** 2;
-    const peak = name === 'shower' ? 0.72 : name === 'aurora' ? 0.38 : name === 'black-hole-lens' ? 0.72 : 0.52;
+    const peak = name === 'shower' ? 0.72 : name === 'aurora' ? 0.38 : name === 'black-hole-lens' ? 0.74 : name === 'sunrise' ? 0.68 : 0.52;
     ctx.save();
     ctx.globalAlpha = env * peak;
     renderPassage(ctx, name, p, width, height, seed, compact, { cosmosGL, time });

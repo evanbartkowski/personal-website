@@ -105,6 +105,8 @@ uniform vec2 uAspect;
 uniform vec3 uColorA;
 uniform vec3 uColorB;
 uniform vec3 uColorC;
+uniform vec2 uLightPos;
+uniform vec3 uLightColor;
 
 void main() {
   vec2 p = (vUv * 2.0 - 1.0) * uAspect;
@@ -112,7 +114,7 @@ void main() {
   float mask = smoothstep(1.02, 0.14, r);
   if (mask <= 0.001) { gl_FragColor = vec4(0.0); return; }
 
-  float t = uTime * 0.012;
+  float t = uTime * 0.008;
   vec3 sp = vec3(p * 1.9 + vec2(uSeed * 3.1, uSeed * 1.7), t + uSeed * 5.0);
   vec3 warp = vec3(
     fbm3Low(sp + vec3(0.0, 4.1, 1.2)),
@@ -121,27 +123,34 @@ void main() {
   );
   vec3 wp = sp + (warp - 0.5) * 1.65;
   float density = fbm3(wp);
-  float wisps = fbm3Low(wp * 2.25 - vec3(t * 1.4, -t * 0.9, 0.0));
-  float filament = pow(max(1.0 - abs(wisps * 2.0 - 1.0), 0.0), 2.8);
+  float wisps = fbm3Low(wp * 2.35 - vec3(t * 1.4, -t * 0.9, 0.0));
+  float filament = pow(max(1.0 - abs(wisps * 2.0 - 1.0), 0.0), 3.0);
 
-  // Dark subtractive dust lanes carve believable astronomical depth.
-  float dustField = fbm3Low(wp * 1.4 + vec3(3.7, -2.1, t * 0.4));
-  float dustCarve = smoothstep(0.46, 0.72, dustField);
+  // Dark subtractive Bok-globule dust lanes carve believable astronomical depth.
+  float dustField = fbm3Low(wp * 1.45 + vec3(3.7, -2.1, t * 0.35));
+  float dustCarve = smoothstep(0.45, 0.71, dustField);
+
+  // Star-illuminated silver-lining rim along dust pillar edges facing the dominant star.
+  vec2 toLight = uLightPos - p;
+  vec2 lightDir2 = toLight / max(length(toLight), 0.08);
+  float dustToward = fbm3Low((wp + vec3(lightDir2 * 0.18, 0.0)) * 1.45 + vec3(3.7, -2.1, t * 0.35));
+  float rimLight = clamp((dustField - dustToward) * 3.4, 0.0, 1.0) * smoothstep(0.32, 0.62, dustField) * mask;
 
   float cloud = smoothstep(0.32, 0.82, density) * mask;
-  float ion = filament * smoothstep(0.28, 0.76, density) * mask;
+  float ion = filament * smoothstep(0.26, 0.76, density) * mask;
 
   vec3 col = mix(uColorA, uColorB, smoothstep(0.30, 0.74, warp.x));
   col = mix(col, uColorC, smoothstep(0.48, 0.82, warp.y) * 0.65);
-  col += (uColorB * 0.55 + vec3(0.18, 0.22, 0.28)) * ion * 0.72;
+  col += (uColorB * 0.52 + vec3(0.16, 0.21, 0.28)) * ion * 0.76;
+  col += uLightColor * rimLight * 0.62;
 
-  // Tiny warm star-birth pocket inside dense ionized ridges.
+  // Faint warm star-birth knots nestled in dense ionized ridges.
   float knots = smoothstep(0.73, 0.93, density * 0.7 + wisps * 0.45) * mask;
-  col += vec3(0.55, 0.44, 0.34) * knots * 0.32;
+  col += mix(vec3(0.55, 0.44, 0.34), uLightColor * 0.78, 0.35) * knots * 0.34;
 
-  float outAlpha = (cloud * 0.52 + ion * 0.38) * (1.0 - dustCarve * 0.72);
+  float outAlpha = (cloud * 0.50 + ion * 0.38 + rimLight * 0.18) * (1.0 - dustCarve * 0.76);
   outAlpha = clamp(outAlpha * mask * uAlpha, 0.0, 0.95);
-  gl_FragColor = vec4(col * outAlpha * 1.35, outAlpha);
+  gl_FragColor = vec4(col * outAlpha * 1.38, outAlpha);
 }
 `;
 
@@ -241,25 +250,30 @@ void main() {
       if (hr > diskIn && hr < diskOut) {
         float u = (hr - diskIn) / (diskOut - diskIn);
         float angle = atan(hit.z, hit.x);
-        float shear = angle + 2.6 / sqrt(max(hr, 0.1)) - uTime * (0.42 + (1.0 - u) * 0.35);
-        float band1 = vnoise2(vec2(hr * 20.0, shear * 2.2));
-        float band2 = fbm2(vec2(hr * 9.5 + uSeed * 7.0, shear * 1.15));
-        float streaks = 0.42 + 0.58 * mix(band1, band2, 0.6);
+        float omega = 2.85 / sqrt(max(hr, 0.09));
+        float shear = angle + omega - uTime * (0.38 + (1.0 - u) * 0.42);
+        // Layered turbulent plasma filaments with Keplerian spiral shear.
+        float band1 = vnoise2(vec2(hr * 24.0, shear * 2.4));
+        float band2 = fbm2(vec2(hr * 11.0 + uSeed * 7.0, shear * 1.25));
+        float turb = fbm2(vec2(hr * 18.0 - uTime * 0.04, shear * 0.85 + band2 * 1.6));
+        float streaks = 0.38 + 0.62 * mix(band1, turb, 0.65);
 
-        // Relativistic Doppler beaming: approaching side (-x) brighter & warmer-ivory.
-        float doppler = clamp(1.0 - hit.x / max(hr, 0.1) * 0.42, 0.45, 1.55);
-        float profile = smoothstep(0.0, 0.08, u) * pow(max(1.0 - u, 0.0), 1.65);
+        // Relativistic Doppler beaming: approaching side (-x) brighter & blueshifted.
+        float doppler = clamp(1.0 - hit.x / max(hr, 0.1) * 0.48, 0.42, 1.65);
+        float profile = smoothstep(0.0, 0.06, u) * pow(max(1.0 - u, 0.0), 1.55);
 
-        vec3 hot = vec3(1.0, 0.94, 0.80);
-        vec3 mid = vec3(0.92, 0.62, 0.30);
-        vec3 cool = vec3(0.48, 0.24, 0.13);
-        vec3 diskCol = mix(hot, mid, smoothstep(0.0, 0.42, u));
-        diskCol = mix(diskCol, cool, smoothstep(0.35, 0.95, u));
-        diskCol = mix(diskCol, vec3(0.86, 0.90, 1.0), clamp((doppler - 1.1) * 0.45, 0.0, 0.32));
+        vec3 isco = vec3(0.92, 0.96, 1.0);
+        vec3 hot = vec3(1.0, 0.92, 0.74);
+        vec3 mid = vec3(0.92, 0.58, 0.25);
+        vec3 cool = vec3(0.42, 0.19, 0.10);
+        vec3 diskCol = mix(isco, hot, smoothstep(0.0, 0.12, u));
+        diskCol = mix(diskCol, mid, smoothstep(0.10, 0.46, u));
+        diskCol = mix(diskCol, cool, smoothstep(0.40, 0.96, u));
+        diskCol = mix(diskCol, vec3(0.84, 0.91, 1.0), clamp((doppler - 1.08) * 0.48, 0.0, 0.36));
 
-        float emission = profile * streaks * doppler * 1.38;
+        float emission = profile * streaks * doppler * 1.48;
         accum += diskCol * emission * transmittance;
-        transmittance *= clamp(1.0 - profile * streaks * 0.72, 0.15, 1.0);
+        transmittance *= clamp(1.0 - profile * streaks * 0.74, 0.14, 1.0);
       }
     }
 
@@ -267,19 +281,28 @@ void main() {
     dir = nextDir;
   }
 
-  // Razor-thin Einstein photon ring hugging strictly outside the shadow perimeter.
-  float photonRing = captured ? 0.0 : exp(-abs(minR - rs * 1.06) * 38.0);
-  vec3 ringCol = mix(vec3(1.0, 0.90, 0.72), vec3(0.95, 0.76, 0.48), clamp(minR * 1.8, 0.0, 1.0));
-  accum += ringCol * photonRing * 0.92;
+  // Subtle background micro-star lensing smeared tangentially outside the Einstein radius.
+  if (!captured && dist > 0.26 && dist < 0.88) {
+    float lAng = atan(dir.y, dir.x);
+    float starGrid = vnoise2(vec2(lAng * 18.0 + uSeed * 19.0, length(dir.xy) * 14.0));
+    float micro = pow(max(starGrid, 0.0), 18.0) * smoothstep(0.88, 0.40, dist);
+    accum += vec3(0.82, 0.89, 1.0) * micro * 0.55;
+  }
+
+  // Razor-thin primary Einstein photon ring + delicate secondary sub-ring outside shadow.
+  float photonRing = captured ? 0.0 : exp(-abs(minR - rs * 1.06) * 42.0);
+  float subRing = captured ? 0.0 : exp(-abs(minR - rs * 1.18) * 26.0) * 0.28;
+  vec3 ringCol = mix(vec3(1.0, 0.92, 0.76), vec3(0.95, 0.76, 0.48), clamp(minR * 1.8, 0.0, 1.0));
+  accum += ringCol * (photonRing * 0.98 + subRing);
 
   // Faint halo scattered outside the inner lensing shell.
-  float halo = captured ? 0.0 : exp(-max(dist - 0.18, 0.0) * 5.2) * 0.15;
+  float halo = captured ? 0.0 : exp(-max(dist - 0.18, 0.0) * 5.2) * 0.16;
   accum += vec3(0.86, 0.56, 0.28) * halo;
 
   float lum = max(accum.r, max(accum.g, accum.b));
   float eventHorizon = captured ? smoothstep(0.34, 0.20, dist) : 0.0;
-  float alpha = clamp((lum * 1.18 + eventHorizon * 0.99) * outerFade * uAlpha, 0.0, 1.0);
-  vec3 outCol = clamp(accum, 0.0, 1.32) * outerFade * uAlpha;
+  float alpha = clamp((lum * 1.18 + eventHorizon * 0.995) * outerFade * uAlpha, 0.0, 1.0);
+  vec3 outCol = clamp(accum, 0.0, 1.36) * outerFade * uAlpha;
   gl_FragColor = vec4(outCol, alpha);
 }
 `;
@@ -290,6 +313,8 @@ uniform float uSeed;
 uniform float uAlpha;
 uniform int uType;
 uniform vec3 uLightDir;
+uniform vec3 uLightColor;
+uniform float uStarTemp;
 uniform float uRingTilt;
 uniform float uRoll;
 
@@ -339,7 +364,7 @@ float rockyHeight(vec3 n) {
   return base * 0.72 + pow(max(ridge, 0.0), 2.4) * 0.35 - bowl * 0.25;
 }
 
-vec4 evalRings(vec3 ro, vec3 rd, vec3 lightDir, float rInner, float rOuter, float planetR, vec3 ringNormal, float typeF) {
+vec4 evalRings(vec3 ro, vec3 rd, vec3 lightDir, vec3 lightColor, float rInner, float rOuter, float planetR, vec3 ringNormal, float typeF) {
   float denom = dot(rd, ringNormal);
   if (abs(denom) < 1e-4) return vec4(0.0);
   float t = -dot(ro, ringNormal) / denom;
@@ -349,31 +374,37 @@ vec4 evalRings(vec3 ro, vec3 rd, vec3 lightDir, float rInner, float rOuter, floa
   if (r < rInner || r > rOuter) return vec4(0.0);
 
   float u = (r - rInner) / (rOuter - rInner);
-  float fine1 = 0.5 + 0.5 * sin(u * 135.0 + vnoise2(vec2(u * 40.0, uSeed * 5.0)) * 2.5);
-  float fine2 = 0.5 + 0.5 * sin(u * 310.0);
-  float density = smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.90, u);
-  density *= (0.45 + 0.35 * fine1 + 0.20 * fine2);
+  float angle = atan(hit.z, hit.x);
+  // Differential Keplerian particle granularity simulates thousands of orbiting ice boulders & dust ringlets.
+  float kepler = angle + uTime * (0.045 / max(pow(r, 1.25), 0.2));
+  float fine1 = 0.5 + 0.5 * sin(u * 160.0 + vnoise2(vec2(u * 44.0, uSeed * 5.0)) * 2.5);
+  float fine2 = 0.5 + 0.5 * sin(u * 380.0);
+  float sparkle = 0.72 + 0.56 * vnoise2(vec2(u * 95.0, kepler * 26.0));
+  float density = smoothstep(0.0, 0.04, u) * smoothstep(1.0, 0.91, u);
+  density *= (0.40 + 0.34 * fine1 + 0.16 * fine2 + 0.14 * sparkle);
 
-  // Cassini & Encke divisions on the main gas giant ring.
-  float cassini = 1.0 - smoothstep(0.54, 0.56, u) * (1.0 - smoothstep(0.62, 0.64, u)) * 0.92;
-  float encke = 1.0 - smoothstep(0.84, 0.85, u) * (1.0 - smoothstep(0.87, 0.88, u)) * 0.72;
-  float innerC = u < 0.22 ? 0.38 : 1.0;
-  density *= cassini * encke * innerC;
-  if (typeF > 0.5) density *= 0.42;
+  // Distinct C (inner translucent), B (dense bright), Cassini gap, A, Encke gap, and narrow F-ring.
+  float innerC = u < 0.22 ? mix(0.28, 0.55, u / 0.22) : 1.0;
+  float denseB = (u >= 0.22 && u < 0.54) ? 1.15 : 1.0;
+  float cassini = 1.0 - smoothstep(0.54, 0.555, u) * (1.0 - smoothstep(0.625, 0.64, u)) * 0.94;
+  float encke = 1.0 - smoothstep(0.84, 0.85, u) * (1.0 - smoothstep(0.87, 0.88, u)) * 0.78;
+  float fRing = exp(-pow(abs(u - 0.955) * 48.0, 2.0)) * 0.55;
+  density = density * innerC * denseB * cassini * encke + fRing * 0.32;
+  if (typeF > 0.5) density *= 0.44;
 
   // Planet shadow cast onto the far rings.
   float b = dot(hit, lightDir);
   float shadow = 1.0;
   if (b < 0.0) {
     float perp = length(hit - lightDir * b);
-    shadow = smoothstep(planetR * 0.96, planetR * 1.07, perp);
+    shadow = smoothstep(planetR * 0.96, planetR * 1.06, perp);
   }
 
-  vec3 warmIce = vec3(0.76, 0.72, 0.63);
-  vec3 coolIce = vec3(0.62, 0.71, 0.79);
-  vec3 col = mix(coolIce, warmIce, smoothstep(0.2, 0.8, u) * (typeF > 0.5 ? 0.25 : 0.72));
-  col *= 0.22 + 0.78 * shadow;
-  float alpha = clamp(density * (typeF > 0.5 ? 0.36 : 0.68), 0.0, 0.82);
+  vec3 warmIce = vec3(0.79, 0.74, 0.64);
+  vec3 coolIce = vec3(0.62, 0.72, 0.82);
+  vec3 col = mix(coolIce, warmIce, smoothstep(0.18, 0.80, u) * (typeF > 0.5 ? 0.22 : 0.72)) * lightColor;
+  col *= 0.16 + 0.84 * shadow;
+  float alpha = clamp(density * (typeF > 0.5 ? 0.38 : 0.72), 0.0, 0.85);
   return vec4(col, alpha);
 }
 
@@ -391,26 +422,44 @@ void main() {
   // Ring plane tilted slightly from XZ plane so camera along +Z sees a dramatic 3D ellipse.
   vec3 ringNormal = normalize(vec3(0.0, cos(uRingTilt), sin(uRingTilt)));
 
-  // Star / Sun rendering path.
+  // Living Star / Sun rendering path with spectral temperature, prominences, and occasional flare arcs.
   if (uType == 3) {
     float d = length(p);
-    float corona = exp(-max(d - radius, 0.0) * 6.5) * 0.36;
     float ang = atan(p.y, p.x);
-    float rays = 0.75 + 0.25 * sin(ang * 14.0 + uTime * 0.14 + vnoise2(vec2(ang * 5.0, uTime * 0.08)) * 3.0);
-    vec3 col = vec3(0.95, 0.64, 0.24) * corona * rays;
-    float alpha = clamp(corona * rays * 1.1, 0.0, 1.0);
+    float temp = clamp(uStarTemp, 0.0, 1.0);
+    vec3 coreM = vec3(1.0, 0.72, 0.44);
+    vec3 edgeM = vec3(0.72, 0.24, 0.08);
+    vec3 coreG = vec3(1.0, 0.95, 0.78);
+    vec3 edgeG = vec3(0.88, 0.48, 0.16);
+    vec3 coreB = vec3(0.92, 0.96, 1.0);
+    vec3 edgeB = vec3(0.42, 0.66, 0.98);
+    vec3 centerCol = temp < 0.5 ? mix(coreM, coreG, temp * 2.0) : mix(coreG, coreB, (temp - 0.5) * 2.0);
+    vec3 edgeCol = temp < 0.5 ? mix(edgeM, edgeG, temp * 2.0) : mix(edgeG, edgeB, (temp - 0.5) * 2.0);
+
+    float corona = exp(-max(d - radius, 0.0) * 6.2) * 0.40;
+    float rays = 0.72 + 0.28 * sin(ang * 13.0 + uTime * 0.12 + vnoise2(vec2(ang * 5.0, uTime * 0.08)) * 3.0);
+    // Animated arching chromospheric prominences emerging softly beyond the limb.
+    float pLoop1 = exp(-pow(abs(ang - (0.55 + uSeed * 4.0)) * 5.0, 2.0)) * exp(-pow(abs(d - (radius + 0.085)) * 18.0, 2.0));
+    float pLoop2 = exp(-pow(abs(ang + (1.4 - uSeed * 2.5)) * 5.8, 2.0)) * exp(-pow(abs(d - (radius + 0.068)) * 20.0, 2.0));
+    float flareBeat = pow(max(sin(uTime * 0.19 + uSeed * 12.0), 0.0), 6.0);
+    float flareArc = exp(-pow(abs(ang - 2.1) * 4.2, 2.0)) * exp(-max(d - radius, 0.0) * 9.0) * flareBeat * 0.55;
+    float prom = (pLoop1 * (0.5 + 0.5 * sin(uTime * 0.23 + uSeed * 5.0)) + pLoop2 * (0.45 + 0.55 * cos(uTime * 0.18))) * 0.65;
+
+    vec3 col = edgeCol * (corona * rays + prom * 1.15) + centerCol * flareArc;
+    float alpha = clamp((corona * rays + prom * 0.7 + flareArc * 0.6) * 1.15, 0.0, 1.0);
     if (d < radius) {
       float z = sqrt(max(radius * radius - d * d, 0.0));
       vec3 n = normalize(vec3(p.x, p.y, z));
-      float gran = fbm3Low(n * 8.5 + vec3(uTime * 0.06, -uTime * 0.04, uSeed * 5.0));
-      float fine = vnoise3(n * 22.0 + vec3(-uTime * 0.11, uTime * 0.08, 0.0));
-      float spots = smoothstep(0.30, 0.18, fbm3Low(n * 3.4 + vec3(uTime * 0.015, uSeed * 2.0, 0.0)));
-      float limb = pow(max(n.z, 0.0), 0.45);
-      vec3 centerCol = vec3(1.0, 0.94, 0.74);
-      vec3 edgeCol = vec3(0.88, 0.48, 0.16);
-      vec3 surf = mix(edgeCol, centerCol, limb) * (0.86 + 0.22 * mix(gran, fine, 0.35));
-      surf *= (1.0 - spots * 0.46);
-      float aa = smoothstep(radius, radius - 0.015, d);
+      float gran = fbm3Low(n * 9.0 + vec3(uTime * 0.065, -uTime * 0.042, uSeed * 5.0));
+      float plasma = fbm3Low(n * 4.8 + vec3(-uTime * 0.03, uTime * 0.045, gran * 0.8));
+      float fine = vnoise3(n * 24.0 + vec3(-uTime * 0.12, uTime * 0.09, 0.0));
+      float spotField = fbm3Low(n * 3.2 + vec3(uTime * 0.012, uSeed * 3.0, 0.0));
+      float spots = smoothstep(0.28, 0.17, spotField);
+      float faculae = smoothstep(0.30, 0.36, spotField) * (1.0 - smoothstep(0.36, 0.44, spotField));
+      float limb = pow(max(n.z, 0.0), 0.48);
+      vec3 surf = mix(edgeCol, centerCol, limb) * (0.84 + 0.24 * mix(mix(gran, plasma, 0.45), fine, 0.32));
+      surf = surf * (1.0 - spots * 0.52) + centerCol * faculae * 0.22;
+      float aa = smoothstep(radius, radius - 0.014, d);
       col = mix(col, surf, aa);
       alpha = max(alpha, aa);
     }
@@ -435,7 +484,7 @@ void main() {
       float tr = -dot(ro, ringNormal) / denom;
       if (tr > 0.0) {
         tRing = tr;
-        ringCol = evalRings(ro, rd, lightDir, rInner, rOuter, radius, ringNormal, float(uType));
+        ringCol = evalRings(ro, rd, lightDir, uLightColor, rInner, rOuter, radius, ringNormal, float(uType));
       }
     }
   }
@@ -520,12 +569,14 @@ void main() {
     }
 
     float fresnel = pow(max(1.0 - max(dot(n, -rd), 0.0), 0.0), 3.6);
-    vec3 atmoTint = (uType == 2) ? vec3(0.72, 0.54, 0.38) : vec3(0.52, 0.78, 0.94);
+    vec3 atmoTint = ((uType == 2) ? vec3(0.72, 0.54, 0.38) : vec3(0.52, 0.78, 0.94)) * mix(vec3(1.0), uLightColor, 0.45);
     float dayMask = smoothstep(-0.18, 0.55, dot(n, lightDir));
+    // Subtle reflected ring-shine softens the planet's equatorial night side.
+    float ringShine = hasRings ? (1.0 - smoothstep(-0.2, 0.35, ndl)) * exp(-pow(abs(n.y) * 3.8, 2.0)) * (uType == 0 ? 0.095 : 0.045) : 0.0;
 
-    vec3 nightAmbient = albedo * 0.045;
-    vec3 lit = albedo * diffuse * ringShadow + albedo * vec3(1.0, 0.82, 0.64) * terminatorWarm;
-    vec3 surfCol = nightAmbient + lit + atmoTint * fresnel * dayMask * 0.52;
+    vec3 nightAmbient = albedo * (0.042 + ringShine * vec3(0.85, 0.88, 0.96));
+    vec3 lit = albedo * uLightColor * diffuse * ringShadow + albedo * vec3(1.0, 0.76, 0.54) * terminatorWarm;
+    vec3 surfCol = nightAmbient + lit + atmoTint * fresnel * dayMask * 0.55;
     // Soft anti-aliased outer limb edge.
     float edgeAA = smoothstep(radius, radius - 0.012, pd);
     accum = mix(accum, surfCol, edgeAA);

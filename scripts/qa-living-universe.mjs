@@ -42,6 +42,7 @@ try {
 
   // 2. Soft navigate to verify continuous universeTime across pages.
   const timeBeforeNav = await page.evaluate(() => window.__cosmosDebug.getStats().universeTime);
+  const seedBeforeNav = await page.evaluate(() => window.__cosmosDebug.getStats().sessionSeed);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await page.waitForTimeout(120);
   await page.locator('.desktop-nav a[href="/experience.html"]').click();
@@ -49,7 +50,8 @@ try {
   await page.waitForTimeout(450);
   const expStats = await page.evaluate(() => window.__cosmosDebug.getStats());
   assert.ok(expStats.universeTime >= timeBeforeNav, `expected universeTime to persist across soft navigation (${timeBeforeNav} -> ${expStats.universeTime})`);
-  results.continuity = { before: timeBeforeNav, after: expStats.universeTime };
+  assert.equal(expStats.sessionSeed, seedBeforeNav, 'expected sessionSeed to persist across soft navigation');
+  results.continuity = { before: timeBeforeNav, after: expStats.universeTime, sessionSeed: expStats.sessionSeed };
   await page.screenshot({ path: join(outDir, 'scene-experience-blackhole.png') });
 
   // Capture pure sky-only close-ups of each hero body (hiding foreground UI temporarily for inspection).
@@ -77,10 +79,12 @@ try {
 
   results.skyHome = await captureSceneOnly('/', 'home', 900, 'sky-home-gas-giant.png');
   results.skyAbout = await captureSceneOnly('/about.html', 'about', 0, 'sky-about-moon.png');
-  results.skyExperience = await captureSceneOnly('/experience.html', 'experience', 0, 'sky-experience-blackhole.png');
+  results.skyExperience = await captureSceneOnly('/experience.html', 'experience', 0, 'sky-experience-constellations.png');
   results.skyCredentials = await captureSceneOnly('/credentials.html', 'credentials', 560, 'sky-credentials-rocky-remnant.png');
   results.skyProjects = await captureSceneOnly('/projects.html', 'projects', 0, 'sky-projects-icy-galaxy.png');
   results.skyBlog = await captureSceneOnly('/blog.html', 'blog', 0, 'sky-blog-nebula.png');
+  results.skyVoid = await captureSceneOnly('/404.html', 'lost', 0, 'sky-404-void.png');
+  assert.equal(results.skyVoid.scene, 'uncharted-void', '404 page should render dedicated uncharted-void scene');
 
   for (const [k, s] of Object.entries(results)) {
     if (s.darkFraction !== undefined) {
@@ -88,7 +92,7 @@ try {
     }
   }
 
-  // 3. Render & capture ALL 10 rare celestial phenomena (both solar & lunar eclipse).
+  // 3. Render & capture ALL 12 rare celestial phenomena / easter eggs (solar & lunar eclipse + sunrise + ancient-probe).
   await page.goto(base + '/about.html');
   await page.waitForFunction(() => document.querySelector('.ambient-field')?.dataset.page === 'about' && window.__cosmosDebug);
   await page.evaluate(() => {
@@ -99,6 +103,7 @@ try {
     ['comet', 0.45, 0.4],
     ['shower', 0.42, 0.35],
     ['transit', 0.46, 0.45],
+    ['sunrise', 0.62, 0.45],
     ['aurora', 0.50, 0.37],
     ['eclipse', 0.38, 0.30], // solar diamond-ring
     ['eclipse', 0.50, 0.78], // lunar blood eclipse
@@ -106,6 +111,7 @@ try {
     ['pulsar', 0.50, 0.52],
     ['supernova', 0.48, 0.5],
     ['black-hole-lens', 0.50, 0.48],
+    ['ancient-probe', 0.45, 0.5],
   ];
   for (const [name, progress, seed] of previews) {
     const label = name === 'eclipse' ? (seed > 0.58 ? 'eclipse-lunar' : 'eclipse-solar') : name;
