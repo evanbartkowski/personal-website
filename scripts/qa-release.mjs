@@ -24,7 +24,7 @@ try {
   await go('/');
   const version = await page.locator('html').getAttribute('data-build-version');
   await expect(page.locator('#universe')).toBeHidden();
-  await click('.atlas-link');
+  await go('/#universe');
   const proofs = page.locator('.proof-links .credential-proof');
   await expect(proofs).toHaveCount(6);
   const titles = new Set();
@@ -35,13 +35,11 @@ try {
     await page.keyboard.press('Escape');
   }
   assert.equal(titles.size, 6);
-  await expect(page.locator('.copy-email')).toHaveCount(0);
-  for (const section of ['.hero-socials', '.footer-socials']) {
-    await page.evaluate(() => {window.copied = null;});
-    await click(section + ' [data-profile="email"]');
-    await expect(page.locator('#toast.show')).toHaveText('Email copied!');
-    assert.equal(await page.evaluate(() => window.copied), 'evan.bartkowski@icloud.com');
-  }
+  await expect(page.locator('.copy-email, .hero-socials')).toHaveCount(0);
+  await page.evaluate(() => {window.copied = null;});
+  await click('.footer-socials [data-profile="email"]');
+  await expect(page.locator('#toast.show')).toHaveText('Email copied!');
+  assert.equal(await page.evaluate(() => window.copied), 'evan.bartkowski@icloud.com');
   await click('.latest-guide');
   await page.waitForURL('**/blog/microsoft-information-security-administrator.html');
   await ready();
@@ -61,15 +59,11 @@ try {
   await page.setViewportSize({width: 375,height:812});
   await click('#tab-study');
   await expect(page.locator('#study')).toBeVisible();
-  await expect(page.locator('.sg-sidebar')).not.toHaveAttribute('open');
-  await page.locator('.sg-topic-actions button', {hasText:'Mark Studied'}).first().click();
-  await expect(page.locator('.sg-toc-count').first()).toHaveText('1/2');
+  await expect(page.locator('.sg-sidebar, .sg-toc-head, .sg-progress-box')).toHaveCount(0);
   const topics = ['Roles & Case Study','Information Protection','DLP','Retention','Insider Risk & AI','Auditing & eDiscovery','Insider Risk & AI','Roles & Case Study'];
   for (const [index,topic] of topics.entries()) {
     await click('#tab-study');
-    await click('.sg-drawer-label');
-    await page.locator('.sg-toc-chapter-btn').nth(index).click();
-    await expect(page.locator('.sg-sidebar')).not.toHaveAttribute('open');
+    await page.locator('.sg-chapter-pill').nth(index).click();
     await click('.sg-practice-link');
     await expect(page.locator('#tab-practice')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.quiz-topic-btn.active')).toHaveAttribute('data-quiz-topic', topic);
@@ -87,7 +81,8 @@ try {
   await reload();
   await expect(page.locator('#quiz-score-pill')).toHaveText('0 Correct · 0 / 100 Checked');
   await go('/projects.html');
-  for (const filter of ['live','wip','all']) {
+  await expect(page.locator('[data-filter="live"]')).toHaveCount(0);
+  for (const filter of ['wip','all']) {
     await click('[data-filter="' + filter + '"]');
     await expect(page.locator('.project-card:not([hidden])')).toHaveCount(filter==='all'?8:3);
   }

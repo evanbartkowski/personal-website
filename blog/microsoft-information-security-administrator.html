@@ -45,46 +45,36 @@
     </header>
 
     <section id="overview" class="study-section study-tabpanel study-overview-section" role="tabpanel" aria-labelledby="tab-overview">
-      <div class="study-overview-layout">
-        <div class="study-overview-main">
-          <div class="study-prose-block">
-            <h2>What SC-401 covers</h2>
-            <p>Microsoft Certified: Information Security Administrator Associate (SC-401) validates how well you can protect data across Microsoft 365 using Microsoft Purview. It focuses on implementing controls day to day: classifying sensitive content, configuring Data Loss Prevention across cloud workloads and endpoints, setting retention and records rules, investigating insider risks, managing audit and eDiscovery workflows, and reducing data exposure for Microsoft 365 Copilot and third-party AI tools.</p>
-            <p>It is aimed at cybersecurity engineers, Microsoft 365 administrators, and SOC or compliance practitioners who own data protection policies in real tenants.</p>
-          </div>
-
-          <div class="study-prose-block">
-            <h2>Core knowledge areas</h2>
-            <ul class="study-clean-list">
-              <li><strong>Information protection &amp; lifecycle:</strong> Sensitivity labels, container labels, auto-labeling, SITs, Exact Data Match (EDM), trainable classifiers, retention policies vs. labels, Preservation Lock, and records management.</li>
-              <li><strong>DLP &amp; Endpoint DLP:</strong> Rule precedence, Simulation mode, policy tips, Exchange, SharePoint, OneDrive, and Teams policies, device onboarding, browser, USB, and printing controls, and JIT protection.</li>
-              <li><strong>Insider Risk &amp; Adaptive Protection:</strong> Risk templates, HR data connectors, pseudonymization, priority content, and dynamic risk-based enforcement tied back into DLP and Conditional Access.</li>
-              <li><strong>Auditing, eDiscovery &amp; AI security:</strong> Audit Standard vs. Premium, <code>MailItemsAccessed</code>, legal holds, least-privilege Purview RBAC, DSPM, DSPM for AI, and remediating SharePoint oversharing before Copilot rollout.</li>
-            </ul>
-          </div>
-
-          <div class="study-prose-block">
-            <h2>Why it is useful in practice</h2>
-            <p>Most organizations already pay for Microsoft 365 licensing they only partially configure. Knowing where label encryption ends and container permissions begin, why a DLP rule quietly fails to show a policy tip, or how retention conflicts resolve prevents real operational mistakes—especially once Copilot starts summarizing whatever files a user already has permission to open.</p>
-          </div>
+      <div class="study-overview-single">
+        <div class="study-prose-block study-take-card">
+          <h2>My take on the exam</h2>
+          <p>The material itself isn&rsquo;t hard. You can grasp the core concepts in roughly 3+ hours of focused study and be ready to pass within a few days.</p>
+          <p>The real challenge is reading stamina: questions are wordy, tenant settings reset on almost every prompt, and roughly half the test isn&rsquo;t standard single-answer multiple choice (~50 standalone items, ~5 linked series questions sharing one setup, and ~4 case study questions). If you read carefully and pick the best answer out of several plausible options, you&rsquo;ll do fine.</p>
         </div>
 
-        <aside class="study-overview-aside">
-          <div class="study-aside-card">
-            <h3>My take on the exam</h3>
-            <p>The material itself is very approachable. You can pick up the core model in roughly 3+ hours of focused study and be ready to sit the exam in a few days.</p>
-            <p>What actually makes it tiring is the reading volume: prompts are long, tenant settings reset with almost every question, and roughly half of the exam is not standard single-answer multiple choice (~50 standalone items, ~5 linked series questions sharing one setup, and ~4 case study questions). If you read carefully and pick the best answer out of several plausible options, you will do fine.</p>
-          </div>
+        <div class="study-prose-block">
+          <h2>What SC-401 covers</h2>
+          <p>SC-401 tests day-to-day Microsoft Purview administration: classifying sensitive data, configuring DLP across cloud apps and endpoints, managing retention and records, investigating insider risks, running audit and eDiscovery workflows, and protecting data used by Microsoft 365 Copilot.</p>
+        </div>
 
-          <div class="study-aside-card">
-            <h3>How I would prepare</h3>
-            <ol class="study-prep-steps">
-              <li><strong>Watch John Christopher on Udemy.</strong> His <a href="https://www.udemy.com/course/sc-400-course-microsoft-information-protection-administrator/" class="study-inline-link" target="_blank" rel="noopener noreferrer">SC-401 Information Security Administrator Associate course ↗</a> is the best video walkthrough available right now. I watched the first 4 hours because the second half felt repetitive, though watching all 8 hours is still worthwhile for full reinforcement.</li>
-              <li><strong>Skim the <button type="button" class="study-inline-btn" data-switch-tab="study">Study Guide tab</button>.</strong> Use the comparison tables and role distinctions to lock down the exact Purview traps (precedence, licensing, onboarding prerequisites, and PowerShell cmdlets).</li>
-              <li><strong>Work through the <button type="button" class="study-inline-btn" data-switch-tab="practice">100 Practice Questions</button>.</strong> Drill until you can quickly spot why the wrong answers fail under each question's constraints.</li>
-            </ol>
-          </div>
-        </aside>
+        <div class="study-prose-block">
+          <h2>How I would prepare</h2>
+          <ol class="study-prep-steps">
+            <li><strong>Watch John Christopher on Udemy.</strong> His <a href="https://www.udemy.com/course/sc-400-course-microsoft-information-protection-administrator/" class="study-inline-link" target="_blank" rel="noopener noreferrer">SC-401 course ↗</a> is the best walkthrough right now. I watched the first 4 hours before it started repeating, though finishing all 8 hours is good reinforcement.</li>
+            <li><strong>Read the <button type="button" class="study-inline-btn" data-switch-tab="study">Study Guide</button>.</strong> Focus on the comparison tables, precedence rules, and Purview roles.</li>
+            <li><strong>Drill the <button type="button" class="study-inline-btn" data-switch-tab="practice">100 Practice Questions</button>.</strong> Practice spotting why the wrong answers fail under each prompt&rsquo;s constraints.</li>
+          </ol>
+        </div>
+
+        <div class="study-prose-block">
+          <h2>Core knowledge areas</h2>
+          <ul class="study-clean-list">
+            <li><strong>Information protection &amp; lifecycle:</strong> Sensitivity labels, SITs, EDM, trainable classifiers, retention rules, and records.</li>
+            <li><strong>DLP &amp; Endpoint DLP:</strong> Precedence, Simulation mode, policy tips, workload policies, and device restrictions.</li>
+            <li><strong>Insider Risk &amp; Adaptive Protection:</strong> Risk policies, pseudonymization, and dynamic enforcement tied to DLP.</li>
+            <li><strong>Auditing, eDiscovery &amp; AI:</strong> Audit Standard vs. Premium, legal holds, least-privilege RBAC, and DSPM for AI.</li>
+          </ul>
+        </div>
       </div>
     </section>
 

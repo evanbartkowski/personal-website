@@ -79,7 +79,6 @@ on(projectGrid, 'click', event => {
   if (button) openProject(button.dataset.project);
 });
 function matchesProject(project, filter) {
-  if (filter === 'live') return project.liveDemo;
   if (filter === 'wip') return project.wip;
   return filter === 'all' || project.group === filter;
 }

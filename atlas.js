@@ -69,15 +69,17 @@ function star(x, y, title, color) {
 function describe(host, label, title, [description,href,link], icon) {
   const copy = node('div','sky-copy');
   copy.append(node('small','sky-kind',label), node('h3','sky-title',title),node('p','',description));
-  const a = node('a','sky-source',link+' ↗');
-  a.href = href;
   if(icon) {
     const img = node('img','technology-mark');
     img.width = img.height = 35; img.alt = '';
     img.src = '/assets/skills/devicon/'+icon+'.svg';
     copy.prepend(img);
   }
-  copy.append(a);
+  if(link && href) {
+    const a = node('a','sky-source',link+' ↗');
+    a.href = href;
+    copy.append(a);
+  }
   host.replaceChildren(copy);
 }
 function chart(host) {
@@ -149,10 +151,13 @@ function journey(host,lifecycle) {
   svg.setAttribute('viewBox','0 0 1200 100'); svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('aria-hidden','true');
   const route=connect(svg,y.map((v,i)=>[i*100,v]),y.keys(),'#a9cce5');
+  const raySoft=route.cloneNode();
+  raySoft.classList.add('orbit-ray-soft');
+  raySoft.setAttribute('pathLength','100');
   const ray=route.cloneNode();
   ray.classList.add('orbit-ray');
   ray.setAttribute('pathLength','100');
-  svg.append(ray);
+  svg.append(raySoft,ray);
   types.forEach((name,i)=>{
     const key = node('span','',name);
     key.style.setProperty('--tint',colors[i]);
@@ -161,8 +166,9 @@ function journey(host,lifecycle) {
   milestones.forEach(([date,kind,title,text,url],i)=>{
     const li=node('li','');
     li.style.cssText='--tint:'+colors[types.indexOf(kind)]+';--altitude:'+y[i]+'%';
-    li.style.setProperty('--period',(4.2+i*1.61%3.7)+'s');
-    li.style.setProperty('--phase',(-i*1.43)+'s');
+    li.style.setProperty('--period',(2.6+i*1.37%2.4).toFixed(2)+'s');
+    li.style.setProperty('--phase',(-i*1.17).toFixed(2)+'s');
+    li.style.setProperty('--drift',(i%2?1:-1)*(3+i%3)+'px');
     const b=node('button','milestone');
     b.append(node('small','',date),node('i','spark'),node('span','',title));
     b.setAttribute('aria-label',[date,kind,title].join(', '));
@@ -178,7 +184,7 @@ function journey(host,lifecycle) {
       track.querySelectorAll('button').forEach(other=>other.setAttribute('aria-pressed',String(b===other)));
       viewport.scrollTo({left: li.offsetLeft + li.offsetWidth/2 - viewport.clientWidth/2, behavior:
         host.matches(':focus-within') && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'});
-      describe(detail,date+'  /  '+kind,title,[text,url,'View details']);
+      describe(detail,date+'  /  '+kind,title,[text]);
     };
     li.append(b);
     track.append(li);

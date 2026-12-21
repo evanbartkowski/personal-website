@@ -96,8 +96,8 @@ try {
   assert.equal(await page.locator('#reactor').getAttribute('data-plasma-plumes'), '6', 'six small solar wisps');
   assert.match(await page.locator('h1').innerText(), /Evan\s+Bartkowski/);
   assert.match(await page.locator('.hero-role').innerText(), /Cybersecurity Engineer\s+Software Developer/);
-  assert.equal(await page.locator('#home .hero-copy').evaluate(node => getComputedStyle(node).textAlign), 'left');
-  assert.ok(await page.locator('.vista img').evaluate(img=>img.complete && img.naturalWidth>=1600));
+  assert.equal(await page.locator('#home .hero-copy').evaluate(node => getComputedStyle(node).textAlign), 'center');
+  assert.equal(await page.locator('.vista,.atlas-link,.hero-socials,#explore').count(), 0, 'unified home without AI landscape backdrop or duplicate intro');
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   assert.equal(await page.locator('#portrait-launch').getAttribute('aria-controls'), 'portrait-conversation');
   assert.equal(await page.locator('.lab-disclosure').count(), 0, 'the home action is a direct Terminal control');

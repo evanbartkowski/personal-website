@@ -136,18 +136,23 @@ body .milestone span {font-size:13px}
 /* Auxiliary charts only open on request, including direct links. */
 #universe:not(:target,.linked),#open-source:not(:target,.linked) {display:none}
 
-/* A single sky with a movable coordinate frame. */
+/* A centered, abstract overlapping constellation sky. */
+#skill-map .atlas-head { justify-content: center; text-align: center; }
 #skill-chart:has(.tree-window) {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,24%);
-  gap:0 4%; align-items:center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  max-width: 1180px;
+  margin-inline: auto;
 }
 .tree-tools,.tree-tools form {display:flex;align-items:center;gap:6px}
 .tree-tools {
-  grid-column:1; padding:6px 0; border-block:1px solid var(--rule);
+  padding:6px 0; border-block:1px solid var(--rule);
   position:relative; z-index:3;
 }
 .tree-tools form {position:relative;flex:auto;min-width:0;max-width:300px;margin-right:auto}
-.tree-tools :is(input,button),.related-stars button {
+.tree-tools :is(input,button) {
   min-width:0; background:transparent; color:var(--prose); border:0;
   padding:0 8px; font:500 15px var(--sans); min-height:42px;
 }
@@ -156,105 +161,135 @@ body .milestone span {font-size:13px}
 .tree-tools button:not(.tree-reset) {font-size:23px;min-width:39px}
 .tree-tools button:disabled {opacity:.38}
 .tree-tools .tree-reset {white-space:nowrap}
-.tree-tools button:hover,.related-stars button:hover {color:white;text-decoration:underline;text-underline-offset:5px}
+.tree-tools button:hover {color:white;text-decoration:underline;text-underline-offset:5px}
 .tree-results {position:absolute;top:100%;left:0;width:max(100%,225px);padding:7px 12px;background:#060c12;box-shadow:0 10px 24px #000c;border:1px solid var(--rule)}
 body .tree-results button:not(.tree-reset),.tree-results p {display:block;text-align:left;font-size:15px;width:100%}
 .tree-window {
-  height:clamp(450px,37vw,600px);overflow:clip;position:relative;isolation:isolate;
+  height:clamp(480px,44vw,640px);overflow:clip;position:relative;isolation:isolate;
   cursor:grab;touch-action:none;user-select:none;overscroll-behavior-x:contain;
   border-bottom:1px solid var(--rule);
 }
 .tree-window:active {cursor:grabbing}
 .tree-window::before,.orbit-arc::before {
   content:''; position:absolute; inset:0; pointer-events:none;
-  background:radial-gradient(ellipse farthest-side at 46% 54%,#367ca41c,transparent 95%);
+  background:radial-gradient(ellipse farthest-side at 50% 50%,#4f8ec418,transparent 92%);
 }
 .tree-sky {position:absolute;left:0;top:0;transform-origin:0 0}
 .tree-sky:not(.immediate) {transition:transform .49s cubic-bezier(.22,.76,.22,1)}
-.constellation {position:absolute;width:410px;height:270px}
+.constellation-web {
+  position:absolute; left:0; top:0; pointer-events:none; overflow:visible;
+}
+.constellation-web line {
+  stroke: rgba(168, 206, 245, 0.12);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 6;
+}
+.constellation {position:absolute;width:410px;height:270px;pointer-events:none}
 .constellation svg {position:absolute;width:100%;height:100%;pointer-events:none;overflow:visible}
-.constellation polyline {fill:none;stroke:var(--tint);stroke-width:1;opacity:.45;transition:opacity .65s}
-.constellation.lit polyline {opacity:.85}
-.constellation polyline.trace {stroke:white;stroke-width:1.2;opacity:0}
+.constellation polyline {fill:none;stroke:var(--tint);stroke-width:1;opacity:.48;pointer-events:stroke;transition:opacity .45s,filter .45s}
+.constellation:is(:hover,:focus-within,.lit) polyline {opacity:.92;filter:drop-shadow(0 0 6px var(--tint))}
+.constellation polyline.trace {stroke:white;stroke-width:1.3;opacity:0}
 .constellation.lit .trace {animation:starlight 1s ease-out}
-@keyframes starlight {0%{stroke-dasharray:0 100;opacity:.2}65%{opacity:.88}100%{stroke-dasharray:100 100;opacity:0}}
+@keyframes starlight {0%{stroke-dasharray:0 100;opacity:.2}65%{opacity:.92}100%{stroke-dasharray:100 100;opacity:0}}
 .constellation .formation-name,.constellation .sky-star {
   position:absolute;translate:-50% -50%;transform:scale(var(--inverse));padding:0;
-  border:none;background:none;color:var(--tint);white-space:nowrap;
+  border:none;background:none;color:var(--tint);white-space:nowrap;pointer-events:auto;
 }
-.tree-sky:not(.immediate) :is(.formation-name,.sky-star) {transition:transform .49s cubic-bezier(.22,.76,.22,1)}
+.tree-sky:not(.immediate) :is(.formation-name,.sky-star) {transition:transform .49s cubic-bezier(.22,.76,.22,1),opacity .26s ease}
 .constellation .formation-name {
-  left:205px;top:20px;font:450 clamp(14px,1.23vw,19px)/1.1 var(--serif);
-  letter-spacing:.01em;min-height:30px;text-shadow:0 2px 5px black;
+  left:205px;top:24px;font:450 clamp(14px,1.25vw,19px)/1.15 var(--serif);
+  letter-spacing:.015em;min-height:30px;padding:4px 10px;border-radius:999px;
+  text-shadow:0 2px 8px #000,0 0 14px color-mix(in srgb,var(--tint) 55%,transparent);
+  opacity:0;pointer-events:none;transition:opacity .24s ease;
+}
+.constellation:is(:hover,:focus-within) .formation-name {
+  opacity:1;pointer-events:auto;
 }
 .formation-name:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
 .constellation .sky-star {width:var(--hit);height:var(--hit)}
 .constellation .sky-star .spark {
-  width:var(--dot);height:var(--dot);rotate:0deg;scale:1;transition:transform .32s,box-shadow .55s;
-  box-shadow:0 0 4px 1px var(--tint),0 0 11px var(--tint);
+  width:var(--dot);height:var(--dot);rotate:0deg;scale:1;transition:transform .32s,box-shadow .45s;
+  box-shadow:0 0 5px 1.5px var(--tint),0 0 14px 2px color-mix(in srgb,var(--tint) 75%,transparent),0 0 26px color-mix(in srgb,var(--tint) 35%,transparent);
 }
 .constellation .sky-star:nth-child(3n) .spark {rotate:22deg;scale:1.18}
-.constellation.lit .sky-star .spark {box-shadow:0 0 5px 1px,0 0 13px 2px,0 0 27px;transition-delay:var(--delay)}
-.constellation .spark::before {height:calc(3.4 * var(--dot))}
-.constellation .spark::after {height:calc(2.5 * var(--dot))}
-.constellation .sky-star[aria-pressed=true]::after {width:calc(5 * var(--dot));height:calc(5 * var(--dot))}
+.constellation.lit .sky-star .spark {box-shadow:0 0 6px 2px #fff,0 0 16px 3px var(--tint),0 0 32px var(--tint);transition-delay:var(--delay)}
+@media (prefers-reduced-motion: no-preference) {
+  .constellation .sky-star .spark {
+    animation: skill-star-pulse var(--pulse-dur, 3.6s) var(--pulse-delay, 0s) ease-in-out infinite alternate;
+  }
+  @keyframes skill-star-pulse {
+    0% { opacity: 0.62; scale: 0.86; }
+    100% { opacity: 1; scale: 1.24; }
+  }
+}
+.constellation .spark::before {height:calc(3.8 * var(--dot))}
+.constellation .spark::after {height:calc(2.8 * var(--dot))}
+.constellation .sky-star[aria-pressed=true]::after {width:calc(5.2 * var(--dot));height:calc(5.2 * var(--dot))}
 .tree-caption {
   position:absolute;top:calc(50% + 25px);left:50%;translate:-50% -50%;
   color:#edf4ff;text-shadow:0 0 4px #000,0 0 3px #000,0 0 2px #000;pointer-events:none;
   font:500 13px/1.1 var(--sans);
 }
 
-#skill-chart .sky-note {grid-area:1/2/3/3;min-width:0}
-#skill-chart .sky-title {font-size:clamp(29px,2.5vw,42px);overflow-wrap:anywhere}
-#skill-chart .sky-copy p {font-size:15px}
-.related-stars {border-top:1px solid var(--rule);padding-top:18px;margin-top:16px}
-.related-stars small {display:block;margin-bottom:6px}
-.related-stars button {padding:6px 0;text-align:left;display:block;min-height:34px}
-.related-stars button::after {content:' ↗';color:var(--ice)}
+#skill-chart .sky-note {
+  max-width: 720px;
+  width: 100%;
+  margin: 26px auto 0;
+  text-align: center;
+  min-width: 0;
+}
+#skill-chart .sky-copy { display: grid; justify-items: center; }
+#skill-chart .sky-copy p { font-size: 15.5px; max-width: 62ch; }
+#skill-chart .technology-mark { float: none; margin: 0 0 10px; }
+#skill-chart .sky-title { font-size: clamp(28px, 2.5vw, 40px); overflow-wrap: anywhere; margin: 8px 0 10px; }
 @media(max-width:1000px){
-  #skill-chart:has(.tree-window) {display:block}
-  .tree-window {height:clamp(382px,57vw,520px)}
-  #skill-chart .sky-note {padding-block:20px;min-height:310px}
-  .related-stars {margin:0;padding-top:10px}
-  .related-stars button {display:inline;margin-right:17px;font-size:14px}
+  .tree-window {height:clamp(410px,60vw,540px)}
+  #skill-chart .sky-note {padding-block:14px 10px;min-height:190px}
 }
 @media(max-width:760px){
   .tree-tools,.tree-tools form {gap:0}
   .tree-tools :is(input,button) {font-size:14px;padding-inline:4px}
   .tree-tools button:not(.tree-reset) {min-width:34px}
-  .tree-window {height:clamp(410px,61svh,590px)}
+  .tree-window {height:clamp(420px,65svh,590px)}
   .constellation .formation-name {font-size:14px}
 }
 @media(max-width:440px){
-  .tree-window {height:clamp(415px,135vw,570px)}
+  .tree-window {height:clamp(425px,135vw,570px)}
 }
 
-/* Timeline light travels along the actual data path. The stars and their
-   connections share one moving plane so they cannot drift out of alignment. */
+/* Timeline light travels along the actual data path. Dual-layer pulses,
+   gentle node drift, and livelier twinkle bring the milestone arc alive. */
 .orbit-window {mask-image:linear-gradient(90deg,transparent,#000 3% 97%,transparent)}
 .orbit-arc > svg {overflow:visible}
-.orbit-arc polyline {opacity:.62;filter:none}
-.orbit-arc .orbit-ray {opacity:0;stroke:#e4f7ff;stroke-dasharray:3 100;stroke-width:1.7}
+.orbit-arc polyline {opacity:.68;filter:drop-shadow(0 0 4px rgba(154, 206, 255, 0.35))}
+.orbit-arc .orbit-ray-soft {opacity:0;stroke:rgba(130, 204, 255, 0.55);stroke-dasharray:10 100;stroke-width:5.5;filter:blur(3px)}
+.orbit-arc .orbit-ray {opacity:0;stroke:#f0fbff;stroke-dasharray:3.5 100;stroke-width:2;filter:drop-shadow(0 0 6px #9ce0ff)}
 .milestone .spark,.tree-window .spark {pointer-events:none}
 .milestone span,.milestone small {transition:color .3s,text-shadow .3s}
-.milestone:is(:hover,:focus-visible,[aria-pressed=true]) span {color:var(--tint);text-shadow:0 0 13px color-mix(in srgb,var(--tint) 60%,transparent)}
+.milestone:is(:hover,:focus-visible,[aria-pressed=true]) span {color:var(--tint);text-shadow:0 0 14px color-mix(in srgb,var(--tint) 70%,transparent)}
 .milestone[aria-pressed=true]::before {
-  content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;width:92px;height:92px;
-  border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 23%,transparent),transparent);
+  content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;width:98px;height:98px;
+  border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 28%,transparent),transparent);
 }
 @media(prefers-reduced-motion:no-preference) {
-  .orbit-arc {animation:orbit-float 16s ease-in-out infinite alternate}
-  .orbit-arc .orbit-ray {animation:orbit-flight 17s ease-in-out infinite}
+  .orbit-arc {animation:orbit-float 11s ease-in-out infinite alternate}
+  .orbit-arc .orbit-ray {animation:orbit-flight 9.5s linear infinite}
+  .orbit-arc .orbit-ray-soft {animation:orbit-flight 9.5s linear infinite}
+  .orbit-track li {animation:milestone-drift calc(var(--period) * 2.1) var(--phase) ease-in-out infinite alternate}
   .milestone:not(:hover,[aria-pressed=true]) .spark {animation:orbit-pulse var(--period) var(--phase) ease-in-out infinite alternate}
-  .milestone[aria-pressed=true]::before {animation:orbit-glow 3.4s ease-in-out infinite alternate}
-  #career-chart:not(.in-view) :is(.orbit-arc,.orbit-ray,.spark),#career-chart:not(.in-view) .milestone::before {animation-play-state:paused}
+  .milestone[aria-pressed=true]::before {animation:orbit-glow 2.4s ease-in-out infinite alternate}
+  #career-chart:not(.in-view) :is(.orbit-arc,.orbit-ray,.orbit-ray-soft,.spark,.orbit-track li),#career-chart:not(.in-view) .milestone::before {animation-play-state:paused}
   @keyframes orbit-flight {
-    0%,66%,100% {opacity:0}
-    0% {stroke-dashoffset:3}
-    9%,54% {opacity:1}
-    66%,100% {stroke-dashoffset:-100}
+    0% {opacity:0;stroke-dashoffset:4}
+    8% {opacity:.95}
+    76% {opacity:.9}
+    92%,100% {opacity:0;stroke-dashoffset:-104}
   }
-  @keyframes orbit-float {from {translate:0 -3px} to {translate:0 4px}}
-  @keyframes orbit-pulse {from {opacity:.58;scale:.84} to {opacity:1;scale:1.08}}
-  @keyframes orbit-glow {from {opacity:.4;scale:.76} to {opacity:1;scale:1.16}}
+  @keyframes milestone-drift {
+    from {translate:0 calc(var(--drift, 3px) * -1)}
+    to {translate:0 var(--drift, 3px)}
+  }
+  @keyframes orbit-float {from {translate:0 -5px} to {translate:0 6px}}
+  @keyframes orbit-pulse {from {opacity:.52;scale:.82} to {opacity:1;scale:1.28}}
+  @keyframes orbit-glow {from {opacity:.42;scale:.76} to {opacity:1;scale:1.26}}
 }

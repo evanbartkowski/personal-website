@@ -41,27 +41,13 @@ try {
   await page.locator('.sg-shell').waitFor();
   assert.equal(await page.locator('#study').isVisible(), true);
   assert.equal(await page.locator('#overview').isVisible(), false);
-  assert.equal(await page.locator('#study .quiz-card, #study .study-card-toggle').count(), 0);
-  assert.equal(await page.locator('.sg-toc-group').count(), 8);
-
-  // Test Study Guide interactive controls
-  await page.locator('.sg-toc-head .sg-search-input').fill('Preservation');
-  assert.ok(await page.locator('.sg-toc-topic-btn').count() >= 1);
-  await page.locator('.sg-toc-head .sg-search-input').fill('');
-  await page.locator('.sg-topic-actions button', { hasText: 'Bookmark' }).first().click();
-  await page.locator('.sg-topic-actions button', { hasText: 'Mark Studied' }).first().click();
-  assert.match(await page.locator('.sg-progress-label').textContent(), /1 of 15 topics studied/);
-  await page.reload({ waitUntil: 'load' });
-  await page.locator('.sg-shell').waitFor();
-  assert.equal(await page.locator('#tab-study').getAttribute('aria-selected'), 'true');
-  assert.match(await page.locator('.sg-progress-label').textContent(), /1 of 15 topics studied/);
+  assert.equal(await page.locator('#study .quiz-card, #study .study-card-toggle, .sg-sidebar, .sg-toc-head, .sg-progress-box').count(), 0);
+  assert.equal(await page.locator('.sg-chapter-pill').count(), 8);
   await page.getByRole('tab', { name: /Comparison Tables/ }).click();
   assert.equal(await page.locator('.sg-table-card').count(), 10);
-  await page.getByRole('tab', { name: /Glossary/ }).click();
-  await page.locator('.sg-glossary-controls .sg-search-input').fill('Preservation Lock');
-  assert.equal(await page.locator('.sg-glossary-card').count(), 1);
+  await page.getByRole('tab', { name: /Last-Minute Review/ }).click();
+  assert.ok(await page.locator('.sg-review-card').count() >= 1);
   await page.getByRole('tab', { name: /Chapters/ }).click();
-  await page.getByRole('button', { name: 'Reset Progress' }).click();
   await page.screenshot({ path: '.artifacts/sc401-study-desktop.png' });
 
   // Bridge from Study Guide chapter into Practice Questions tab

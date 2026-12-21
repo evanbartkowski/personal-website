@@ -134,26 +134,6 @@ const SCENES = {
   ] },
 };
 
-function makeSpeckBand(seed, radius) {
-  const image = document.createElement('canvas');
-  image.width = image.height = radius * 2;
-  const c = image.getContext('2d');
-  if (!c) return null;
-  c.translate(radius, radius);
-  const random = seeded(seed + 235);
-  for (let i = 0; i < radius * 4.5; i++) {
-    const x = random() * 2 - 1;
-    const y = (random() + random() + random() - 1.5) * 0.42 + 0.09 * Math.sin(7 * x) + 0.13 * x;
-    const fade = Math.max(0, 1 - x * x - y * y);
-    const pick = random();
-    c.fillStyle = pick < 0.2 ? '#ffe5c3' : pick < 0.55 ? '#c6dcff' : '#dce4f4';
-    c.globalAlpha = fade * (0.08 + random() * 0.44);
-    const size = 0.4 + random() * 0.95;
-    c.fillRect(x * radius, y * radius, size, size);
-  }
-  return image;
-}
-
 export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-motion: reduce)') } = {}) {
   if (document.querySelector('.ambient-field')) return;
   const pathPage = location.pathname.split('/').filter(Boolean)[0]?.replace(/\.html$/, '') || 'home';
@@ -163,7 +143,6 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   const palette = NEBULA_PALETTES[page] || NEBULA_PALETTES.home;
   const sceneLightColor = SCENE_LIGHT_COLORS[page] || SCENE_LIGHT_COLORS.home;
   const calmScale = scene.calmScale ?? 1;
-  const vista = document.querySelector('.vista picture');
 
   let reduceMotion = reducedMotion.matches;
   const compact = matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
@@ -196,7 +175,6 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   const lunar = scene.bodies.some(body => body.kind === 'moon') ? createLunarSurface() : null;
   field.dataset.moonPhasePeriod = String(MOON_PHASE_PERIOD);
   const images = createCelestialSprites(scene.seed, lunar?.image || null);
-  const specks = makeSpeckBand(scene.seed, compact ? 290 : 520);
 
   const motionRandom = seeded(scene.seed + sharedUniverse.seed);
   if (!sharedUniverse.events) sharedUniverse.events = createUniverseEvents(seeded(sharedUniverse.seed + 773));
@@ -210,7 +188,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     sharedUniverse.nextNova = sharedUniverse.time + 108 + motionRandom() * 22;
   }
 
-  let width = 0, height = 0, stars = [], binaries = [], clusters = [], asterisms = [], asteroids = [];
+  let width = 0, height = 0, stars = [], binaries = [], asterisms = [], asteroids = [];
   let frameId = 0, lastTick = 0, lastPaint = 0, pageTime = 0, scroll = scrollY, scrollTarget = scrollY;
   let renderedFrames = 0, lastActiveEvent = '';
   let previewOverride = null;
@@ -265,26 +243,6 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       c1: SPECTRAL_COLORS[0],
       c2: SPECTRAL_COLORS[3],
     }));
-
-    // Sparse Gaussian open star clusters nestled in the deep background.
-    clusters = Array.from({ length: compact ? 1 : 2 }, () => {
-      const cx = width * (0.16 + random() * 0.68);
-      const cy = height * (0.14 + random() * 0.66);
-      const spread = 24 + random() * 22;
-      const members = Array.from({ length: compact ? 12 : 20 }, () => {
-        const a = random() * TAU;
-        const dist = (random() + random()) * 0.5 * spread;
-        return {
-          ox: Math.cos(a) * dist,
-          oy: Math.sin(a) * dist * 0.76,
-          r: 0.32 + random() * 0.52,
-          color: random() > 0.25 ? SPECTRAL_COLORS[0] : SPECTRAL_COLORS[2],
-          alpha: 0.18 + random() * 0.36,
-          phase: random() * TAU,
-        };
-      });
-      return { x: cx, y: cy, z: 0.22 + random() * 0.14, members };
-    });
 
     asteroids = Array.from({ length: width < 761 ? Math.ceil(scene.rocks * 0.55) : scene.rocks }, (_, index) => {
       const angle = index / scene.rocks * TAU, spread = random();
@@ -715,37 +673,11 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     const px = active ? (mouse.x - 0.5) * 18 + camX : 0;
     const py = active ? (mouse.y - 0.5) * 12 + camY : 0;
 
-    if (vista && width > 760 && documentScroll < height * 1.4) {
-      const scale = Math.min(2.6, width / 580);
-      drawImage(images.nebula, width * 0.56 + Math.sin(activeTime * 0.037) * 28, height * 0.23 + Math.cos(activeTime * 0.053) * 21 - documentScroll * 0.18, scale, 0.10, -0.65 + activeTime * 0.003);
-    }
-
     const mobile = width < 761, scale = mobile ? 0.63 : clamp(width / 1450, 0.85, 1.18);
-    if (vista && (scroll < height * 1.3 || !active)) {
-      const depth = Math.min(documentScroll, height) * 0.145;
-      vista.style.transform = active ? `translate3d(0,${depth.toFixed(2)}px,0) scale(${(1.013 + Math.sin(activeTime * 0.057) * 0.009).toFixed(5)})` : 'none';
-    }
 
     // Whisper-faint ambient high-latitude aurora veil on About.
     if (active && scene.gentleAurora) {
       renderAmbientAurora(ctx, clockTime, width, height, 0.37, 0.085, compact, cosmosGL);
-    }
-
-    const skyAmount = vista ? clamp(scroll / height, 0, 1) : 1;
-    if (skyAmount && specks) {
-      const phase = activeTime * 0.009;
-      drawImage(specks, width * (0.76 + 0.06 * Math.sin(phase)) + px * 0.4, height * 0.38 - documentScroll * 0.017 + py * 0.35, 1.14, 0.72 * skyAmount, -0.52 + Math.sin(phase) * 0.11);
-      drawImage(specks, width * 0.12 + px * 0.16, height * (0.78 + 0.08 * Math.cos(phase)) - documentScroll * 0.024, 0.82, 0.54 * skyAmount, 0.87 - phase * 0.18);
-    }
-
-    // Open star clusters in deep background.
-    for (const cluster of clusters) {
-      const cx = (cluster.x + px * cluster.z + width) % width;
-      const cy = ((cluster.y + py * cluster.z - documentScroll * 0.04 * cluster.z) % height + height) % height;
-      for (const m of cluster.members) {
-        const twinkle = active ? 0.75 + 0.25 * Math.sin(activeTime * 0.8 + m.phase) : 1;
-        circle(ctx, cx + m.ox, cy + m.oy, m.r, `rgba(${m.color},${m.alpha * twinkle})`);
-      }
     }
 
     const drift = active ? Math.sin(activeTime * 0.13) * 2.5 : 0;
@@ -766,14 +698,6 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         ),
       };
       if (!['nebula', 'ship'].includes(body.kind)) {
-        if (vista) {
-          body.y += height * 0.31;
-          body.alpha *= mobile ? 0.38 : 0.58;
-          if (body.kind === 'planet') {
-            body.x = width * (mobile ? 0.965 : 0.04) + px * 0.17;
-            body.scale *= 0.64;
-          }
-        }
         if (page === 'about' && body.kind === 'moon') body.y += height * 0.18;
         if (requestedPage === 'lost' && body.kind === 'planet') {
           body.scale *= mobile ? 1.15 : 1.25;
@@ -855,7 +779,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       const p1 = Math.sin(activeTime * star.speed + star.phase);
       const p2 = Math.sin(activeTime * star.speed2 + star.phase2);
       const pulse = Math.pow((p1 * 0.68 + p2 * 0.32 + 1) / 2, 1.65);
-      const alpha = (active ? 0.04 + star.z * 0.075 + pulse * (0.24 + star.z * 0.36) : 0.16 + star.z * 0.25) * (vista ? 0.82 + 0.16 * skyAmount : 0.98);
+      const alpha = (active ? 0.04 + star.z * 0.075 + pulse * (0.24 + star.z * 0.36) : 0.16 + star.z * 0.25) * 0.98;
       if (lensArc) {
         ctx.beginPath();
         ctx.arc(lensArc.hx, lensArc.hy, lensArc.r, lensArc.ang - 0.14 * lensArc.str, lensArc.ang + 0.14 * lensArc.str);

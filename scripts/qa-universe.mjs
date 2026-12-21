@@ -23,8 +23,7 @@ try {
     const ready=()=>page.waitForFunction(()=>document.documentElement.dataset.navigationState==='idle');
     const go=async path=>{const response=await page.goto(base+path);await ready();return response.status()};
     const click=s=>page.locator(s).click();
-    await go('/');
-    await click('.atlas-link');
+    await go('/#universe');
     await expect(page.locator('#universe')).toBeInViewport();
     await expect(page.locator('.sky-enter')).toHaveCount(0);
     const stars=page.locator('#personal-chart .sky-star');
@@ -89,6 +88,7 @@ try {
     assert.notEqual(await camera(),zoomed);
     await click('.tree-reset');
     assert.equal(await camera(),initial);
+    await page.locator('.constellation').nth(2).locator('.sky-star').first().hover();
     await click('.formation-name[aria-label="Zoom to Networking"]');
     assert.notEqual(await camera(),initial);
     await expect(tree.locator('.constellation .sky-star')).toHaveCount(expected.length);

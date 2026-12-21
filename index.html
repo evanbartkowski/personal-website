@@ -54,20 +54,12 @@
   <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
   <link rel="modulepreload" href="/navigation.js" />
   <link rel="modulepreload" href="/app.js" />
-  <link rel="preload" as="image" href="/assets/sky/summit.webp" media="(min-width: 761px)" />
-  <link rel="preload" as="image" href="/assets/sky/ridge.webp" media="(max-width: 760px)" />
   <script src="/settings.js" type="module"></script>
   <script src="/navigation.js" type="module"></script>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
-  <div class="vista" aria-hidden="true">
-    <picture>
-      <source media="(max-width: 760px)" srcset="/assets/sky/ridge.webp">
-      <img src="/assets/sky/summit.webp" width="1672" height="941" fetchpriority="high" alt="">
-    </picture>
-  </div>
   <header class="site-header">
     <a href="/" class="brand" aria-label="Evan Bartkowski, home"><span>EVAN BARTKOWSKI</span></a>
     <nav class="desktop-nav" aria-label="Main navigation"><a href="/" aria-current="page">Home</a><a href="/about.html">About</a><a href="/experience.html">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html">Projects</a><a href="/blog.html">Blog</a></nav>
@@ -77,6 +69,13 @@
   <main id="main">
     <section class="hero section-wrap" id="home" aria-labelledby="hero-title">
       <div class="hero-layout">
+        <div class="hero-portrait-column">
+          <button id="portrait-launch" class="portrait-launch" type="button" aria-expanded="false" aria-controls="portrait-conversation" aria-label="Talk to my AI">
+            <div id="portrait" class="portrait-projection" role="img" aria-label="Detailed three-dimensional wireframe portrait with luminous eyes and fluid mouse-responsive movement."><span class="portrait-fallback" aria-hidden="true"></span></div>
+            <span class="portrait-action-hint">Talk to my AI <span aria-hidden="true">&#8599;</span></span>
+          </button>
+          <section id="portrait-conversation" class="portrait-conversation" hidden aria-label="Conversation with Evan&rsquo;s AI"></section>
+        </div>
         <div class="hero-copy">
           <div class="hero-greeting">
             <p class="salutation">Hello, I&rsquo;m</p>
@@ -88,37 +87,6 @@
             <a href="/experience.html" class="button button-primary">Explore my experience <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
             <a href="/assets/Evan-Bartkowski-Resume.pdf" class="text-link" data-profile="resume" download="Evan-Bartkowski-Resume.pdf"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download r&eacute;sum&eacute;</a>
           </div>
-        </div>
-        <div class="hero-foot">
-          <nav class="hero-socials" aria-label="Contact Evan">
-            <a data-profile="github" target="_blank" rel="noopener noreferrer" href="https://github.com/evanbartkowski" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.4-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.6 1.7.2 3 .1 3.3.8.9 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.5.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg></a>
-            <a data-profile="linkedin" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/evan-bartkowski-31274b299/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Zm1.3 8.4v10.3h3.3V9.4ZM6 4a1.9 1.9 0 1 0 0 3.8A1.9 1.9 0 0 0 6 4Zm4 5.4v10.3h3.3v-5.1c0-1.5.5-2.6 1.9-2.6 1.5 0 1.6 1.4 1.6 2.6v5.1H20V14c0-2.8-.6-4.9-3.8-4.9-1.6 0-2.6.9-3 1.7V9.4Z"/></svg></a>
-            <!--email_off--><a data-profile="email" href="mailto:evan.bartkowski@icloud.com" aria-label="Email Evan"><svg viewBox="0 0 24 24" aria-hidden="true" class="envelope"><rect x="1.5" y="4" width="21" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg></a><!--/email_off-->
-          </nav>
-          <a class="atlas-link" href="#universe">Personal star map <span aria-hidden="true">↘</span></a>
-          <a class="scroll-cue" href="#explore">Scroll to explore<svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 1v18m-6-6 6 6 6-6"/></svg></a>
-        </div>
-      </div>
-    </section>
-    <section class="hero section-wrap" id="explore" aria-labelledby="intro-title">
-      <div class="hero-layout">
-        <div class="hero-portrait-column">
-          <button id="portrait-launch" class="portrait-launch" type="button" aria-expanded="false" aria-controls="portrait-conversation" aria-label="Talk to my AI">
-            <div id="portrait" class="portrait-projection" role="img" aria-label="Detailed three-dimensional wireframe portrait with luminous eyes and fluid mouse-responsive movement."><span class="portrait-fallback" aria-hidden="true"></span></div>
-            <span class="portrait-action-hint">Talk to my AI <span aria-hidden="true">&#8599;</span></span>
-          </button>
-          <section id="portrait-conversation" class="portrait-conversation" hidden aria-label="Conversation with Evan&rsquo;s AI"></section>
-        </div>
-        <div class="hero-copy">
-          <div class="hero-greeting">
-            <h2 id="intro-title">Hello, I&rsquo;m Evan.</h2>
-            <p class="hero-welcome">Welcome to my website.</p>
-          </div>
-          <div class="hero-details">
-            <p class="hero-description">I&rsquo;m a cybersecurity engineer at <strong>CyberMaxx</strong> and a software developer. I build security systems, explore machine learning, and create applications and games.</p>
-            <p class="hero-description hero-invitation">Take a look around. You&rsquo;ll find my experience, projects, and the things I&rsquo;m learning.</p>
-          </div>
-          <div class="hero-ctas"><a href="/experience.html" class="button button-primary">Explore my experience <span aria-hidden="true">&#8600;</span></a><a href="/assets/Evan-Bartkowski-Resume.pdf" class="text-link" data-profile="resume" download="Evan-Bartkowski-Resume.pdf">Download r&eacute;sum&eacute; <span aria-hidden="true">&#8595;</span></a></div>
         </div>
         <div class="reactor-panel"><div id="reactor" class="reactor-stage" role="img" aria-label="Interactive Dyson megastructure with five interlocking collector rings around a luminous star. Drag to rotate."></div></div>
       </div>
