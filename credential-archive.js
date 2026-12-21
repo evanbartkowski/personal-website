@@ -36,7 +36,7 @@ export function mountCredentialArchive(section, {signal} = {}) {
       resource('Open PDF ↗',record.pdf,null,'button button-secondary'),
     );
     if (record.verification) actions.append(resource('Issuer verification ↗',record.verification));
-    if (record.originalImage) actions.append(resource(record.id === 'nscs' ? 'Original JPG ↓' : 'Download Badge ↓',record.originalImage,record.id === 'nscs' ? 'Evan-Bartkowski-NSCS-Membership.jpg' : 'Evan-Bartkowski-CompTIA-CSAP-Badge.png'));
+    if (record.originalImage) actions.append(resource(record.originalImageLabel || (record.id === 'nscs' ? 'Original JPG ↓' : 'Download Badge ↓'),record.originalImage,record.originalImageDownloadName || (record.id === 'nscs' ? 'Evan-Bartkowski-NSCS-Membership.jpg' : 'Evan-Bartkowski-CompTIA-CSAP-Badge.png')));
     dialog.showModal();
   }
   for (const button of document.querySelectorAll('.credential-proof[data-document]')) {

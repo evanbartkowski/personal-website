@@ -1,7 +1,7 @@
 import './visitor-tracking.js';
 import { mountSettings } from './settings.js';
 
-const PAGES = new Set(['/', '/index.html', '/about.html', '/experience.html', '/credentials.html', '/projects.html', '/blog.html', '/blog', '/blog/', '/blog/editor', '/blog/editor/']);
+const PAGES = new Set(['/', '/index.html', '/about.html', '/experience.html', '/credentials.html', '/projects.html', '/blog.html', '/blog', '/blog/', '/blog/editor', '/blog/editor/', '/blog/microsoft-information-security-administrator.html']);
 const normalizePath = path => /^\/blog(?:\/editor)?\/?$/.test(path) ? '/blog.html' : path === '/index.html' ? '/' : path;
 const settings = mountSettings();
 let activePage, pending, positionFrame;
@@ -29,9 +29,13 @@ function restoreScroll(url, position) {
 }
 async function mountCurrentPage(path = activePath, ticket = generation) {
   settings?.attachHeader?.(); settings?.reapplyPalette?.();
-  const module = path === '/blog.html' ? await import('./blog.js') : await import('./app.js');
+  const module = path === '/blog.html' ? await import('./blog.js')
+    : path === '/blog/microsoft-information-security-administrator.html' ? await import('./study-guide.js')
+    : await import('./app.js');
   if (ticket !== generation) return;
-  const page = path === '/blog.html' ? module.mountBlogPage() : module.mountPortfolioPage();
+  const page = path === '/blog.html' ? module.mountBlogPage()
+    : path === '/blog/microsoft-information-security-administrator.html' ? module.mountStudyGuidePage()
+    : module.mountPortfolioPage();
   activePage = page;
   if (page?.ready) await page.ready;
 }

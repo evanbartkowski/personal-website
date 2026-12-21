@@ -40,7 +40,7 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.navigationState === 'idle');
   assert.equal(new URL(page.url()).pathname,'/credentials.html');
   assert.equal(await page.locator('main #background,main #work,main #about,main #home').count(),0,'credential archive has its own page');
-  assert.equal(await page.locator('.document-card').count(),11);
+  assert.equal(await page.locator('.document-card').count(),12);
   for(const record of credentialDocuments){
     const pdf=await page.request.get(base+record.pdf);
     assert.equal(pdf.status(),200,record.pdf);
@@ -57,7 +57,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('.document-track').scrollLeft>100);
   await expect(page.locator('[data-document-direction="previous"]')).toBeEnabled();
   await page.locator('[data-document-filter="certification"]').click();
-  assert.equal(await page.locator('.document-card:not([hidden])').count(),5);
+  assert.equal(await page.locator('.document-card:not([hidden])').count(),6);
   await expect(page.locator('[data-document-direction="previous"]')).toBeDisabled();
   await page.locator('.document-track [data-document="security-plus"]').first().click();
   await page.locator('#certificate-dialog[open]').waitFor();
@@ -118,6 +118,11 @@ try {
   await page.locator('.credential-proof[data-document="security-plus"]').click();
   assert.equal(await page.locator('#certificate-dialog-title').textContent(),'CompTIA Security+');
   await page.keyboard.press('Escape');
+  await page.locator('.credential-proof[data-document="microsoft-info-sec-admin"]').click();
+  assert.equal(await page.locator('#certificate-dialog-title').textContent(),'Microsoft Certified: Information Security Administrator Associate');
+  assert.match(await page.locator('.certificate-modal-note').textContent(),/BCDDDA1038657C18/);
+  assert.equal(await page.locator('#certificate-dialog a[download]').count(),2,'Microsoft cert original JPG and PDF');
+  await page.keyboard.press('Escape');
   await page.goto(credentialsURL,{waitUntil:'load'});
   await page.waitForFunction(() => document.documentElement.dataset.navigationState === 'idle');
   await page.locator('[data-document-filter="all"]').click();
@@ -143,7 +148,7 @@ try {
   await page.keyboard.press('Escape');
   const nojs=await browser.newPage({javaScriptEnabled:false});
   await nojs.goto(credentialsURL);
-  assert.equal(await nojs.locator('#credentials noscript a').count(),11);
+  assert.equal(await nojs.locator('#credentials noscript a').count(),12);
   assert.deepEqual(errors,[]);
   console.log('PASS: Seven original PDFs/previews; fixed certificate colors across five themes; category filters; carousel buttons/keyboard; certificate modal/download; source proof link; terminal shortcut; NSCS deduplication; no-JS links; responsive 320–1920px.');
 } finally {await browser.close();}

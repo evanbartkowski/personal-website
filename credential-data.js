@@ -48,7 +48,19 @@ export const credentialDocuments = [
     verification: 'http://verify.CompTIA.org',
   },
   {
-    id: 'google-ai', number: '06', category: 'learning', categoryLabel: 'LEARNING CREDENTIAL',
+    id: 'microsoft-info-sec-admin', number: '06', category: 'certification', categoryLabel: 'PROFESSIONAL CERTIFICATION',
+    title: 'Microsoft Certified: Information Security Administrator Associate', issuer: 'Microsoft',
+    date: '2026-12-20', dateLabel: 'Earned December 20, 2026',
+    detail: 'Microsoft Certified: Information Security Administrator Associate certification. Credential ID: BCDDDA1038657C18. Certification number: 516300-7E7466. Earned on December 20, 2026; expires on December 21, 2027 at 6:59 PM (UTC -05:00).',
+    pdf: `${base}microsoft-information-security-administrator.pdf`, preview: `${base}microsoft-information-security-administrator.png`,
+    originalImage: `${base}microsoft-information-security-administrator-original.jpg`,
+    originalImageLabel: 'Original JPG ↓',
+    originalImageDownloadName: 'Evan-Bartkowski-Microsoft-Information-Security-Administrator.jpg',
+    downloadName: 'Evan-Bartkowski-Microsoft-Information-Security-Administrator.pdf',
+    verification: 'https://learn.microsoft.com/api/credentials/share/en-us/evanbartkowski-7881/BCDDDA1038657C18?sharingId=F5D96E13F7DAC399',
+  },
+  {
+    id: 'google-ai', number: '07', category: 'learning', categoryLabel: 'LEARNING CREDENTIAL',
     title: 'Google AI Essentials', issuer: 'Coursera',
     date: '2025-02-27', dateLabel: 'Issued February 27, 2025',
     detail: 'A Google AI Essentials learning credential issued by Coursera. The original badge document includes its public verification link.',
@@ -57,7 +69,7 @@ export const credentialDocuments = [
     verification: 'https://www.credly.com/go/6TNnbJAl',
   },
   {
-    id: 'google-prompting', number: '07', category: 'learning', categoryLabel: 'LEARNING CREDENTIAL',
+    id: 'google-prompting', number: '08', category: 'learning', categoryLabel: 'LEARNING CREDENTIAL',
     title: 'Google Prompting Essentials', issuer: 'Coursera',
     date: '2025-02-27', dateLabel: 'Issued February 27, 2025',
     detail: 'A Google Prompting Essentials learning credential issued by Coursera. The original badge document includes its public verification link.',
@@ -66,7 +78,7 @@ export const credentialDocuments = [
     verification: 'https://www.credly.com/go/u9vJcnAg',
   },
   {
-    id: 'ai4all', number: '08', category: 'learning', categoryLabel: 'PROGRAM COMPLETION',
+    id: 'ai4all', number: '09', category: 'learning', categoryLabel: 'PROGRAM COMPLETION',
     title: 'AI4ALL Ignite', issuer: 'AI4ALL',
     date: '2024-09-08', dateLabel: 'Completed September 8, 2024',
     detail: 'Certificate of successful completion of the AI4ALL Ignite program. The completion date printed on the document is September 8, 2024.',
@@ -74,7 +86,7 @@ export const credentialDocuments = [
     downloadName: 'Evan-Bartkowski-AI4ALL-Ignite.pdf',
   },
   {
-    id: 'deans-list', number: '09', category: 'honor', categoryLabel: 'ACADEMIC HONOR',
+    id: 'deans-list', number: '10', category: 'honor', categoryLabel: 'ACADEMIC HONOR',
     title: 'University of Maryland, Baltimore County Dean’s List', issuer: 'University of Maryland, Baltimore County',
     date: '2025-01-21', dateLabel: 'Fall 2024 · Awarded January 21, 2025',
     detail: 'Dean’s List recognition for the Fall 2024 semester. This is an academic honor, separate from the computer science degree.',
@@ -82,7 +94,7 @@ export const credentialDocuments = [
     downloadName: 'Evan-Bartkowski-UMBC-Deans-List-Fall-2024.pdf',
   },
   {
-    id: 'security-training', number: '10', category: 'learning', categoryLabel: '40-HOUR TRAINING',
+    id: 'security-training', number: '11', category: 'learning', categoryLabel: '40-HOUR TRAINING',
     title: 'Security+ Training', issuer: 'UMBC Training Centers',
     date: '2025-01-24', dateLabel: 'Completed January 24, 2025',
     detail: 'Certificate of training for a 40-hour CompTIA Security+ course completed at UMBC Training Centers. This training preceded the CompTIA-issued certification.',
@@ -90,7 +102,7 @@ export const credentialDocuments = [
     downloadName: 'Evan-Bartkowski-UMBC-Security-Plus-Training.pdf',
   },
   {
-    id: 'nscs', number: '11', category: 'honor', categoryLabel: 'HONOR SOCIETY MEMBERSHIP',
+    id: 'nscs', number: '12', category: 'honor', categoryLabel: 'HONOR SOCIETY MEMBERSHIP',
     title: 'National Society of Collegiate Scholars', issuer: 'The National Society of Collegiate Scholars',
     date: '2022-02-09', dateLabel: 'Lifetime member · Joined February 9, 2022',
     detail: 'Lifetime membership in the National Society of Collegiate Scholars. The certificate records a join date of February 9, 2022. The supplied PDF and JPG show the same membership.',

@@ -162,7 +162,7 @@ try {
   assert.ok(dataMatch, 'Published blog export must be a JSON-backed module');
   const publishedPosts = JSON.parse(dataMatch[1]);
   assert.ok(publishedPosts.every(post => post.status === 'published'));
-  const expectedURLs = [...pages.map(item => new URL(item.path, siteOrigin).href), ...publishedPosts.map(post => `${siteOrigin}/blog/posts/${post.slug}.html`)];
+  const expectedURLs = [...pages.map(item => new URL(item.path, siteOrigin).href), `${siteOrigin}/blog/microsoft-information-security-administrator.html`, ...publishedPosts.map(post => `${siteOrigin}/blog/posts/${post.slug}.html`)];
   assert.deepEqual([...sitemap.urls].sort(), expectedURLs.sort());
   assert.equal(new Set(sitemap.urls).size, sitemap.urls.length);
   for (const url of sitemap.urls) {

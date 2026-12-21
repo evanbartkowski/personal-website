@@ -1,81 +1,95 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <!-- Silvery Titanium Chrome Gradients -->
-    <linearGradient id="chromeBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+    <!-- Deep Midnight Sapphire Cosmos Backdrop -->
+    <radialGradient id="deepSpace" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="35%" stop-color="#0f2557"/>
+      <stop offset="72%" stop-color="#071026"/>
+      <stop offset="100%" stop-color="#02050d"/>
+    </radialGradient>
+
+    <!-- Brushed Silver & Celestial Blue Outer Rim -->
+    <linearGradient id="rimSilver" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="25%" stop-color="#e2e8f0"/>
-      <stop offset="50%" stop-color="#64748b"/>
-      <stop offset="75%" stop-color="#94a3b8"/>
+      <stop offset="28%" stop-color="#cbd5e1"/>
+      <stop offset="55%" stop-color="#60a5fa"/>
+      <stop offset="82%" stop-color="#94a3b8"/>
       <stop offset="100%" stop-color="#f8fafc"/>
     </linearGradient>
 
-    <linearGradient id="cyberOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+    <!-- 3D Silver-Blue Metallic Planet Lighting -->
+    <radialGradient id="planetSphere" cx="32%" cy="28%" r="70%" fx="30%" fy="26%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="30%" stop-color="#cbd5e1"/>
-      <stop offset="70%" stop-color="#475569"/>
-      <stop offset="100%" stop-color="#94a3b8"/>
-    </linearGradient>
-
-    <radialGradient id="cyberPlateDark" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="70%" stop-color="#080c14"/>
-      <stop offset="100%" stop-color="#020408"/>
+      <stop offset="25%" stop-color="#e2e8f0"/>
+      <stop offset="55%" stop-color="#60a5fa"/>
+      <stop offset="82%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#091534"/>
     </radialGradient>
 
-    <linearGradient id="bannerGlow" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#b91c1c"/>
-      <stop offset="18%" stop-color="#ef4444"/>
-      <stop offset="50%" stop-color="#f43f5e"/>
-      <stop offset="82%" stop-color="#ef4444"/>
-      <stop offset="100%" stop-color="#b91c1c"/>
+    <!-- Luminous Silver-Blue Orbital Ring -->
+    <linearGradient id="ringFront" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="28%" stop-color="#e2e8f0"/>
+      <stop offset="58%" stop-color="#ffffff"/>
+      <stop offset="85%" stop-color="#93c5fd"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.35"/>
     </linearGradient>
 
-    <linearGradient id="silverHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
-      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
-    </linearGradient>
+    <!-- Soft Nebula & Starlight Aura -->
+    <radialGradient id="nebulaAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.48"/>
+      <stop offset="55%" stop-color="#3b82f6" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0"/>
+    </radialGradient>
 
-    <path id="bottomArcDark" d="M 13.5,47.5 A 22,22 0 0,0 50.5,47.5" fill="none"/>
+    <radialGradient id="northStarHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.8"/>
+      <stop offset="45%" stop-color="#60a5fa" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
-  <!-- Deep Obsidian Plate with Silvery Chrome Bevel -->
-  <circle cx="32" cy="32" r="29.5" fill="url(#cyberPlateDark)" stroke="url(#chromeBevel)" stroke-width="1.6"/>
+  <!-- Outer Circular Cosmic Seal -->
+  <circle cx="32" cy="32" r="30" fill="url(#deepSpace)" stroke="url(#rimSilver)" stroke-width="1.9"/>
+  <circle cx="32" cy="32" r="26.8" fill="none" stroke="#93c5fd" stroke-width="0.6" stroke-opacity="0.32"/>
 
-  <!-- Concentric Inner Precision Rings -->
-  <circle cx="32" cy="32" r="25.8" fill="none" stroke="url(#cyberOuter)" stroke-width="1.1"/>
-  <circle cx="32" cy="32" r="23.2" fill="none" stroke="#475569" stroke-width="0.6" stroke-dasharray="2 1.5"/>
+  <!-- Soft Blue Nebula Glow Behind Planet -->
+  <circle cx="31" cy="33" r="21" fill="url(#nebulaAura)"/>
 
-  <!-- Futuristic Cyber Reticle Markings -->
-  <g stroke="#38bdf8" stroke-width="0.75" opacity="0.8">
-    <line x1="32" y1="4" x2="32" y2="7"/>
-    <line x1="32" y1="57" x2="32" y2="60"/>
+  <!-- Background Twinkling Starfield -->
+  <circle cx="14.5" cy="19.5" r="1.2" fill="#f8fafc" opacity="0.95"/>
+  <circle cx="22.5" cy="13.5" r="0.75" fill="#93c5fd" opacity="0.75"/>
+  <circle cx="49" cy="46.5" r="1.25" fill="#e2e8f0" opacity="0.9"/>
+  <circle cx="13.5" cy="36" r="0.75" fill="#cbd5e1" opacity="0.65"/>
+  <circle cx="38" cy="52" r="0.8" fill="#7dd3fc" opacity="0.7"/>
+
+  <!-- Back Arc of Planetary Ring -->
+  <g transform="rotate(-24 29.5 34)">
+    <path d="M 6,34 A 23.5,7.2 0 0,1 53,34" fill="none" stroke="#94a3b8" stroke-width="2" stroke-opacity="0.6"/>
   </g>
 
-  <!-- Top: CompTIA Brand Mark in Sharp Red/Silver -->
-  <text x="32" y="18" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="6.5" font-weight="800" fill="#ef4444" letter-spacing="0.3">CompTIA<tspan fill="#f87171">.</tspan></text>
+  <!-- Silver & Blue Planet Sphere -->
+  <circle cx="29.5" cy="34" r="11.2" fill="url(#planetSphere)"/>
 
-  <!-- Winged CSAP Crimson Ribbon -->
-  <!-- Drop shadow -->
-  <rect x="2.5" y="24.5" width="59" height="15" rx="1.5" fill="#000000" opacity="0.6"/>
-  <!-- Red body -->
-  <rect x="2.5" y="23.5" width="59" height="15" rx="1.5" fill="url(#bannerGlow)"/>
-  <rect x="2.5" y="23.5" width="59" height="15" rx="1.5" fill="url(#silverHighlight)"/>
-  <!-- Metallic edge borders -->
-  <line x1="2.5" y1="23.5" x2="61.5" y2="23.5" stroke="#fecdd3" stroke-width="0.7"/>
-  <line x1="2.5" y1="38.5" x2="61.5" y2="38.5" stroke="#881337" stroke-width="0.7"/>
+  <!-- Front Sweeping Silver-Blue Orbital Ring -->
+  <g transform="rotate(-24 29.5 34)">
+    <path d="M 6,34 A 23.5,7.2 0 0,0 53,34" fill="none" stroke="url(#ringFront)" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
 
-  <!-- CSAP Bold Title -->
-  <text x="32" y="35.3" text-anchor="middle" font-family="'Arial Black', Impact, system-ui, sans-serif" font-size="12" font-weight="900" fill="#ffffff" letter-spacing="1">CSAP</text>
+  <!-- North Star Radiance & Faceted 4-Point Silver/Blue Star -->
+  <circle cx="45.5" cy="18.5" r="10.5" fill="url(#northStarHalo)"/>
+  <g>
+    <polygon points="45.5,7.5 45.5,18.5 42.7,15.7" fill="#ffffff"/>
+    <polygon points="45.5,7.5 48.3,15.7 45.5,18.5" fill="#cbd5e1"/>
+    <polygon points="56.5,18.5 45.5,18.5 48.3,15.7" fill="#93c5fd"/>
+    <polygon points="56.5,18.5 48.3,21.3 45.5,18.5" fill="#3b82f6"/>
+    <polygon points="45.5,29.5 45.5,18.5 48.3,21.3" fill="#60a5fa"/>
+    <polygon points="45.5,29.5 42.7,21.3 45.5,18.5" fill="#94a3b8"/>
+    <polygon points="34.5,18.5 45.5,18.5 42.7,21.3" fill="#cbd5e1"/>
+    <polygon points="34.5,18.5 42.7,15.7 45.5,18.5" fill="#f8fafc"/>
+    <circle cx="45.5" cy="18.5" r="1.7" fill="#ffffff"/>
+  </g>
 
-  <!-- Bottom: Security Analytics -->
-  <text x="32" y="43.5" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="3.6" font-weight="500" fill="#cbd5e1" letter-spacing="0.4">Security Analytics</text>
-
-  <!-- Bottom: Curved PROFESSIONAL in Titanium Silver -->
-  <text font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="3.2" font-weight="800" fill="#94a3b8" letter-spacing="1.2">
-    <textPath href="#bottomArcDark" startOffset="50%" text-anchor="middle">PROFESSIONAL</textPath>
-  </text>
-
-  <!-- Micro Cyber Analytics Apex Point -->
-  <circle cx="32" cy="57" r="0.9" fill="#38bdf8"/>
+  <!-- Secondary 4-Point Sparkle Star Bottom-Left -->
+  <path d="M 18,44.5 L 19.1,47.9 L 22.5,49 L 19.1,50.1 L 18,53.5 L 16.9,50.1 L 13.5,49 L 16.9,47.9 Z" fill="#bae6fd"/>
 </svg>

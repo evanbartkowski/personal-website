@@ -8,7 +8,7 @@ import {chromium,expect} from '@playwright/test';
 const base=process.env.PORTFOLIO_QA_URL||'http://127.0.0.1:4173';
 const cases=[
   {id:'mma',name:'mma-cipher',width:2540,height:1265,hash:'d5f2aa6b3310b1336e36449608d403d2ad43fbbc90111f0da839b711370491f9'},
-  {id:'starlight',name:'starlight-fishing',width:2558,height:1195,hash:'a824e67812b58028f311f62ec682101c1657b9f91584b79e7877a5e7c67ec887'},
+  {id:'starlight',name:'starlight-fishing',width:1280,height:800,hash:'b307fddc807b437cc35d9433bfc16a09566b823004516ef9eb68c4ed9f534157'},
   {id:'seas',name:'seven-seas',width:1920,height:1080,hash:'ced4790ad57efa6a336e2057a0188ea8a35b67d2f6bd2ac01f8d89e28fe4829e'},
   {id:'jinx',name:'jinxkiss',width:2555,height:1212,hash:'dffa985ef857b0e1dea59cf7690b4768429250ba69f3e9ae825c6791ae3c9042'},
 ];

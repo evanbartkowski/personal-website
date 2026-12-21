@@ -47,6 +47,7 @@ for (const project of projectGrid && !projectGrid.querySelector('.project-card')
   const article = document.createElement('article');
   article.className = 'project-card reveal';
   article.dataset.category = project.group;
+  article.dataset.projectTheme = project.id;
   article.innerHTML = `
     <button class="project-art-button${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" data-project="${project.id}" aria-label="Read the ${escapeHTML(project.title)} project dossier">
       <img src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" loading="lazy" />
@@ -60,6 +61,7 @@ const projectDialog = $('#project-dialog');
 function openProject(id) {
   const project = projects.find(item => item.id === id);
   if (!project || !projectDialog || !$('#project-dialog-content')) return;
+  projectDialog.dataset.projectTheme = project.id;
   $('#project-dialog-content').innerHTML = `
     <img class="project-dialog-art${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" />
     <div class="project-dialog-body"><div class="eyebrow">${escapeHTML(project.category)}</div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" class="button button-primary">${escapeHTML(project.linkLabel)} <span aria-hidden="true">↗</span></a>` : `<p class="project-demo-note">${project.wip ? 'WORK IN PROGRESS · Currently in active prototype development.' : 'DEVELOPMENT PROJECT · Get in touch for a walkthrough.'}</p><a href="#contact" class="button button-secondary" data-close-project>Ask about this project <span aria-hidden="true">↗</span></a>`}</div>`;

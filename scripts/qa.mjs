@@ -178,7 +178,7 @@ try {
   await page.locator('.school-projects summary').click();
   await page.locator('#background').screenshot({ path: join(artifacts, 'experience.png') });
   await navigateTab('/credentials.html');
-  assert.equal(await page.locator('.document-card').count(), 11);
+  assert.equal(await page.locator('.document-card').count(), 12);
   await page.goBack({ waitUntil: 'load' });
   await verifyDocument(page, documents[1]);
   await page.goForward({ waitUntil: 'load' });
@@ -190,11 +190,11 @@ try {
   await navigateTab('/projects.html');
   assert.equal(await page.locator('.project-card').count(), 8);
   for(const [id,file,width,height] of [
+    ['starlight','starlight-fishing-screenshot',1280,800],
     ['mma','mma-cipher-screenshot',2540,1265],
     ['jinx','jinxkiss-screenshot',2555,1212],
     ['hours','hours',1536,1024],
     ['rail','rail',1536,1024],
-    ['starlight','starlight-fishing-screenshot',2558,1195],
     ['seas','seven-seas-screenshot',1920,1080],
     ['cops','bad-cops',1536,1024],
     ['jurassic','jurassic-domination',1536,1024],

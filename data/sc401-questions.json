@@ -1,0 +1,414 @@
+[
+  {
+    "id": 56,
+    "topic": "Retention",
+    "type": "yesno",
+    "question": "Site4 has two retention policies:\n- Site4RetentionPolicy1: Delete items older than 2 years (based on when items were created)\n- Site4RetentionPolicy2: Retain items for 4 years (based on when items were created), then Do nothing\n\nFile created on January 1, 2025.\n\nStatements:",
+    "statements": [
+      "If a user creates a file in Site4 on January 1, 2025, users will be able to access the file on January 15, 2027.",
+      "If a user deletes a file from Site4 that was created on January 1, 2025, an administrative user will be able to recover the file on April 15, 2027.",
+      "If a user deletes a file from Site4 that was created on January 1, 2025, an administrative user will be able to recover the file on April 15, 2030."
+    ],
+    "correct": ["Yes", "Yes", "No"],
+    "explanation": "Longest retention (4 years) applies. Content is recoverable until ~January 2029. After that, recovery is no longer guaranteed."
+  },
+  {
+    "id": 49,
+    "topic": "DLP",
+    "type": "yesno",
+    "question": "Site1 contains:\n- File1.txt (2 IP addresses)\n- File2.docx (6 IP addresses)\n- File3.dst (4 IP addresses)\n\nDLP1 rules:\n- Rule1: 1+ IP addresses → Tip1 (Priority 0)\n- Rule2: 2+ IP addresses → Tip2 (Priority 1)\n- Rule3: 6+ IP addresses → Tip3 (Priority 2)\n\nStatements:",
+    "statements": [
+      "File1.txt has the Tip1 policy tip.",
+      "File2.docx has the Tip3 policy tip.",
+      "File3.dst has the Tip2 policy tip."
+    ],
+    "correct": ["Yes", "No", "No"],
+    "explanation": "Priority 0 is the highest. The highest-priority matching rule determines which tip is shown."
+  },
+  {
+    "id": 46,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "You need to review the potential impact of enabling a DLP policy without applying the actions. What should you do?",
+    "options": [
+      "A. Enable the policy and then review the alerts",
+      "B. Edit the policy, remove all the actions in DLP rule 1, and select “I’d like to test it out first.”",
+      "C. Enable the policy in Enforce mode",
+      "D. Create a new policy with no rules"
+    ],
+    "correct": "B",
+    "explanation": "Test mode with actions removed allows you to see what would have matched without blocking or notifying users."
+  },
+  {
+    "id": 45,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "You need to ensure that when a document matches all the rules, users will see Tip 2. What should you change?",
+    "options": [
+      "A. Change the priority of Rule2",
+      "B. Change the priority of Rule1",
+      "C. Enable stop processing on Rule1",
+      "D. Enable “If there’s a match for this rule, stop processing additional DLP policies and rules” for Rule3"
+    ],
+    "correct": "D",
+    "explanation": "Stop processing on the higher-priority rule prevents lower-priority rules from overriding the desired tip."
+  },
+  {
+    "id": 44,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "Identify which Endpoint DLP activities can be audited vs restricted:",
+    "options": [
+      "Print a protected document → Can be audited only",
+      "Create a document in a monitored location → Can be restricted only",
+      "Copy a protected document to USB removable media → Can be audited and restricted"
+    ],
+    "correct": "All of the above",
+    "explanation": "These are the standard supported actions for Endpoint DLP."
+  },
+  {
+    "id": 42,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "You have a Microsoft 365 E5 tenant that has devices onboarded to Microsoft Defender for Endpoint:\n- Device1: Windows 11\n- Device2: iOS\n- Device3: macOS\n\nWhich devices support Endpoint DLP?",
+    "options": [
+      "A. Device1 only",
+      "B. Device1 and Device2 only",
+      "C. Device1 and Device3 only",
+      "D. Device1, Device2, and Device3"
+    ],
+    "correct": "D",
+    "explanation": "Windows 11, iOS, and macOS devices onboarded to Microsoft Defender for Endpoint support Endpoint DLP."
+  },
+  {
+    "id": 41,
+    "topic": "Endpoint DLP",
+    "type": "multiplechoice",
+    "question": "Which devices can you apply Endpoint DLP settings to?\n- Device1: Onboarded to Microsoft Purview\n- Device2: Onboarded to Microsoft Defender for Endpoint\n- Device3: Enrolled in Intune only\n- Device4: Not Entra joined",
+    "options": ["Device1 only", "Device1 and Device2 only", "Device1, Device2, and Device3", "All devices"],
+    "correct": "Device1 and Device2 only",
+    "explanation": "Endpoint DLP requires devices to be onboarded to Microsoft Defender for Endpoint or Microsoft Purview."
+  },
+  {
+    "id": 38,
+    "topic": "Endpoint DLP",
+    "type": "multiselect",
+    "partial": true,
+    "question": "You experience intermittent cloud upload issues with Endpoint DLP. Which two configurations are possible causes?",
+    "options": [
+      "The unallowed browsers in the Microsoft 365 Endpoint DLP settings are NOT configured.",
+      "There are file path exclusions in the Microsoft 365 Endpoint DLP settings.",
+      "The device is joined to Microsoft Entra ID.",
+      "The device is running Windows 11."
+    ],
+    "correct": [
+      "The unallowed browsers in the Microsoft 365 Endpoint DLP settings are NOT configured.",
+      "There are file path exclusions in the Microsoft 365 Endpoint DLP settings."
+    ],
+    "explanation": "Missing unallowed browser configurations or file path exclusions in Endpoint DLP settings can allow or inconsistently apply cloud upload restrictions."
+  },
+  {
+    "id": 39,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "A file has three retention labels applied:\n- Label1: 5 years → Delete\n- Label2: 7 years → Delete\n- Label3: 10 years → Do nothing\n\nHow long will the file be retained?",
+    "options": [
+      "5 years",
+      "7 years",
+      "10 years",
+      "Until the file is deleted manually"
+    ],
+    "correct": "Until the file is deleted manually",
+    "explanation": "The longest retention wins. “Do nothing” means the item stays until manually deleted."
+  },
+  {
+    "id": 47,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "question": "You need to ensure that when a user sends a message containing a cloud attachment, a retention label is applied to the cloud attachment by using an auto-labeling policy.\nHow should you configure the retention label to start the retention period, and to which locations should you apply the auto-labeling policy?",
+    "options": [
+      "Start based on: Labeled; Locations: Microsoft 365 Group mailboxes & sites, OneDrive accounts, and SharePoint classic and communication sites",
+      "Start based on: Created; Locations: Exchange email mailboxes only",
+      "Start based on: Last modified; Locations: Teams chat and channel messages only",
+      "Start based on: Labeled; Locations: Exchange public folders only"
+    ],
+    "correct": "Start based on: Labeled; Locations: Microsoft 365 Group mailboxes & sites, OneDrive accounts, and SharePoint classic and communication sites",
+    "explanation": "Auto-labeling cloud attachments requires starting the retention period based on when items were labeled and targeting M365 Group mailboxes & sites, OneDrive, and SharePoint sites (or the equivalent Exchange + Teams option)."
+  },
+  {
+    "id": 48,
+    "topic": "Retention",
+    "type": "multiplechoice",
+    "partial": true,
+    "question": "Partial Exhibit: An auto-labeling policy applies the Retention1 label based on sensitive info types (such as IP addresses or SWIFT codes). What determines which files receive the Retention1 label?",
+    "options": [
+      "Instance count thresholds configured in the auto-labeling policy exhibit rules",
+      "File creation timestamp only, regardless of content",
+      "Alphabetical order of the SharePoint document library",
+      "Whether the user holds a Global Reader role"
+    ],
+    "correct": "Instance count thresholds configured in the auto-labeling policy exhibit rules",
+    "explanation": "Partial reconstruction note: which specific files get the Retention1 label applied depends on the exact sensitive info type instance count thresholds shown in the exhibit."
+  },
+  {
+    "id": 37,
+    "topic": "Roles",
+    "type": "multiplechoice",
+    "question": "Least privilege assignment:\n- Create and manage DLP policies\n- Review classified content by using Content explorer",
+    "options": [
+      "User1 (Information Protection Administrator) for both",
+      "User1 for DLP policies, User3 (Investigator) for Content explorer",
+      "User3 for both",
+      "User2 (Analyst) for both"
+    ],
+    "correct": "User1 for DLP policies, User3 (Investigator) for Content explorer",
+    "explanation": "Information Protection Administrator can manage DLP. Investigator can use Content explorer."
+  },
+  {
+    "id": 59,
+    "topic": "Roles",
+    "type": "multiplechoice",
+    "question": "Case Study: You need to meet the technical requirements for the creation of the sensitivity labels.\nTo which user or users must you assign the Information Protection Admin role group?",
+    "options": [
+      "A. Admin1 only",
+      "B. Admin2 and Admin4 only",
+      "C. Admin1 and Admin5 only",
+      "D. All administrators"
+    ],
+    "correct": "C",
+    "explanation": "Assigning the Information Protection Admin role group to Admin1 and Admin5 only follows least privilege while enabling sensitivity label creation."
+  },
+  {
+    "id": 18,
+    "topic": "Roles",
+    "type": "multiplechoice",
+    "question": "What is the least-privilege role group required to download a message that triggered a DLP alert (false-positive message)?",
+    "options": [
+      "Data Investigator",
+      "Compliance Data Administrator",
+      "Security Reader",
+      "Global Reader"
+    ],
+    "correct": "Data Investigator",
+    "explanation": "Data Investigator provides the least-privilege permissions required to inspect and download items that triggered DLP alerts."
+  },
+  {
+    "id": 36,
+    "topic": "Sensitive Info Types",
+    "type": "multiplechoice",
+    "question": "Create a regex for a project code that starts with 'pjt', followed by six digits, and ends with 'act' (example: pjt123456act).",
+    "options": [
+      "pjt[0-9]{6}act",
+      "pjt\\d{6}act",
+      "Both A and B",
+      "pjt[0-9]*act"
+    ],
+    "correct": "Both A and B",
+    "explanation": "Both \\d{6} and [0-9]{6} correctly match exactly six digits."
+  },
+  {
+    "id": 57,
+    "topic": "Sensitive Info Types",
+    "type": "multiplechoice",
+    "question": "Case Study (Confidential documents with credit card numbers): What should you create first, and which detection method should you use?",
+    "options": [
+      "Create first: a sensitive info type; Detection method: sensitive info type (Credit Card Number)",
+      "Create first: a retention policy; Detection method: document fingerprint",
+      "Create first: a trainable classifier; Detection method: keyword dictionary",
+      "Create first: an insider risk policy; Detection method: Exact Data Match (EDM)"
+    ],
+    "correct": "Create first: a sensitive info type; Detection method: sensitive info type (Credit Card Number)",
+    "explanation": "Create the sensitive info type first, then select the Credit Card Number sensitive info type as the detection method."
+  },
+  {
+    "id": 23,
+    "topic": "Sensitive Info Types",
+    "type": "multiplechoice",
+    "question": "What is the correct sequence of stages when creating and deploying a custom trainable classifier in Microsoft Purview?",
+    "options": [
+      "Test → Create → Publish",
+      "Create → Test → Publish",
+      "Publish → Test → Create",
+      "Create → Publish → Test"
+    ],
+    "correct": "Create → Test → Publish",
+    "explanation": "A custom trainable classifier must be created with seed content, tested for accuracy, and then published for use in policies."
+  },
+  {
+    "id": 22,
+    "topic": "Sensitive Info Types",
+    "type": "multiplechoice",
+    "question": "Which PowerShell cmdlet grants super-user rights so the Microsoft Purview / Azure Information Protection (AIP) scanner can decrypt files during inspection?",
+    "options": [
+      "Set-Mailbox -AuditEnabled $true",
+      "Add-AIPServiceSuperUser",
+      "Enable-AIPServiceSuperUserFeatureOnly",
+      "New-DlpCompliancePolicy"
+    ],
+    "correct": "Add-AIPServiceSuperUser",
+    "explanation": "Add-AIPServiceSuperUser assigns super-user permissions to the scanner service account so it can decrypt protected files for classification and labeling."
+  },
+  {
+    "id": 26,
+    "topic": "Sensitive Info Types",
+    "type": "multiselect",
+    "partial": true,
+    "question": "Partial Exhibit: Which three core Microsoft Purview classification methods are used in content classification matching?",
+    "options": [
+      "Exact Data Match (EDM)",
+      "Sensitive info type",
+      "Trainable classifier",
+      "Windows Update ring"
+    ],
+    "correct": [
+      "Exact Data Match (EDM)",
+      "Sensitive info type",
+      "Trainable classifier"
+    ],
+    "explanation": "Partial reconstruction note: the drag-and-drop exhibit matches scenarios across Exact Data Match (EDM), Sensitive info type, and Trainable classifier."
+  },
+  {
+    "id": 50,
+    "topic": "Auditing",
+    "type": "yesno",
+    "question": "Does running Set-Mailbox -Identity 'User1' -AuditEnabled $true meet the goal of enabling future mailbox sign-in auditing?",
+    "correct": "Yes",
+    "explanation": "This command enables mailbox auditing for the user."
+  },
+  {
+    "id": 51,
+    "topic": "Auditing",
+    "type": "yesno",
+    "question": "Mailbox Auditing Series: Does running the Set-MailboxFolderPermission command meet the goal of enabling mailbox auditing?",
+    "correct": "No",
+    "explanation": "Set-MailboxFolderPermission modifies folder access delegates/permissions, not mailbox audit logging."
+  },
+  {
+    "id": 52,
+    "topic": "Auditing",
+    "type": "yesno",
+    "question": "Mailbox Auditing Series: Does running the Set-AuditConfig -Workload Exchange command meet the goal of enabling mailbox auditing?",
+    "correct": "No",
+    "explanation": "Enabling auditing per mailbox uses Set-Mailbox -AuditEnabled $true rather than Set-AuditConfig -Workload Exchange."
+  },
+  {
+    "id": 53,
+    "topic": "Endpoint DLP",
+    "type": "yesno",
+    "question": "Endpoint / Auditing Series (Q53): Does deploying the Endpoint DLP configuration package to the computers meet the goal?",
+    "correct": "Yes",
+    "explanation": "Deploying the Endpoint DLP onboarding/configuration package registers the endpoints for Endpoint DLP monitoring and enforcement."
+  },
+  {
+    "id": 54,
+    "topic": "Endpoint DLP",
+    "type": "yesno",
+    "question": "Endpoint / Auditing Series (Q54): Does deploying the Microsoft Purview Information Protection client to the computers meet the goal?",
+    "correct": "No",
+    "explanation": "The legacy Information Protection client alone does not onboard devices to Endpoint DLP or configure mailbox auditing."
+  },
+  {
+    "id": 55,
+    "topic": "Endpoint DLP",
+    "type": "yesno",
+    "question": "Endpoint / Auditing Series (Q55): Does enrolling the computers in Microsoft Intune meet the goal?",
+    "correct": "Yes",
+    "explanation": "Enrolling the computers in Microsoft Intune allows pushing onboarding/configuration packages to prepare endpoints."
+  },
+  {
+    "id": 21,
+    "topic": "Compliance",
+    "type": "multiplechoice",
+    "question": "You need a policy that monitors responses from Microsoft Copilot matched by the Protected Materials trainable classifier. Which policy type should you use?",
+    "options": [
+      "Communication compliance",
+      "Retention policy",
+      "Insider risk analytics",
+      "Endpoint DLP"
+    ],
+    "correct": "Communication compliance",
+    "explanation": "Communication compliance monitors Microsoft Copilot prompts and responses using trainable classifiers such as Protected Materials."
+  },
+  {
+    "id": 20,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "Which DLP locations support Just-in-time (JIT) protection?",
+    "options": [
+      "Exchange email only",
+      "SharePoint sites only",
+      "Devices (with specific antimalware client requirements)",
+      "Teams chat and channel messages only"
+    ],
+    "correct": "Devices (with specific antimalware client requirements)",
+    "explanation": "Just-in-time (JIT) protection applies to the Devices (Endpoint DLP) location and requires supported antimalware client versions."
+  },
+  {
+    "id": 17,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "question": "Which compliance solution best addresses accidental oversharing of sensitive information?",
+    "options": [
+      "Data leaks policy template (requires a DLP policy as a prerequisite)",
+      "eDiscovery hold only",
+      "Sensitivity label encryption without policies",
+      "Conditional Access session controls only"
+    ],
+    "correct": "Data leaks policy template (requires a DLP policy as a prerequisite)",
+    "explanation": "Insider Risk Management’s Data leaks policy template detects and helps prevent accidental oversharing, with a DLP policy serving as a prerequisite signal."
+  },
+  {
+    "id": 40,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "partial": true,
+    "question": "Partial Exhibit: When configuring location dropdowns for a Teams chat DLP policy, which locations should you include?",
+    "options": [
+      "Teams chat and channel messages (and Exchange email when scoped)",
+      "Power BI workspaces only",
+      "Devices only",
+      "On-premises repositories only"
+    ],
+    "correct": "Teams chat and channel messages (and Exchange email when scoped)",
+    "explanation": "Partial reconstruction note: Teams chat DLP policies target Teams chat and channel messages, often paired with Exchange email."
+  },
+  {
+    "id": 43,
+    "topic": "DLP",
+    "type": "multiplechoice",
+    "partial": true,
+    "question": "Partial Exhibit: A SharePoint DLP policy is applied to a site with User1 and User2 for files containing IP addresses. How is file access determined?",
+    "options": [
+      "By the IP address instance count thresholds in the exhibit (higher-count files are blocked for non-owners)",
+      "All files are permanently deleted on upload",
+      "Only Site1 administrators are blocked",
+      "Access ignores IP address instance counts"
+    ],
+    "correct": "By the IP address instance count thresholds in the exhibit (higher-count files are blocked for non-owners)",
+    "explanation": "Partial reconstruction note: exact Yes/No answers depend on the instance count thresholds shown in the exhibit; typically higher-count files are restricted for non-owners."
+  },
+  {
+    "id": 58,
+    "topic": "Case Study",
+    "type": "multiplechoice",
+    "question": "After enabling DLPpolicy1 on Site2 (blocks files with 2+ SWIFT codes), how many files can User1 and User2 access?",
+    "options": ["0 and 0", "1 and 1", "2 and 1", "1 and 2"],
+    "correct": "1 and 1",
+    "explanation": "Only files with fewer than 2 SWIFT codes remain accessible."
+  },
+  {
+    "id": 27,
+    "topic": "Case Study",
+    "type": "multiplechoice",
+    "partial": true,
+    "question": "Partial Exhibit: After enabling SharePoint external sharing and applying Conditional Access policies paired with sensitivity labels, what governs external user access?",
+    "options": [
+      "Both SharePoint external sharing settings and Conditional Access / sensitivity label enforcement",
+      "Mailbox auditing settings alone",
+      "Endpoint DLP USB block policies",
+      "Retention label deletion timers"
+    ],
+    "correct": "Both SharePoint external sharing settings and Conditional Access / sensitivity label enforcement",
+    "explanation": "Partial reconstruction note: external access Yes/No statements evaluate the combined SharePoint external sharing permissions and Conditional Access restrictions linked to sensitivity labels."
+  }
+]

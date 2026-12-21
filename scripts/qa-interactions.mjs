@@ -122,7 +122,7 @@ try {
   await command('credentials');
   await page.waitForURL('**/credentials.html');
   await page.waitForFunction(() => document.documentElement.dataset.navigationState === 'idle');
-  assert.equal(await page.locator('.document-card').count(),11);
+  assert.equal(await page.locator('.document-card').count(),12);
   await page.locator('.terminal-launch').first().click();
   await command('projects');
   await page.waitForURL('**/projects.html');

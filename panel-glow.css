@@ -126,3 +126,110 @@ body :is(.experience-history, .school-projects) > summary::before { left: 10px; 
     transition: none;
   }
 }
+
+/* Per-project luminous border themes tuned to each game or application */
+body .project-card[data-project-theme="starlight"],
+body #project-dialog[data-project-theme="starlight"] {
+  --card-glow: #38bdf8;
+  --card-glow-alt: #c084fc;
+}
+body .project-card[data-project-theme="mma"],
+body #project-dialog[data-project-theme="mma"] {
+  --card-glow: #fb4b68;
+  --card-glow-alt: #2dd4bf;
+}
+body .project-card[data-project-theme="jinx"],
+body #project-dialog[data-project-theme="jinx"] {
+  --card-glow: #d946ef;
+  --card-glow-alt: #f43f5e;
+}
+body .project-card[data-project-theme="hours"],
+body #project-dialog[data-project-theme="hours"] {
+  --card-glow: #f59e0b;
+  --card-glow-alt: #a3e635;
+}
+body .project-card[data-project-theme="rail"],
+body #project-dialog[data-project-theme="rail"] {
+  --card-glow: #f97316;
+  --card-glow-alt: #ef4444;
+}
+body .project-card[data-project-theme="seas"],
+body #project-dialog[data-project-theme="seas"] {
+  --card-glow: #22d3ee;
+  --card-glow-alt: #fbbf24;
+}
+body .project-card[data-project-theme="cops"],
+body #project-dialog[data-project-theme="cops"] {
+  --card-glow: #38bdf8;
+  --card-glow-alt: #ef4444;
+}
+body .project-card[data-project-theme="jurassic"],
+body #project-dialog[data-project-theme="jurassic"] {
+  --card-glow: #10b981;
+  --card-glow-alt: #84cc16;
+}
+
+body .project-card[data-project-theme] {
+  border-color: color-mix(in srgb, var(--card-glow) 52%, transparent);
+  box-shadow:
+    inset 0 0 28px color-mix(in srgb, var(--card-glow) 9%, transparent),
+    0 0 18px color-mix(in srgb, var(--card-glow) 22%, transparent),
+    0 0 36px color-mix(in srgb, var(--card-glow-alt) 12%, transparent);
+  --panel-trace-h: linear-gradient(90deg, transparent 10%, var(--card-glow) 30%, color-mix(in srgb, var(--card-glow) 78%, white) 45%, var(--card-glow) 60%, transparent 82%);
+  --panel-trace-v: linear-gradient(0deg, transparent 12%, var(--card-glow) 32%, color-mix(in srgb, var(--card-glow) 78%, white) 47%, var(--card-glow) 62%, transparent 84%);
+  --panel-trace-alt-h: linear-gradient(90deg, transparent 12%, var(--card-glow-alt) 32%, color-mix(in srgb, var(--card-glow-alt) 78%, white) 48%, var(--card-glow-alt) 62%, transparent 84%);
+  --panel-trace-alt-v: linear-gradient(0deg, transparent 14%, var(--card-glow-alt) 34%, color-mix(in srgb, var(--card-glow-alt) 78%, white) 50%, var(--card-glow-alt) 64%, transparent 86%);
+}
+
+body .project-card[data-project-theme]::after {
+  opacity: .88;
+  filter: saturate(1.3) brightness(1.18) drop-shadow(0 0 5px color-mix(in srgb, var(--card-glow) 82%, transparent));
+  animation-play-state: running;
+  animation-duration: 16s;
+}
+
+body .project-card[data-project-theme]::before {
+  background-image: var(--panel-trace-alt-h), var(--panel-trace-alt-v), var(--panel-trace-alt-h), var(--panel-trace-alt-v);
+  filter: saturate(1.3) brightness(1.18) drop-shadow(0 0 5px color-mix(in srgb, var(--card-glow-alt) 78%, transparent));
+  opacity: .72;
+  animation-play-state: running;
+  animation-duration: 21s;
+}
+
+body .project-card[data-project-theme]:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--card-glow) 84%, white);
+  box-shadow:
+    inset 0 0 32px color-mix(in srgb, var(--card-glow) 15%, transparent),
+    0 0 26px color-mix(in srgb, var(--card-glow) 36%, transparent),
+    0 0 48px color-mix(in srgb, var(--card-glow-alt) 22%, transparent);
+}
+
+body .project-card[data-project-theme]:is(:hover, :focus-within)::after,
+body .project-card[data-project-theme]:is(:hover, :focus-within)::before {
+  opacity: 1;
+}
+
+body .project-card[data-project-theme] .project-art-button {
+  border-bottom-color: color-mix(in srgb, var(--card-glow) 34%, transparent);
+}
+
+body .project-card[data-project-theme] .project-open {
+  color: color-mix(in srgb, var(--card-glow) 88%, white);
+  border-color: color-mix(in srgb, var(--card-glow) 55%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--card-glow) 25%, transparent);
+}
+
+body #project-dialog[data-project-theme][open] {
+  border-color: color-mix(in srgb, var(--card-glow) 64%, transparent);
+  box-shadow:
+    0 24px 100px rgba(0, 0, 0, .75),
+    0 0 28px color-mix(in srgb, var(--card-glow) 28%, transparent),
+    0 0 54px color-mix(in srgb, var(--card-glow-alt) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .project-card[data-project-theme]::after,
+  body .project-card[data-project-theme]::before {
+    animation: none;
+  }
+}

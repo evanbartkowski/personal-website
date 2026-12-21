@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { chromium } from '@playwright/test';
 
-// Raster search/share assets use the site's cybersecurity/AI logo. This helper
+// Raster search/share assets use the site's silver and blue space/star logo. This helper
 // runs entirely offline and never needs the development server or credentials.
 const root = resolve(import.meta.dirname, '..');
 const brandDirectory = join(root, 'assets', 'brand');
@@ -32,7 +32,7 @@ try {
   const pngBuffers = {};
   for (const [name, size] of iconSizes) {
     await page.setViewportSize({ width: size, height: size });
-    await page.setContent(`<!doctype html><html><head><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent}img{display:block;width:100%;height:100%}</style></head><body><img src="${logoURL}" alt="Evan Bartkowski CompTIA CSAP cybersecurity logo"></body></html>`);
+    await page.setContent(`<!doctype html><html><head><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent}img{display:block;width:100%;height:100%}</style></head><body><img src="${logoURL}" alt="Evan Bartkowski silver and blue stars and space logo"></body></html>`);
     await page.locator('img').evaluate(image => image.decode());
     const buffer = await page.screenshot({ path: join(brandDirectory, name), omitBackground: true });
     pngBuffers[size] = buffer;
@@ -88,19 +88,19 @@ try {
     .orbit{position:absolute;right:91px;top:139px;width:290px;height:290px;border-radius:50%;border:1px solid #1e293b;display:grid;place-items:center}
     .orbit:before{content:'';position:absolute;inset:-20px;border-radius:50%;border:1px dashed #172033}
     .orbit:after{content:'';position:absolute;inset:19px;border-radius:50%;border:1px solid #334155}
-    .orbit img{position:relative;width:224px;height:224px;border-radius:52px;z-index:1;box-shadow:0 0 75px #38bdf820}
+    .orbit img{position:relative;width:236px;height:236px;border-radius:50%;z-index:1;box-shadow:0 0 75px #60a5fa28}
     .cross{position:absolute;color:#94a3b8;font:20px Mono;right:239px;top:106px}.point{position:absolute;right:83px;top:285px;width:7px;height:7px;background:#38bdf8;border-radius:50%;box-shadow:0 0 12px #38bdf880}
     footer{position:absolute;left:82px;right:82px;bottom:68px;border-top:1px solid #1e293b;padding-top:19px;display:flex;align-items:center;justify-content:space-between;font:11px Mono;letter-spacing:1.2px;color:#94a3b8}
     footer b{font-weight:400;color:#cbd5e1;letter-spacing:.6px}
   </style></head><body>
     <svg class="stars" width="1200" height="630" aria-hidden="true">${stars}</svg><div class="frame"></div>
     <div class="content"><p class="eyebrow">EVAN BARTKOWSKI / PORTFOLIO</p><h1>EVAN<span>BARTKOWSKI</span></h1><p class="role">Cybersecurity Engineer &amp; Developer</p><p class="focus">SECURITY OPERATIONS / LINUX / AI / SOFTWARE</p></div>
-    <span class="cross">+</span><div class="orbit"><img src="${logoURL}" alt="Evan Bartkowski CompTIA CSAP cybersecurity logo"></div><span class="point"></span>
+    <span class="cross">+</span><div class="orbit"><img src="${logoURL}" alt="Evan Bartkowski silver and blue stars and space logo"></div><span class="point"></span>
     <footer><b>EXPERIENCE · CREDENTIALS · PROJECTS</b><span>evanbartkowski.com</span></footer>
   </body></html>`);
   await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(image => image.decode())); });
   await page.screenshot({ path: join(root, 'assets', 'social-preview.png') });
-  console.log('Generated cyber logo brand suite (512, 192, 180, 96, 48, 32, 16), favicon.ico, and 1200×630 social preview.');
+  console.log('Generated silver and blue space logo brand suite (512, 192, 180, 96, 48, 32, 16), favicon.ico, and 1200×630 social preview.');
 } finally {
   await browser.close();
 }

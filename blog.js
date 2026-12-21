@@ -81,13 +81,41 @@ function make(tag, className, content) {
   if (content !== undefined) node.textContent = content;
   return node;
 }
+const featuredGuide = {
+  title: 'Microsoft Certified: Information Security Administrator Associate',
+  category: 'Security',
+  date: '2026-12-21',
+  dateLabel: 'Dec 21, 2026',
+  excerpt: 'Interactive SC-400 / SC-401 certification hub with Overview, topic-grouped Study Guide, and Practice Questions.',
+  href: '/blog/microsoft-information-security-administrator.html',
+  footer: '3 SECTIONS · 32 QUESTIONS',
+};
 function renderPosts() {
+  const showGuide = activeTopic === 'all' || activeTopic === featuredGuide.category;
   const visible = posts.filter(post => activeTopic === 'all' || post.category === activeTopic).sort((a,b) => (b.publishedAt || b.createdAt).localeCompare(a.publishedAt || a.createdAt));
+  const totalCount = visible.length + (showGuide ? 1 : 0);
   const grid = $('#blog-posts');
   grid.replaceChildren();
-  $('#post-count').textContent = `${String(visible.length).padStart(2,'0')} ${visible.length === 1 ? 'ENTRY' : 'ENTRIES'}`;
-  $('#blog-empty').hidden = visible.length > 0;
+  $('#post-count').textContent = `${String(totalCount).padStart(2,'0')} ${totalCount === 1 ? 'ENTRY' : 'ENTRIES'}`;
+  $('#blog-empty').hidden = totalCount > 0;
   $('#blog-empty h2').textContent = activeTopic === 'all' ? 'No posts yet.' : `No ${activeTopic.toLowerCase()} notes yet.`;
+  if (showGuide) {
+    const card = make('article','blog-card');
+    const meta = make('div','blog-card-meta');
+    meta.append(make('span','','SECURITY · STUDY GUIDE'),make('time','',featuredGuide.dateLabel));
+    meta.querySelector('time').dateTime = featuredGuide.date;
+    const heading = make('h2');
+    const link = make('a','',featuredGuide.title);
+    link.href = featuredGuide.href;
+    heading.append(link);
+    const footer = make('div','blog-card-footer');
+    const arrow = make('a','','↗');
+    arrow.href = featuredGuide.href;
+    arrow.setAttribute('aria-label',`Open ${featuredGuide.title} study guide`);
+    footer.append(make('span','',featuredGuide.footer),arrow);
+    card.append(meta,heading,make('p','',featuredGuide.excerpt),footer);
+    grid.append(card);
+  }
   for (const post of visible) {
     const card = make('article','blog-card');
     const meta = make('div','blog-card-meta');
