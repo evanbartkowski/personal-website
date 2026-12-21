@@ -146,24 +146,19 @@ body .milestone span {font-size:13px}
   max-width: 1180px;
   margin-inline: auto;
 }
-.tree-tools,.tree-tools form {display:flex;align-items:center;gap:6px}
 .tree-tools {
+  display:flex;align-items:center;justify-content:flex-end;gap:6px;
   padding:6px 0; border-block:1px solid var(--rule);
   position:relative; z-index:3;
 }
-.tree-tools form {position:relative;flex:auto;min-width:0;max-width:300px;margin-right:auto}
-.tree-tools :is(input,button) {
+.tree-tools button {
   min-width:0; background:transparent; color:var(--prose); border:0;
   padding:0 8px; font:500 15px var(--sans); min-height:42px;
 }
-.tree-tools input {width:100%}
-.tree-tools input::placeholder {color:var(--faint)}
 .tree-tools button:not(.tree-reset) {font-size:23px;min-width:39px}
 .tree-tools button:disabled {opacity:.38}
 .tree-tools .tree-reset {white-space:nowrap}
 .tree-tools button:hover {color:white;text-decoration:underline;text-underline-offset:5px}
-.tree-results {position:absolute;top:100%;left:0;width:max(100%,225px);padding:7px 12px;background:#060c12;box-shadow:0 10px 24px #000c;border:1px solid var(--rule)}
-body .tree-results button:not(.tree-reset),.tree-results p {display:block;text-align:left;font-size:15px;width:100%}
 .tree-window {
   height:clamp(480px,44vw,640px);overflow:clip;position:relative;isolation:isolate;
   cursor:grab;touch-action:none;user-select:none;overscroll-behavior-x:contain;

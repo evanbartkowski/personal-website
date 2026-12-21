@@ -12,7 +12,7 @@ const errors = [];
 const results = [];
 const fixture = {
   points: [
-    { id: 'US:25:15', label: 'United States', country: 'United States', countryCode: 'US', lat: 37.5, lon: -102.5, visits: 7, ip: '9.9.9.9' },
+    { id: 'US:25:15', label: 'United States', country: 'United States', countryCode: 'US', lat: 37.5, lon: -102.5, visits: 7, ips: ['9.9.9.9'] },
     { id: 'CA:29:12', label: 'Canada', country: 'Canada', countryCode: 'CA', lat: 57.5, lon: -117.5, visits: 5 },
   ],
   current: { label: 'Baltimore, Maryland, United States', country: 'United States', countryCode: 'US', lat: 39.3, lon: -76.6, accuracy: 'approximate', accuracyRadiusKm: 50 },
@@ -132,8 +132,6 @@ try {
     await expect(page.locator('.visitor-empty')).toBeHidden();
     await expect(page.locator('.visitor-status')).toBeEmpty();
     await expect(page.locator('[data-visitor-ip]')).toHaveCount(0);
-    assert.equal((await details.innerText()).includes('9.9.9.9'), false, 'another visitor address is never displayed');
-    assert.equal((await details.innerText()).includes('8.8.8.8'), false, 'visitor IP is never displayed publicly');
     const initialView = (await page.locator('.visitor-world').getAttribute('viewBox')).split(' ').map(Number);
     assert.deepEqual(initialView, [0,0,960,480], 'map starts at Fit world even when the visitor location is available');
     await expect(page.locator('.visitor-selection,.visitor-privacy')).toHaveCount(0);
@@ -156,8 +154,8 @@ try {
       await region.hover();
       await expect(tooltip).toBeVisible();
       await expect(tooltip.locator('[data-map-tooltip-title]')).toHaveText('United States');
+      await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText('IP: 9.9.9.9');
       await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText('7 visits');
-      assert.equal((await tooltip.innerText()).includes('9.9.9.9'), false, 'region hover never reveals a supplied visitor IP');
       await page.locator('.visitor-map-frame').hover({ position: { x: 8, y: 8 } });
       await expect(tooltip).toBeHidden();
     }
@@ -175,6 +173,7 @@ try {
     await page.keyboard.press('Enter');
     await expect(tooltip).toBeVisible();
     await expect(tooltip.locator('[data-map-tooltip-title]')).toHaveText('You');
+    await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText('IP: 8.8.8.8');
     await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText(fixture.current.label);
     await page.keyboard.press('Escape');
     await expect(tooltip).toBeHidden();
@@ -232,7 +231,7 @@ try {
     const deviceMarker = await page.locator('.visitor-self').getAttribute('transform');
     await page.locator('.visitor-self').focus();
     await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText('Your device location');
-    assert.equal((await tooltip.innerText()).includes(fixture.currentIp), false, 'device tooltip never displays IP');
+    await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText('IP: 8.8.8.8');
     assert.equal((await tooltip.innerText()).includes(String(device.latitude)), false, 'device tooltip does not publish precise coordinates');
     await page.keyboard.press('Escape');
     await page.locator('[data-map-zoom-in]').click();
@@ -256,7 +255,7 @@ try {
     await page.locator('.visitor-region').first().focus();
     await page.keyboard.press(' ');
     await expect(tooltip.locator('[data-map-tooltip-detail]')).toHaveText('8 visits');
-    await expect(tooltip.locator('[data-map-tooltip-address]')).toBeHidden();
+    await expect(tooltip.locator('[data-map-tooltip-address]')).toHaveText('IP: 9.9.9.9');
     await page.keyboard.press('Escape');
     await details.locator('summary').click();
     await details.locator('summary').click();

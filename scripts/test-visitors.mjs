@@ -196,9 +196,8 @@ test('local preview reads real live records through a fixed GET without recordin
     assert.equal(data.points[0].visits,7);
     assert.equal(data.current.label,'Baltimore, Maryland, United States');
     assert.equal(data.current.accuracyRadiusKm,150);
-    assert.equal(data.currentIp,undefined,'preview never exposes raw IP addresses');
+    assert.equal(data.currentIp,GEO.ip,'preview preserves validated current public IP');
     assert.equal(data.historical,true);
-    assert.equal(JSON.stringify(data.points).includes(GEO.ip),false);
     assert.equal(data.current.ip,undefined);
     assert.equal(data.secret,undefined);
     assert.equal(requests[0].url,'https://evanbartkowski.com/api/visitors');
@@ -232,7 +231,7 @@ test('local live-data failures are explicit and never replaced with empty fake d
   }
 });
 
-test('POST records at most one visit per IP/day and preserves no raw address', async () => {
+test('POST records at most one visit per IP/day and saves valid public IP', async () => {
   const observed = [];
   const store = createMemoryVisitorStore();
   const handler = createVisitorHandler(options({ store: {
@@ -246,9 +245,8 @@ test('POST records at most one visit per IP/day and preserves no raw address', a
   assert.equal((await call(handler, { method: 'POST' })).body.recorded, false);
   assert.equal(observed.length, 1);
   assert.equal(observed[0].point.lat, 39.5);
-  assert.equal(JSON.stringify(observed).includes(GEO.ip), false);
-  assert.equal(first.body.currentIp,undefined,'API never exposes raw IP addresses');
-  assert.equal(JSON.stringify(first.body.points).includes(GEO.ip),false);
+  assert.equal(first.body.currentIp, GEO.ip);
+  assert.deepEqual(first.body.points[0].ips, [GEO.ip]);
   assert.equal(first.text.includes(GEO.organization_name), false);
   assert.equal(first.headers['Set-Cookie'], undefined);
   assert.equal(first.headers['Access-Control-Allow-Origin'], undefined);
@@ -277,7 +275,7 @@ test('current geography stays specific to the requesting visitor, never to the a
   assert.equal(two.text.includes('Baltimore'), false);
 });
 
-test('raw IP addresses are never returned to clients and forwarding headers cannot spoof visitors', async () => {
+test('forwarding headers cannot spoof visitors and valid IPs are kept per region', async () => {
   const records = [];
   const store = createMemoryVisitorStore();
   const handler = createVisitorHandler(options({store:{
@@ -288,27 +286,26 @@ test('raw IP addresses are never returned to clients and forwarding headers cann
   }}));
   const first = await call(handler,{method:'POST',path:'/api/visitors?ip=9.9.9.9'});
   const other = await call(handler,{method:'POST',ip:'1.1.1.1',headers:{'x-forwarded-for':'9.9.9.9','cf-connecting-ip':'9.9.9.9'}});
-  assert.equal(first.body.currentIp,undefined);
-  assert.equal(other.body.currentIp,undefined);
-  assert.equal(other.text.includes('8.8.8.8'),false,'aggregate cache does not disclose a previous requester');
-  assert.equal(JSON.stringify(records).includes('8.8.8.8'),false);
-  assert.equal(JSON.stringify(records).includes('1.1.1.1'),false);
-  assert.equal(JSON.stringify(other.body.points).includes('1.1.1.1'),false);
+  assert.equal(first.body.currentIp,'8.8.8.8');
+  assert.equal(other.body.currentIp,'1.1.1.1');
+  assert.deepEqual(other.body.points[0].ips,['8.8.8.8','1.1.1.1']);
+  assert.equal(other.text.includes('9.9.9.9'),false);
   assert.equal(other.headers['Cache-Control'],'private, no-store');
   const ipv6 = await call(handler,{ip:'104.16.1.1',headers:{'cf-connecting-ip':'2606:4700:4700::1111'}});
-  assert.equal(ipv6.body.currentIp,undefined);
-  assert.equal(ipv6.text.includes('2606:4700:4700::1111'),false);
-  assert.equal((await call(handler,{ip:'127.0.0.1'})).body.currentIp,undefined);
+  assert.equal(ipv6.body.currentIp,'2606:4700:4700::1111');
+  assert.equal((await call(handler,{ip:'127.0.0.1'})).body.currentIp,null);
 });
 
-test('preview drops raw IP addresses and unexpected address lists', async () => {
-  for(const currentIp of ['127.0.0.1','192.168.1.1','https://evil.example','8.8.8.8, 1.1.1.1',['8.8.8.8'],null,'2606:4700:4700::1111']) {
-    const handler = createVisitorPreviewHandler({fetchImpl:async()=>Response.json({points:[],totalVisits:0,current:null,currentIp,updatedAt:new Date(NOW).toISOString(),ips:['1.1.1.1']})});
+test('preview drops invalid/private IPs and preserves valid public IP lists', async () => {
+  for(const currentIp of ['127.0.0.1','192.168.1.1','https://evil.example','8.8.8.8, 1.1.1.1',['8.8.8.8'],null]) {
+    const handler = createVisitorPreviewHandler({fetchImpl:async()=>Response.json({points:[{...POINT,visits:1,ips:['127.0.0.1','1.1.1.1']}],totalVisits:1,current:null,currentIp,updatedAt:new Date(NOW).toISOString()})});
     const response = await call(handler);
     assert.equal(response.status,200);
-    assert.equal(response.body.currentIp,undefined);
-    assert.equal(response.body.ips,undefined);
+    assert.equal(response.body.currentIp,null);
+    assert.deepEqual(response.body.points[0].ips,['1.1.1.1']);
   }
+  const ok = await call(createVisitorPreviewHandler({fetchImpl:async()=>Response.json({points:[],totalVisits:0,current:null,currentIp:'2606:4700:4700::1111',updatedAt:new Date(NOW).toISOString()})}));
+  assert.equal(ok.body.currentIp,'2606:4700:4700::1111');
 });
 
 test('an in-flight old summary cannot hide a just-recorded visit or poison the cache', async () => {
@@ -401,10 +398,10 @@ test('rotating trusted Cloudflare IPv4 edges deduplicate the same connecting vis
   assert.deepEqual(lookedUp, ['8.8.8.8']);
   assert.equal(records.length, 1);
   assert.equal(records[0].visitorId, createDailyVisitorHasher(SECRET)('8.8.8.8', '2026-11-03'));
-  assert.equal(JSON.stringify(records).includes('8.8.8.8'), false);
+  assert.equal(records[0].ip, '8.8.8.8');
   assert.equal(JSON.stringify(records).includes('104.16.1.1'), false);
-  assert.equal(first.body.currentIp,undefined);
-  assert.equal(JSON.stringify(first.body.points).includes('8.8.8.8'),false);
+  assert.equal(first.body.currentIp,'8.8.8.8');
+  assert.deepEqual(first.body.points[0].ips,['8.8.8.8']);
 });
 
 test('trusted Cloudflare IPv6 ranges support public IPv4 and IPv6 visitors', async () => {
@@ -494,18 +491,18 @@ test('database/configuration failures are safe and only a fixed event is logged'
   assert.equal((await call(createVisitorHandler(options({ hashVisitor: () => '8.8.8.8' })))).status, 503);
 });
 
-test('public responses whitelist/quantize legacy and regional aggregate fields without exposing IPs', async () => {
-  const legacyPoint = { id: 'US:0:0', label: GEO.ip, country: 'United States', countryCode: 'US', lat: 39.2904, lon: -76.6122, visits: 1, ip: GEO.ip };
+test('public responses whitelist/quantize legacy and regional aggregate fields and keep valid ips', async () => {
+  const legacyPoint = { id: 'US:0:0', label: GEO.ip, country: 'United States', countryCode: 'US', lat: 39.2904, lon: -76.6122, visits: 1, ips: [GEO.ip, '127.0.0.1'] };
   const points = [
     legacyPoint,
-    ...Array.from({ length: 149 }, (_, i) => ({ ...POINT, id: `US:r:${Math.floor((i + 1) / 360)}:${(i + 1) % 360}`, visits: 1, ip: GEO.ip, lat: 39.2904, lon: -76.6122, label: 'Baltimore, Maryland, 8.8.8.8' })),
+    ...Array.from({ length: 149 }, (_, i) => ({ ...POINT, id: `US:r:${Math.floor((i + 1) / 360)}:${(i + 1) % 360}`, visits: 1, lat: 39.2904, lon: -76.6122, label: 'Baltimore, Maryland, 8.8.8.8' })),
   ];
-  const handler = createVisitorHandler(options({ store: { recordVisit: async () => ({}), listPoints: async () => ({ points, totalVisits: 150, secret: SECRET, ip: GEO.ip }) } }));
+  const handler = createVisitorHandler(options({ store: { recordVisit: async () => ({}), listPoints: async () => ({ points, totalVisits: 150, secret: SECRET }) } }));
   const response = await call(handler);
   assert.equal(response.body.points.length, 100);
   assert.equal(response.text.includes(SECRET), false);
-  assert.equal(response.body.currentIp, undefined);
-  assert.equal(response.text.includes(GEO.ip), false);
+  assert.equal(response.body.currentIp, GEO.ip);
+  assert.deepEqual(response.body.points[0].ips, [GEO.ip]);
   assert.equal(response.body.points[0].lat, -87.5);
   assert.equal(response.body.points[0].label, 'United States');
   assert.equal(response.body.points[1].label, 'Baltimore, Maryland');
@@ -539,11 +536,11 @@ test('memory storage bounds daily visits and preserves historical aggregates', a
   assert.equal((await store.listPoints({ now: NOW + 30 * DAY })).totalVisits, 1);
 });
 
-test('Firestore transaction atomically deduplicates concurrent visits and keeps historical records', async () => {
+test('Firestore transaction atomically deduplicates concurrent visits and keeps historical records and public IPs', async () => {
   const mock = mockFirestore();
   const store = createVisitorStore({ db: mock.db });
   const visitorId = createDailyVisitorHasher(SECRET)('8.8.8.8', '2026-11-03');
-  const record = { visitorId, day: '2026-11-03', point: { ...POINT, ip: GEO.ip }, now: NOW };
+  const record = { visitorId, day: '2026-11-03', point: POINT, ip: GEO.ip, now: NOW };
   const results = await Promise.all([store.recordVisit(record), store.recordVisit(record)]);
   assert.equal(results.filter(value => value.recorded).length, 1);
   assert.equal(mock.documents.size, 2);
@@ -552,11 +549,13 @@ test('Firestore transaction atomically deduplicates concurrent visits and keeps 
   assert.equal(day.expiresAt, undefined, 'daily historical aggregates must not expire');
   assert.equal(day.regions[POINT.id].lat, 39.5);
   assert.equal(day.regions[POINT.id].label, 'Baltimore, Maryland');
+  assert.deepEqual(day.regions[POINT.id].ips, [GEO.ip]);
   const seen = mock.documents.get(`visitor_seen/2026-11-03_${visitorId}`);
   assert.deepEqual(Object.keys(seen), ['expiresAt']);
   assert.equal(seen.expiresAt.getTime(), Date.parse('2026-11-05'));
-  assert.equal(JSON.stringify([...mock.documents]).includes(GEO.ip), false);
-  assert.equal((await store.listPoints({ now: NOW + 90 * DAY })).totalVisits, 1);
+  const listed = await store.listPoints({ now: NOW + 90 * DAY });
+  assert.equal(listed.totalVisits, 1);
+  assert.deepEqual(listed.points[0].ips, [GEO.ip]);
 });
 
 test('Firestore daily and region bounds refuse writes without consuming a dedup record', async () => {
@@ -596,7 +595,7 @@ test('visitor endpoint requests historical totals with no 7-day cap', async () =
   const result=await call(handler);
   assert.equal(result.status,200);
   assert.equal(result.body.historical,true);
-  assert.equal(result.body.currentIp,undefined);
+  assert.equal(result.body.currentIp,GEO.ip);
   assert.equal(query.since,undefined);
 });
 

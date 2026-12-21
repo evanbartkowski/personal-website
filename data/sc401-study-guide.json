@@ -28,7 +28,6 @@
           "id": "purview-architecture-portal",
           "title": "Microsoft Purview Architecture, Capabilities & Portal Navigation",
           "definition": "Microsoft Purview is Microsoft’s unified family of data security, data governance, and risk and compliance solutions spanning Microsoft 365, Azure, multi-cloud repositories, on-premises shares, endpoints, and generative AI interactions.",
-          "purpose": "Organizations struggle with fragmented tools that leave gaps between classification, data loss prevention, lifecycle retention, and insider threats. Purview centralizes signal ingestion, classification engines, and policy enforcement in one administrative plane.",
           "howItWorks": "Accessed through the unified Microsoft Purview portal (purview.microsoft.com), solutions are organized around shared data classification (SITs, EDM, trainable classifiers), Content Explorer / Activity Explorer telemetry, and solution blades including Information Protection, Data Loss Prevention, Data Lifecycle Management, Insider Risk Management, eDiscovery, Audit, and Data Security Posture Management (DSPM).",
           "steps": [
             "Sign in to https://purview.microsoft.com using an account assigned an appropriate Purview or Entra role.",
@@ -36,31 +35,15 @@
             "Use Solutions -> Information Protection, DLP, Insider Risk Management, and DSPM to configure domain-specific controls.",
             "Inspect classification and activity telemetry centrally via Data Classification -> Content Explorer and Activity Explorer."
           ],
-          "enterpriseExample": "A global healthcare firm centralizes HIPAA classification across Exchange Online, SharePoint Online, Windows endpoints, and Azure SQL in the unified Microsoft Purview portal rather than operating separate third-party point tools for email encryption and USB blocking.",
-          "limitations": [
-            "Legacy Microsoft 365 compliance URLs (compliance.microsoft.com) have transitioned to the unified Microsoft Purview portal (purview.microsoft.com).",
-            "Global Administrators in Microsoft Entra ID do NOT automatically receive access to view decrypted content in Content Explorer, Insider Risk alerts, or eDiscovery cases unless explicitly added to the corresponding Purview role groups."
-          ],
-          "commonMistakes": [
-            "Assuming a Global Administrator or Security Reader automatically sees Insider Risk Management alerts or eDiscovery case evidence.",
-            "Confusing Data Governance solutions (Microsoft Purview Data Map / Data Catalog for Azure/multi-cloud data estates) with M365 Information Protection & Compliance solutions."
-          ],
-          "licensing": "Core M365 E3 covers manual sensitivity labeling, standard DLP for Exchange/SharePoint/OneDrive, basic retention, and Audit (Standard). M365 E5 (or E5 Compliance / Microsoft Purview Suite add-ons) unlocks auto-labeling, Endpoint DLP, Teams DLP, Trainable Classifiers, EDM, Insider Risk Management, Adaptive Protection, Audit (Premium), and advanced eDiscovery.",
           "examDistinctions": [
             "Information Protection focuses on classifying, marking, and encrypting data wherever it travels; Data Governance / Data Lifecycle focuses on retaining and disposing data according to business and regulatory schedules.",
             "Microsoft Purview Role Groups grant granular Purview-only permissions and take effect independently of broad Microsoft Entra administrative roles."
-          ],
-          "keyTerms": ["Microsoft Purview Portal", "Unified RBAC", "Data Security", "Data Governance", "Least Privilege"],
-          "advancedConcept": {
-            "title": "Segregation of Duties in Purview RBAC",
-            "content": "Purview intentionally isolates investigative and compliance roles. For example, an Insider Risk Analyst or Investigator inspects anonymized insider risk cases, a Compliance Administrator configures retention/DLP policies, an Information Protection Administrator creates sensitivity labels, and an eDiscovery Manager manages legal holds and exports. Even Global Administrators must be explicitly granted access for eDiscovery or Insider Risk case review."
-          }
+          ]
         },
         {
           "id": "rbac-adaptive-protection",
           "title": "Administrative Roles, Role Groups & Adaptive Protection",
           "definition": "Purview Role-Based Access Control (RBAC) enforces least privilege using scoped role groups, while Adaptive Protection dynamically links Insider Risk Management risk levels to DLP and Conditional Access enforcement.",
-          "purpose": "Granting excessive administrative rights exposes sensitive employee investigations and protected intellectual property, while static DLP policies either block legitimate work or fail to stop high-risk insiders.",
           "howItWorks": "Purview assigns granular roles (such as Information Protection Administrator, Information Protection Analyst, Information Protection Investigator, Data Investigator, Compliance Administrator, and Insider Risk Management Analyst) via Permissions -> Microsoft Purview solutions -> Role groups. Separately, Adaptive Protection analyzes machine-learning risk levels from Insider Risk Management (Minor, Moderate, Elevated) and passes those risk levels as real-time conditions into DLP policies and Conditional Access.",
           "steps": [
             "Navigate to Settings -> Roles and scopes -> Role groups in the Microsoft Purview portal.",
@@ -68,35 +51,42 @@
             "To enable Adaptive Protection, first enable Insider Risk Management and allow risk level calculation, then turn on Adaptive Protection (quick setup or custom risk level definitions).",
             "Reference the Adaptive Protection risk level condition inside DLP rules so Elevated-risk users face strict blocks while low-risk users see coaching policy tips."
           ],
-          "enterpriseExample": "An enterprise separates security operations so User1 (Information Protection Administrator) authors DLP policies, User3 (Information Protection Investigator) audits sensitive items in Content Explorer, and a Data Investigator downloads false-positive alert payloads—ensuring no single admin holds unchecked investigative powers.",
-          "limitations": [
-            "Role-group membership changes can take up to several hours to propagate across Purview services.",
-            "Adaptive Protection requires Microsoft 365 E5 / E5 Compliance licensing and active Insider Risk Management policies to generate risk levels."
-          ],
-          "commonMistakes": [
-            "Assigning Organization Management or Information Protection Administrator when a user only needs read-only access to Content Explorer (Information Protection Investigator) or downloading DLP incident items (Data Investigator).",
-            "Enabling Adaptive Protection without configuring the underlying Insider Risk Management policy indicators needed to calculate user risk scores."
-          ],
-          "licensing": "Basic RBAC role assignment is available across Microsoft 365 plans; advanced investigative features and Adaptive Protection require Microsoft 365 E5 / Purview Suite.",
           "examDistinctions": [
             "Information Protection Administrator creates and manages DLP policies and sensitivity labels; Information Protection Investigator uses Content Explorer; Data Investigator can view/download matched alert messages.",
             "Adaptive Protection evaluates behavioral risk dynamically rather than applying identical hard blocks to every user."
-          ],
-          "keyTerms": ["Information Protection Administrator", "Information Protection Investigator", "Data Investigator", "Adaptive Protection", "Role Groups"]
+          ]
         }
       ],
       "diagram": {
         "title": "Purview Policy & Signal Flow Architecture",
         "nodes": [
-          { "label": "1. Classify", "detail": "SITs · EDM · Trainable Classifiers · Fingerprints" },
-          { "label": "2. Protect & Enforce", "detail": "Sensitivity Labels · DLP · Retention" },
-          { "label": "3. Monitor Risk", "detail": "Audit · Content/Activity Explorer · IRM · DSPM" },
-          { "label": "4. Adapt Dynamically", "detail": "Adaptive Protection adjusts DLP & Entra Conditional Access" }
+          {
+            "label": "1. Classify",
+            "detail": "SITs · EDM · Trainable Classifiers · Fingerprints"
+          },
+          {
+            "label": "2. Protect & Enforce",
+            "detail": "Sensitivity Labels · DLP · Retention"
+          },
+          {
+            "label": "3. Monitor Risk",
+            "detail": "Audit · Content/Activity Explorer · IRM · DSPM"
+          },
+          {
+            "label": "4. Adapt Dynamically",
+            "detail": "Adaptive Protection adjusts DLP & Entra Conditional Access"
+          }
         ]
       },
       "docs": [
-        { "label": "Microsoft Purview Documentation Hub", "url": "https://learn.microsoft.com/en-us/purview/" },
-        { "label": "SC-401 Official Exam Study Guide", "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-401" }
+        {
+          "label": "Microsoft Purview Documentation Hub",
+          "url": "https://learn.microsoft.com/en-us/purview/"
+        },
+        {
+          "label": "SC-401 Official Exam Study Guide",
+          "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-401"
+        }
       ],
       "sectionSummary": "Microsoft Purview unifies classification, protection, governance, insider risk, and compliance investigation behind least-privilege RBAC. Adaptive Protection turns static rules into dynamic risk-aware enforcement."
     },
@@ -110,7 +100,6 @@
           "id": "sensitivity-labels-policies",
           "title": "Sensitivity Labels, Priority, Inheritance, Encryption & Publishing",
           "definition": "Sensitivity labels are persistent metadata tags attached to files, emails, Teams, Microsoft 365 Groups, SharePoint sites, and Power BI artifacts that apply encryption, visual markings (headers, footers, watermarks), and access restrictions.",
-          "purpose": "Because encryption and protection travel directly inside the file or email metadata, data remains protected even when downloaded to removable media, forwarded externally, or stored outside Microsoft 365.",
           "howItWorks": "Labels are arranged in ascending sensitivity order (Priority 0 = lowest sensitivity, highest number = highest sensitivity). Sublabels inherit parent organization and allow granular protection settings under one parent category. Labels do NOT appear to users or auto-labeling engines until published via a Label Policy. Encryption uses Azure Rights Management (Azure RMS) to verify caller identity and permissions at open time.",
           "steps": [
             "Ensure the Information Protection Administrator role group is assigned to label creators.",
@@ -119,28 +108,15 @@
             "Apply protection actions: Encryption (assign permissions now or let users assign permissions), Content Marking, and container external-sharing/device access settings.",
             "Publish the labels using a Label Policy scoped to target users/groups with optional default labels, mandatory labeling, and justification prompts."
           ],
-          "enterpriseExample": "An M&A advisory team assigns a 'Highly Confidential \\ Deal Team' sublabel that encrypts Word, Excel, and PDF files so only members of the Deal Team security group can decrypt them, adds a diagonal watermark, and blocks external printing even if an attachment leaves Exchange Online.",
-          "limitations": [
-            "A label cannot be seen or selected by end users until it is published in an active Label Policy (replication can take up to 24 hours for new policies).",
-            "Container-level labels applied to Teams/Sites govern external sharing, site privacy, and unmanaged device Conditional Access, NOT automatic file encryption inside the site unless default library labeling is configured."
-          ],
-          "commonMistakes": [
-            "Creating a sensitivity label and expecting Office apps to show it without creating and scoped-publishing a Label Policy.",
-            "Setting label priorities upside down—causing justification prompts on upgrades instead of downgrades—or forgetting that lower-priority number = less sensitive.",
-            "Assuming applying a sensitivity label to a SharePoint site automatically encrypts every existing document in that site."
-          ],
-          "licensing": "Manual labeling and admin-defined encryption are included in Microsoft 365 E3; client-side/service-side auto-labeling and dynamic conditional labeling require Microsoft 365 E5 or E5 Information Protection & Governance.",
           "examDistinctions": [
             "Sensitivity label priority 0 is the LEAST sensitive label; moving from priority 3 to priority 1 triggers a downgrade justification prompt.",
             "Client-side auto-labeling applies/recommends labels in real time as a user edits/emails in Office apps; service-side auto-labeling scans data at rest in SharePoint/OneDrive and Exchange in transit."
-          ],
-          "keyTerms": ["Label Policy", "Sublabel", "Azure RMS", "Mandatory Labeling", "Container Label", "Content Marking"]
+          ]
         },
         {
           "id": "classification-engines",
           "title": "Sensitive Information Types (SITs), EDM, Trainable Classifiers & Document Fingerprinting",
           "definition": "Microsoft Purview uses four core classification engines to recognize sensitive content: Sensitive Information Types (pattern/regex + keywords/checksums), Document Fingerprinting (form layout signatures), Exact Data Match (cryptographic database row matching), and Trainable Classifiers (machine learning on unstructured text).",
-          "purpose": "Relying strictly on generic built-in regex patterns creates high false-positive rates or misses unstructured content like source code or legal agreements.",
           "howItWorks": "Built-in and custom SITs inspect primary elements (regex, keyword lists, dictionaries) alongside supporting elements within a proximity window (default 300 characters) and confidence levels (Low/Medium/High). Document Fingerprinting hashes standard blank form templates (such as HR forms or patent templates) to catch completed copies. Exact Data Match (EDM) hashes up to millions of structured database rows via an XML schema and CSV upload tool so matches trigger ONLY when exact multi-column combinations match your real records. Trainable classifiers follow a three-stage workflow: Create (provide 50+ positive and negative seed documents) -> Test (review accuracy) -> Publish.",
           "steps": [
             "For custom structured IDs (like 'pjt\\d{6}act' or 'pjt[0-9]{6}act'), author a custom Sensitive Information Type defining primary regex, word boundaries/validators, and confidence level.",
@@ -148,78 +124,112 @@
             "For database tables (customer/patient SSN + DOB + account combinations), define an EDM schema, hash & upload the table with EDM Upload Agent, and link an EDM SIT.",
             "For unstructured semantic documents (contracts, source code, Microsoft Copilot Protected Materials checks), use built-in Trainable Classifiers or follow Create -> Test -> Publish for custom models."
           ],
-          "enterpriseExample": "A pharmaceutical company stops flagging random 9-digit product codes as SSNs by deploying Exact Data Match (EDM) against its hashed HR patient-trial database, while using a custom SIT regex (pjt\\d{6}act) for internal research project codes and a trainable classifier for proprietary R&D whitepapers.",
-          "limitations": [
-            "Custom Trainable Classifiers require minimum positive and negative seed datasets in SharePoint before training and testing.",
-            "EDM requires periodic secure table re-hashing/upload (data remains hashed; plaintext rows never reside in cloud classification tables)."
-          ],
-          "commonMistakes": [
-            "Using '*' quantifiers instead of exact counts like {6} in custom regex SITs (e.g., pjt[0-9]*act matches zero digits and causes false positives).",
-            "Forgetting to Test and Publish a custom trainable classifier after creating it.",
-            "Assuming built-in SITs alone can distinguish real employee records from test or sample spreadsheets (use EDM for exact database matching)."
-          ],
-          "licensing": "Custom SITs and Document Fingerprinting are supported in M365 E3/E5; Exact Data Match (EDM), OCR for images inside M365 workloads, and custom Trainable Classifiers require Microsoft 365 E5 / Purview Suite.",
           "examDistinctions": [
             "Order for trainable classifiers: Create -> Test -> Publish.",
             "Credit card detection in sensitivity label auto-labeling or case studies requires creating/referencing the Sensitive Information Type (Credit Card Number) as the detection method."
-          ],
-          "keyTerms": ["SIT", "Exact Data Match (EDM)", "Trainable Classifier", "Document Fingerprinting", "Confidence Level", "OCR"]
+          ]
         },
         {
           "id": "explorers-and-workloads",
           "title": "Content Explorer, Activity Explorer & M365 Workload Protection",
           "definition": "Content Explorer displays a snapshot of discovered classified items across SharePoint, OneDrive, and Exchange; Activity Explorer logs historical label changes, downgrades, and file/email protection events.",
-          "purpose": "Administrators need visibility into where sensitive content resides (Content Explorer) and how users interact with labels and files over time (Activity Explorer) without turning off encryption.",
           "howItWorks": "Content Explorer drills down by SIT, trainable classifier, or sensitivity label across workloads—access to view actual file previews requires membership in Content Explorer Content Viewer (e.g., Information Protection Investigator), while Data Explorer / list views use Content Explorer List Viewer. Activity Explorer retains up to 30 days of historical classification, label application/removal, and Endpoint DLP activity.",
           "steps": [
             "Assign Content Explorer List Viewer vs. Content Explorer Content Viewer strictly following least privilege.",
             "Filter Content Explorer by specific Sensitivity Labels or SITs to spot high-risk unencrypted repositories.",
             "Monitor Activity Explorer for label downgrades, label removals, and justification comments."
           ],
-          "enterpriseExample": "After deploying a new Confidential label, an Information Protection Investigator reviews Activity Explorer to spot users repeatedly downgrading labels with vague justifications, then checks Content Explorer to verify remaining labeled items in public SharePoint sites.",
-          "limitations": [
-            "Viewing item contents in Content Explorer requires the Content Explorer Content Viewer role (included in Information Protection Investigator), NOT just Information Protection Analyst.",
-            "Content Explorer shows current indexed state, whereas Activity Explorer tracks 30 days of historical actions."
-          ],
-          "commonMistakes": [
-            "Granting Information Protection Administrator to an auditor who only needs Content Explorer inspection (violates least privilege).",
-            "Looking in Content Explorer for historical downgrade logs instead of Activity Explorer."
-          ],
-          "licensing": "Microsoft 365 E5 / E5 Information Protection & Governance.",
           "examDistinctions": [
             "Content Explorer = where sensitive/labeled content currently resides; Activity Explorer = what label/DLP actions occurred over the past 30 days.",
             "Granting AIP / Purview scanner decryption rights uses Add-AIPServiceSuperUser."
-          ],
-          "keyTerms": ["Content Explorer", "Activity Explorer", "Data Classification", "Content Viewer Role", "List Viewer Role"]
+          ]
         }
       ],
       "tables": [
         {
           "title": "Sensitive Information Types vs. Trainable Classifiers vs. Exact Data Match (EDM)",
-          "headers": ["Dimension", "Sensitive Information Types (SITs)", "Trainable Classifiers", "Exact Data Match (EDM)"],
+          "headers": [
+            "Dimension",
+            "Sensitive Information Types (SITs)",
+            "Trainable Classifiers",
+            "Exact Data Match (EDM)"
+          ],
           "rows": [
-            ["Best Content Type", "Structured patterns (Credit cards, SSNs, custom regex)", "Unstructured prose (Contracts, source code, resumes)", "Exact structured database records (CSV/table rows)"],
-            ["Detection Mechanism", "Regex, keywords, dictionaries, checksums, proximity", "Machine learning trained on positive/negative samples", "Cryptographic hashes of exact multi-column strings"],
-            ["False Positive Profile", "Moderate (mitigated with supporting evidence & confidence)", "Low–Moderate once tuned during Test phase", "Extremely Low (must match real table records)"],
-            ["Setup Workflow", "Create pattern -> Choose confidence -> Reference in rules", "Create -> Seed samples -> Test -> Publish", "Define XML schema -> Hash/upload CSV -> Build EDM SIT"]
+            [
+              "Best Content Type",
+              "Structured patterns (Credit cards, SSNs, custom regex)",
+              "Unstructured prose (Contracts, source code, resumes)",
+              "Exact structured database records (CSV/table rows)"
+            ],
+            [
+              "Detection Mechanism",
+              "Regex, keywords, dictionaries, checksums, proximity",
+              "Machine learning trained on positive/negative samples",
+              "Cryptographic hashes of exact multi-column strings"
+            ],
+            [
+              "False Positive Profile",
+              "Moderate (mitigated with supporting evidence & confidence)",
+              "Low–Moderate once tuned during Test phase",
+              "Extremely Low (must match real table records)"
+            ],
+            [
+              "Setup Workflow",
+              "Create pattern -> Choose confidence -> Reference in rules",
+              "Create -> Seed samples -> Test -> Publish",
+              "Define XML schema -> Hash/upload CSV -> Build EDM SIT"
+            ]
           ]
         },
         {
           "title": "Client-Side vs. Service-Side Auto-Labeling",
-          "headers": ["Capability", "Client-Side Auto-Labeling", "Service-Side Auto-Labeling"],
+          "headers": [
+            "Capability",
+            "Client-Side Auto-Labeling",
+            "Service-Side Auto-Labeling"
+          ],
           "rows": [
-            ["Where It Runs", "In Office apps (Word, Excel, PowerPoint, Outlook) while authoring", "In Microsoft 365 cloud (Exchange in transit; SharePoint/OneDrive at rest)"],
-            ["User Experience", "Can recommend a label or auto-apply before save/send", "Runs silently in background without user interaction"],
-            ["Simulation Mode", "Not applicable (immediate recommendation/apply banner)", "Supports Simulation mode before enforcing policy changes"],
-            ["Scale & Coverage", "Labels files only when opened/edited by users", "Scans existing files at rest across entire sites and mailboxes"],
-            ["Licensing", "Microsoft 365 E5 / Information Protection", "Microsoft 365 E5 (also supports PAYG billing options)"]
+            [
+              "Where It Runs",
+              "In Office apps (Word, Excel, PowerPoint, Outlook) while authoring",
+              "In Microsoft 365 cloud (Exchange in transit; SharePoint/OneDrive at rest)"
+            ],
+            [
+              "User Experience",
+              "Can recommend a label or auto-apply before save/send",
+              "Runs silently in background without user interaction"
+            ],
+            [
+              "Simulation Mode",
+              "Not applicable (immediate recommendation/apply banner)",
+              "Supports Simulation mode before enforcing policy changes"
+            ],
+            [
+              "Scale & Coverage",
+              "Labels files only when opened/edited by users",
+              "Scans existing files at rest across entire sites and mailboxes"
+            ],
+            [
+              "Licensing",
+              "Microsoft 365 E5 / Information Protection",
+              "Microsoft 365 E5 (also supports PAYG billing options)"
+            ]
           ]
         }
       ],
       "docs": [
-        { "label": "Learn about Sensitivity Labels", "url": "https://learn.microsoft.com/en-us/purview/sensitivity-labels" },
-        { "label": "Exact Data Match (EDM) Overview", "url": "https://learn.microsoft.com/en-us/purview/sit-learn-about-exact-data-match-based-sits" },
-        { "label": "Learn about Trainable Classifiers", "url": "https://learn.microsoft.com/en-us/purview/classifier-learn-about" }
+        {
+          "label": "Learn about Sensitivity Labels",
+          "url": "https://learn.microsoft.com/en-us/purview/sensitivity-labels"
+        },
+        {
+          "label": "Exact Data Match (EDM) Overview",
+          "url": "https://learn.microsoft.com/en-us/purview/sit-learn-about-exact-data-match-based-sits"
+        },
+        {
+          "label": "Learn about Trainable Classifiers",
+          "url": "https://learn.microsoft.com/en-us/purview/classifier-learn-about"
+        }
       ],
       "sectionSummary": "Information Protection pairs granular detection (SITs, EDM, Document Fingerprinting, Trainable Classifiers) with persistent protection via published Sensitivity Labels, monitored through Content Explorer and Activity Explorer."
     },
@@ -233,7 +243,6 @@
           "id": "dlp-architecture-precedence",
           "title": "DLP Policies, Rules, Simulation Mode, Policy Tips & Rule Precedence",
           "definition": "Microsoft Purview DLP detects, monitors, and blocks risky sharing or transfer of sensitive items across Exchange, SharePoint, OneDrive, Teams, Power BI, Non-Microsoft Cloud Apps, On-Premises repositories, and Endpoint devices.",
-          "purpose": "Classification alone does not stop accidental oversharing or unauthorized egress; DLP turns detection into actionable coaching (policy tips), auditing, and real-time restrictions.",
           "howItWorks": "Each DLP policy selects Locations and contains ordered Rules. Rules evaluate Conditions (content contains SIT/label/EDM, shared with external users, instance counts) and Exceptions before executing Actions (block access, notify users with Policy Tips, send admin alerts). Priority 0 is the HIGHEST rule priority. By default, multiple matching rules evaluate in priority order (0, 1, 2...), and the highest-priority matching rule determines which Policy Tip is shown—unless 'Stop processing additional DLP policies and rules' is enabled on a higher-priority rule to halt downstream overrides. Before enforcing, admins use Simulation Mode (replacing older test states) to evaluate impact in a dedicated simulation dashboard for up to 15 days without blocking users.",
           "steps": [
             "Open Microsoft Purview -> Solutions -> Data Loss Prevention -> Policies -> Create policy.",
@@ -242,29 +251,16 @@
             "Select 'Run the policy in simulation mode' (optionally displaying policy tips during simulation) to verify matches and eliminate false positives.",
             "Turn on the policy into Enforcement mode once validated."
           ],
-          "enterpriseExample": "A DLP policy on Site1 has Rule1 (Priority 0: 1+ IP -> Tip1), Rule2 (Priority 1: 2+ IPs -> Tip2), and Rule3 (Priority 2: 6+ IPs -> Tip3). Any file with 2, 4, or 6 IPs triggers Priority 0 first and displays Tip1 unless Rule3 is configured at higher priority with 'stop processing additional rules' or Rule priorities are reordered.",
-          "limitations": [
-            "In multi-rule matches, Priority 0 always wins over Priority 1 or 2—even if Priority 2 has a larger instance count threshold.",
-            "Simulation Mode runs up to 15 days per simulation cycle and captures isolated matches rather than enforcing blocks."
-          ],
-          "commonMistakes": [
-            "Expecting a rule with more matched instances (e.g., 6+ IPs at Priority 2) to override a rule with Priority 0.",
-            "Forgetting to remove blocking actions or use Simulation Mode ('I’d like to test it out first' / Simulation Mode) when strictly auditing impact.",
-            "Omitting Teams chat and channel messages when configuring DLP for collaborative Teams data."
-          ],
-          "licensing": "Exchange, SharePoint, and OneDrive DLP are included in Microsoft 365 E3; Microsoft Teams chat/channel DLP, Endpoint DLP, Adaptive Protection in DLP, and Defender for Cloud Apps integration require Microsoft 365 E5 / E5 Compliance.",
           "examDistinctions": [
             "DLP rule Priority 0 is ALWAYS highest precedence.",
             "To prevent lower-priority rules from overriding actions/tips, enable 'If there’s a match for this rule, stop processing additional DLP policies and rules' on the desired higher-priority rule.",
             "Simulation Mode evaluates policy matches cleanly without blocking user workflows."
-          ],
-          "keyTerms": ["Priority 0", "Policy Tip", "Simulation Mode", "Stop Processing", "Exceptions", "Instance Count"]
+          ]
         },
         {
           "id": "endpoint-dlp",
           "title": "Endpoint DLP Onboarding, Restrictions, JIT Protection & Troubleshooting",
           "definition": "Endpoint DLP extends Purview DLP detection and restriction directly onto Windows 10/11, macOS, and iOS devices without requiring a separate on-device agent when onboarded to Microsoft Defender for Endpoint or Purview.",
-          "purpose": "Once sensitive files are downloaded locally, cloud-only DLP cannot stop users from copying them to USB drives, printing them, pasting into unallowed browsers, or uploading to unsanctioned websites.",
           "howItWorks": "Endpoints must be onboarded to Microsoft Purview device onboarding or Microsoft Defender for Endpoint (Intune enrollment alone without onboarding does NOT activate Endpoint DLP, though Intune can push the onboarding/configuration package). Supported OS platforms include Windows 11/10, macOS, and iOS (when onboarded via MDE). Admins configure global Endpoint DLP settings including Unallowed Browsers, Service Domains, File Path Exclusions, and Always Audit vs. Restricted activities (Block, Block with Override, Audit Only). Just-in-time (JIT) protection protects files on Devices immediately upon creation/modification while classification finishes, requiring supported Defender antimalware client versions.",
           "steps": [
             "Onboard target devices via Microsoft Defender for Endpoint or Microsoft Purview -> Settings -> Device onboarding (deploy configuration package via Microsoft Intune or GPO).",
@@ -272,51 +268,80 @@
             "Create a DLP policy targeting the 'Devices' location and assign Audit, Block with Override, or Block actions per activity (USB copy, Print, Clipboard, Network shares, Cloud upload).",
             "Enable Always Audit or Just-in-time (JIT) protection on Devices as required."
           ],
-          "enterpriseExample": "A defense contractor deploys the Endpoint DLP configuration package via Intune to onboard Windows 11 laptops. When an engineer tries to copy ITAR-classified specs to a USB drive or upload them in an unallowed browser, Endpoint DLP blocks USB transfer immediately and audits/restricts browser egress—while intermittent upload bypasses are traced to missing unallowed browser entries or overly broad file path exclusions.",
-          "limitations": [
-            "Devices enrolled in Microsoft Intune ONLY (or non-Entra-joined without onboarding) do NOT support Endpoint DLP unless onboarded to Purview or Defender for Endpoint.",
-            "Creating a document in a monitored location can be restricted; printing can be audited/restricted per policy, and copying to USB can be audited and restricted.",
-            "Just-in-time (JIT) protection is supported only on the Devices location and requires specific antimalware client versions."
-          ],
-          "commonMistakes": [
-            "Assuming Intune MDM enrollment automatically onboards devices into Endpoint DLP without deploying the Purview/Defender onboarding configuration package.",
-            "Misdiagnosing intermittent cloud upload restrictions—two primary culprits are unconfigured Unallowed Browsers or active File Path Exclusions in Endpoint DLP settings.",
-            "Believing Endpoint DLP only supports Windows (onboarded macOS and iOS devices also support Endpoint DLP capabilities)."
-          ],
-          "licensing": "Requires Microsoft 365 E5 / E5 Compliance / E5 Information Protection & Governance (and Microsoft Defender for Endpoint Plan 1/2 or Purview device onboarding).",
           "examDistinctions": [
             "Required prerequisite for Endpoint DLP: onboarded to Microsoft Purview OR Microsoft Defender for Endpoint.",
             "If cloud uploads fail to block consistently on onboarded Windows endpoints, check Unallowed Browsers and File Path Exclusions.",
             "JIT protection applies specifically to the Devices DLP location."
-          ],
-          "keyTerms": ["Device Onboarding", "Unallowed Browsers", "File Path Exclusions", "Just-in-Time (JIT) Protection", "Block with Override"]
+          ]
         }
       ],
       "tables": [
         {
           "title": "DLP Simulation Mode vs. Enforcement Mode",
-          "headers": ["Aspect", "Simulation Mode", "Enforcement Mode"],
+          "headers": [
+            "Aspect",
+            "Simulation Mode",
+            "Enforcement Mode"
+          ],
           "rows": [
-            ["User Impact", "Zero blocking; workflows continue uninterrupted", "Actively blocks, restricts, or encrypts per rule actions"],
-            ["Policy Tips", "Optional coaching tips (or silent logging only)", "Displayed to users per policy notification rules"],
-            ["Evaluation Scope", "Runs full rule logic up to 15 days per cycle in simulation dashboard", "Continuous real-time enforcement across selected locations"],
-            ["Primary Purpose", "Verify match volume, inspect false positives, tune rules safely", "Production risk prevention and regulatory control"],
-            ["Legacy Equivalent", "Replaces older Test / Test with policy tips states", "Turn policy ON"]
+            [
+              "User Impact",
+              "Zero blocking; workflows continue uninterrupted",
+              "Actively blocks, restricts, or encrypts per rule actions"
+            ],
+            [
+              "Policy Tips",
+              "Optional coaching tips (or silent logging only)",
+              "Displayed to users per policy notification rules"
+            ],
+            [
+              "Evaluation Scope",
+              "Runs full rule logic up to 15 days per cycle in simulation dashboard",
+              "Continuous real-time enforcement across selected locations"
+            ],
+            [
+              "Primary Purpose",
+              "Verify match volume, inspect false positives, tune rules safely",
+              "Production risk prevention and regulatory control"
+            ],
+            [
+              "Legacy Equivalent",
+              "Replaces older Test / Test with policy tips states",
+              "Turn policy ON"
+            ]
           ]
         }
       ],
       "diagram": {
         "title": "DLP Rule Precedence & Stop-Processing Evaluation",
         "nodes": [
-          { "label": "Rule Priority 0 (Highest)", "detail": "Evaluates first; wins if matching unless excluded" },
-          { "label": "Stop Processing Flag?", "detail": "If Enabled + Match -> Halts lower rules immediately" },
-          { "label": "Rule Priority 1+", "detail": "Evaluates only if higher rule didn't stop processing" },
-          { "label": "Final Tip & Action", "detail": "Most restrictive action + highest-priority tip applied" }
+          {
+            "label": "Rule Priority 0 (Highest)",
+            "detail": "Evaluates first; wins if matching unless excluded"
+          },
+          {
+            "label": "Stop Processing Flag?",
+            "detail": "If Enabled + Match -> Halts lower rules immediately"
+          },
+          {
+            "label": "Rule Priority 1+",
+            "detail": "Evaluates only if higher rule didn't stop processing"
+          },
+          {
+            "label": "Final Tip & Action",
+            "detail": "Most restrictive action + highest-priority tip applied"
+          }
         ]
       },
       "docs": [
-        { "label": "Learn about Data Loss Prevention", "url": "https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp" },
-        { "label": "Endpoint DLP Overview", "url": "https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about" }
+        {
+          "label": "Learn about Data Loss Prevention",
+          "url": "https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp"
+        },
+        {
+          "label": "Endpoint DLP Overview",
+          "url": "https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about"
+        }
       ],
       "sectionSummary": "DLP enforces protection across M365 workloads, AI apps, and onboarded endpoints. Priority 0 rules always take precedence, Simulation Mode safely validates rules for up to 15 days, and Endpoint DLP requires Purview or Defender onboarding."
     },
@@ -330,7 +355,6 @@
           "id": "retention-policies-labels-scopes",
           "title": "Retention Policies vs. Labels & Static vs. Adaptive Scopes",
           "definition": "Retention Policies govern entire workloads or containers uniformly in the background, whereas Retention Labels classify individual items (documents and emails) with granular item-level lifecycle actions, disposition reviews, and record declarations.",
-          "purpose": "Organizations need both broad container hygiene (retention policies) and item-specific statutory record management (retention labels) that follows an individual document across folders or during disposition reviews.",
           "howItWorks": "Policies target Static Scopes (explicitly chosen sites/mailboxes) or Adaptive Scopes (dynamic queries against Entra ID User/Group attributes or SharePoint site properties that update automatically as people join, change departments, or depart). Policies can Retain Only, Retain & Delete, or Delete Only based on Created or Last Modified age. Retention Labels travel with items inside a container and add 'Based on when item was labeled' triggers, Event-Based triggers, Record/Regulatory Record locks, and multi-stage Disposition Reviews. When auto-labeling cloud attachments sent in messages, configure the label retention start to 'When items were labeled' across Microsoft 365 Group mailboxes & sites, OneDrive, and SharePoint.",
           "steps": [
             "Decide whether container-wide hygiene (Policy) or item-level controls/records/disposition (Label) are required.",
@@ -338,28 +362,15 @@
             "Create Retention Labels specifying period, trigger (Created, Modified, Labeled, or Event), and end action (Delete automatically, Start disposition review, or Do nothing).",
             "Publish labels manually via a Label Policy or auto-apply them using Auto-labeling policies tied to SITs, keywords, or cloud attachments."
           ],
-          "enterpriseExample": "A multinational bank uses an Adaptive Scope targeting users where 'Department equals Trading' to automatically apply a 7-year Retention Policy without manual list updates, while publishing an explicit 'Contract Record' Retention Label that triggers a two-stage legal disposition review after 10 years.",
-          "limitations": [
-            "Retention Policies CANNOT trigger Disposition Reviews, mark items as Records/Regulatory Records, or start timers 'When items were labeled'.",
-            "Retention Labels applied to items do NOT survive permanently if an item is exported outside Microsoft 365 (unlike Sensitivity Label encryption)."
-          ],
-          "commonMistakes": [
-            "Choosing Static Scopes for dynamic department lists that change weekly instead of Adaptive Scopes (which require E5).",
-            "Configuring a cloud-attachment auto-labeling policy to start timers on Creation instead of 'When items were labeled'.",
-            "Assuming retention policies delete immediately on the exact expiration day—timer jobs in Exchange/SharePoint run asynchronously (allow up to 7–14 days)."
-          ],
-          "licensing": "Static Retention Policies and manually applied Retention Labels are in M365 E3; Adaptive Policy Scopes, Auto-applying Retention Labels, Records Management, Disposition Reviews, and Event-based retention require Microsoft 365 E5 / E5 Information Protection & Governance.",
           "examDistinctions": [
             "Need Records, Disposition Review, Event triggers, or 'When labeled' start? Must use a Retention Label.",
             "Need automatic scope membership updates from Entra ID attributes? Must use an Adaptive Scope."
-          ],
-          "keyTerms": ["Retention Policy", "Retention Label", "Adaptive Scope", "Static Scope", "Cloud Attachments", "Auto-Labeling"]
+          ]
         },
         {
           "id": "principles-records-lock",
           "title": "Principles of Retention, Records, Preservation Lock & Recovery",
           "definition": "When multiple retention policies or labels affect the same item, Microsoft Purview evaluates the Principles of Retention (precedence rules) to determine the exact retention and deletion outcome.",
-          "purpose": "Overlapping policies can conflict (e.g., a 2-year Delete policy alongside a 4-year Retain then Do nothing policy); strict deterministic precedence prevents premature data destruction.",
           "howItWorks": "Purview evaluates four rules in strict order: (1) Retention ALWAYS wins over deletion; (2) Longest retention period wins across retaining policies/labels; (3) Explicit inclusion beats implicit inclusion (a targeted user/site policy beats an org-wide policy); (4) Shortest deletion period wins when ONLY delete actions remain. Crucially, if the longest retention label/policy ends with 'Do nothing' (no automatic deletion), the item is retained past the timer until deleted manually—for example, a 4-year Retain-then-Do-nothing policy prevents a 2-year Delete policy from removing deleted items, keeping them recoverable in the SharePoint Preservation Hold Library or Exchange Recoverable Items folder throughout the 4-year retention window.",
           "steps": [
             "Use Policy Lookup in Data Lifecycle Management to verify which retention policies and labels apply to a specific user or site.",
@@ -367,81 +378,175 @@
             "Optionally enable Preservation Lock via Security & Compliance PowerShell (`Set-RetentionCompliancePolicy -Identity <Name> -RestrictiveRetention $true`) so no Global Admin can ever disable the policy, remove locations, or shorten its retention duration.",
             "If an item is deleted by a user during an active retention window, admins recover it from the SharePoint Recycle Bin / Preservation Hold Library or Exchange Recoverable Items (Purges/DiscoveryHolds) folder."
           ],
-          "enterpriseExample": "Site4 has RetentionPolicy1 (Delete items > 2 years) and RetentionPolicy2 (Retain 4 years, then Do nothing) on a file created Jan 1, 2025. Because Retention wins over Deletion and Longest (4 years) wins, even if a user deletes the file in 2027, an admin can recover it from the Preservation Hold Library through Jan 1, 2029—but by April 2030 recovery is no longer guaranteed.",
-          "limitations": [
-            "Enabling Preservation Lock or declaring a Regulatory Record is PERMANENT and IRREVERSIBLE—even Microsoft Support cannot undo Preservation Lock.",
-            "If multiple labels have 5-year Delete, 7-year Delete, and 10-year Do nothing, the item stays until deleted manually (the 5- and 7-year deletes do not fire because 10-year Do nothing overrides them)."
-          ],
-          "commonMistakes": [
-            "Thinking a 2-year Delete policy overrides a 4-year Retain policy (Retention ALWAYS beats Deletion).",
-            "Confusing Standard Records (admins can unlock/change label) with Regulatory Records (locked forever against everyone until retention expires).",
-            "Enabling Preservation Lock in a test lab on production policies before verifying locations and retention length."
-          ],
-          "licensing": "Standard retention recovery works across M365 E3/E5; Records Management, Regulatory Records, Disposition Reviews, and Event-based retention require Microsoft 365 E5 / Information Protection & Governance.",
           "examDistinctions": [
             "Retention beats Deletion > Longest Retention beats Shorter > Explicit Inclusion beats Implicit > Shortest Deletion wins.",
             "10 years + Do nothing = stays until deleted manually.",
             "Preservation Lock allows extending duration or adding locations, NEVER shortening duration or removing locations."
-          ],
-          "keyTerms": ["Principles of Retention", "Preservation Hold Library", "Preservation Lock", "Regulatory Record", "Disposition Review", "Event-Based Retention"]
+          ]
         }
       ],
       "tables": [
         {
           "title": "Retention Policies vs. Retention Labels",
-          "headers": ["Feature", "Retention Policy", "Retention Label"],
+          "headers": [
+            "Feature",
+            "Retention Policy",
+            "Retention Label"
+          ],
           "rows": [
-            ["Granularity", "Container / Workload level (entire mailbox or site)", "Individual item / document / email level"],
-            ["Start Triggers", "Created or Last Modified", "Created, Last Modified, When Labeled, or Event-Based"],
-            ["Record Declaration", "No", "Yes (Standard Record or Regulatory Record)"],
-            ["Disposition Review", "No", "Yes (single or multi-stage human approval before deletion)"],
-            ["Moves With Item?", "No (governed by destination container)", "Yes (label stays attached across moves within M365)"]
+            [
+              "Granularity",
+              "Container / Workload level (entire mailbox or site)",
+              "Individual item / document / email level"
+            ],
+            [
+              "Start Triggers",
+              "Created or Last Modified",
+              "Created, Last Modified, When Labeled, or Event-Based"
+            ],
+            [
+              "Record Declaration",
+              "No",
+              "Yes (Standard Record or Regulatory Record)"
+            ],
+            [
+              "Disposition Review",
+              "No",
+              "Yes (single or multi-stage human approval before deletion)"
+            ],
+            [
+              "Moves With Item?",
+              "No (governed by destination container)",
+              "Yes (label stays attached across moves within M365)"
+            ]
           ]
         },
         {
           "title": "Sensitivity Labels vs. Retention Labels",
-          "headers": ["Dimension", "Sensitivity Labels", "Retention Labels"],
+          "headers": [
+            "Dimension",
+            "Sensitivity Labels",
+            "Retention Labels"
+          ],
           "rows": [
-            ["Primary Goal", "Confidentiality, encryption, access control, markings", "Data lifecycle preservation, compliance & defensible deletion"],
-            ["Encryption", "Yes (Azure RMS)", "No"],
-            ["Record Immutability", "No", "Yes (Record / Regulatory Record locking)"],
-            ["Travels Outside M365?", "Yes (embedded inside downloaded files & attachments)", "No (enforced within Microsoft 365 repositories)"],
-            ["Coexistence", "An item can carry ONE Sensitivity Label AND ONE Retention Label simultaneously", "Works alongside Sensitivity Labels"]
+            [
+              "Primary Goal",
+              "Confidentiality, encryption, access control, markings",
+              "Data lifecycle preservation, compliance & defensible deletion"
+            ],
+            [
+              "Encryption",
+              "Yes (Azure RMS)",
+              "No"
+            ],
+            [
+              "Record Immutability",
+              "No",
+              "Yes (Record / Regulatory Record locking)"
+            ],
+            [
+              "Travels Outside M365?",
+              "Yes (embedded inside downloaded files & attachments)",
+              "No (enforced within Microsoft 365 repositories)"
+            ],
+            [
+              "Coexistence",
+              "An item can carry ONE Sensitivity Label AND ONE Retention Label simultaneously",
+              "Works alongside Sensitivity Labels"
+            ]
           ]
         },
         {
           "title": "Static vs. Adaptive Policy Scopes",
-          "headers": ["Dimension", "Static Scope", "Adaptive Scope"],
+          "headers": [
+            "Dimension",
+            "Static Scope",
+            "Adaptive Scope"
+          ],
           "rows": [
-            ["Targeting Method", "Manually select specific users, sites, or entire org", "Dynamic query on Entra ID user/group attributes or SharePoint properties"],
-            ["Maintenance", "Manual updates required on org changes", "Automatically adds/removes targets as directory attributes change"],
-            ["Workload Scale", "Fewer large-location policies", "Ideal for granular regional, departmental, or role-based compliance"],
-            ["Licensing", "Microsoft 365 E3 / E5", "Microsoft 365 E5 / E5 Compliance"]
+            [
+              "Targeting Method",
+              "Manually select specific users, sites, or entire org",
+              "Dynamic query on Entra ID user/group attributes or SharePoint properties"
+            ],
+            [
+              "Maintenance",
+              "Manual updates required on org changes",
+              "Automatically adds/removes targets as directory attributes change"
+            ],
+            [
+              "Workload Scale",
+              "Fewer large-location policies",
+              "Ideal for granular regional, departmental, or role-based compliance"
+            ],
+            [
+              "Licensing",
+              "Microsoft 365 E3 / E5",
+              "Microsoft 365 E5 / E5 Compliance"
+            ]
           ]
         },
         {
           "title": "Records vs. Regulatory Records",
-          "headers": ["Behavior", "Standard Record", "Regulatory Record"],
+          "headers": [
+            "Behavior",
+            "Standard Record",
+            "Regulatory Record"
+          ],
           "rows": [
-            ["User Edit/Delete Content", "Blocked while locked as a record", "Blocked completely"],
-            ["Admin Unlock / Relabel", "Allowed by authorized Records Management admin", "Blocked completely (immutable even by admins)"],
-            ["Edit Label or Metadata", "Allowed when unlocked", "Blocked (label cannot be removed or changed)"],
-            ["Use Case", "General corporate governance & version control", "Strict SEC Rule 17a-4, FINRA, and immutable statutory compliance"]
+            [
+              "User Edit/Delete Content",
+              "Blocked while locked as a record",
+              "Blocked completely"
+            ],
+            [
+              "Admin Unlock / Relabel",
+              "Allowed by authorized Records Management admin",
+              "Blocked completely (immutable even by admins)"
+            ],
+            [
+              "Edit Label or Metadata",
+              "Allowed when unlocked",
+              "Blocked (label cannot be removed or changed)"
+            ],
+            [
+              "Use Case",
+              "General corporate governance & version control",
+              "Strict SEC Rule 17a-4, FINRA, and immutable statutory compliance"
+            ]
           ]
         }
       ],
       "diagram": {
         "title": "Principles of Retention Conflict Resolution Order",
         "nodes": [
-          { "label": "Rule 1: Retain vs. Delete", "detail": "Any Retain rule ALWAYS beats any Delete rule" },
-          { "label": "Rule 2: Longest Retention", "detail": "Between 2 Retain rules, longest period wins (e.g., 4y > 2y)" },
-          { "label": "Rule 3: Explicit Scope", "detail": "Explicitly included site/user beats org-wide policy" },
-          { "label": "Rule 4: Shortest Deletion", "detail": "Only if no Retain applies, shortest Delete period wins" }
+          {
+            "label": "Rule 1: Retain vs. Delete",
+            "detail": "Any Retain rule ALWAYS beats any Delete rule"
+          },
+          {
+            "label": "Rule 2: Longest Retention",
+            "detail": "Between 2 Retain rules, longest period wins (e.g., 4y > 2y)"
+          },
+          {
+            "label": "Rule 3: Explicit Scope",
+            "detail": "Explicitly included site/user beats org-wide policy"
+          },
+          {
+            "label": "Rule 4: Shortest Deletion",
+            "detail": "Only if no Retain applies, shortest Delete period wins"
+          }
         ]
       },
       "docs": [
-        { "label": "Learn about Retention Policies & Labels", "url": "https://learn.microsoft.com/en-us/purview/retention" },
-        { "label": "Principles of Retention", "url": "https://learn.microsoft.com/en-us/purview/retention#the-principles-of-retention-or-what-takes-precedence" }
+        {
+          "label": "Learn about Retention Policies & Labels",
+          "url": "https://learn.microsoft.com/en-us/purview/retention"
+        },
+        {
+          "label": "Principles of Retention",
+          "url": "https://learn.microsoft.com/en-us/purview/retention#the-principles-of-retention-or-what-takes-precedence"
+        }
       ],
       "sectionSummary": "Use Retention Policies for container-level hygiene and Retention Labels for item-level lifecycles, records, disposition, and event-based triggers. Under the Principles of Retention, Retention always beats Deletion, Longest Retention wins, and Preservation Lock + Regulatory Records enforce permanent immutability."
     },
@@ -455,7 +560,6 @@
           "id": "irm-templates-indicators",
           "title": "Insider Risk Policies, Templates, Triggering Events & Indicators",
           "definition": "Microsoft Purview Insider Risk Management (IRM) correlates behavioral, endpoint, HR, and DLP signals across Microsoft 365 to identify malicious or inadvertent insider risks such as IP theft and accidental data leaks.",
-          "purpose": "Pure DLP catches isolated policy breaches, whereas Insider Risk Management connects sequences of activity over time (e.g., resignation date + massive SharePoint downloads + USB copy) to expose true intent and risk.",
           "howItWorks": "Policies derive from templates (Data theft by departing users, Data leaks, Security policy violations, Risky browser/AI usage). Evaluation typically starts when a Triggering Event occurs (e.g., HR termination/resignation connector signal, high-severity DLP alert, or Defender alert) unless using triggerless continuous analytics. Risk Indicators (such as downloading files from SharePoint, copying to USB, renaming files, printing, or browsing risky AI sites) are disabled by default globally and must be selectively enabled in Settings -> Policy indicators to drive automated risk scores (0–100).",
           "steps": [
             "Assign appropriate IRM RBAC roles (Insider Risk Management Admins, Analysts, Investigators—NOT automatically granted to Global Admin).",
@@ -463,28 +567,15 @@
             "Turn on relevant Policy Indicators globally (and configure Priority Users and Priority Content groups for higher weight).",
             "Create policies from templates (e.g., Data leaks policy template, which relies on a DLP policy prerequisite) and optionally enable Forensic Evidence collection."
           ],
-          "enterpriseExample": "A senior engineer submits notice in the HR system (HR connector trigger). Two days later they download 400 files from a Priority Content SharePoint site and rename them before copying to USB. IRM raises an Elevated-risk alert with User Timeline correlation, triggering Adaptive Protection to restrict further downloads immediately.",
-          "limitations": [
-            "Most global policy indicators are OFF by default after tenant provisioning—they must be explicitly turned on.",
-            "The 'Data leaks' policy template requires an active DLP policy as a prerequisite trigger/signal.",
-            "Enabling username anonymization (pseudonymization) disables certain features such as the Data risk graph view."
-          ],
-          "commonMistakes": [
-            "Creating a Data theft by departing users policy without configuring the HR connector (or manual CSV upload).",
-            "Assuming alerts will trigger immediately when policy indicators haven't been toggled ON globally."
-          ],
-          "licensing": "Requires Microsoft 365 E5 / E5 Compliance / E5 Insider Risk Management add-on.",
           "examDistinctions": [
             "IRM Privacy by Design: Usernames are pseudonymized by default (e.g., AnonIS8-988) to prevent reviewer bias during initial alert triage.",
             "Data leaks policy template + DLP policy prerequisite handles accidental oversharing risk scenarios."
-          ],
-          "keyTerms": ["Triggering Event", "HR Connector", "Risk Indicators", "Priority Content", "Pseudonymization", "Data Leaks Template"]
+          ]
         },
         {
           "id": "irm-privacy-investigation",
           "title": "Privacy Pseudonymization, Alert Triage, Case Management & Adaptive Risk Levels",
           "definition": "IRM enforces privacy controls (pseudonymized identities, role isolation, audit trails) across Alert Triage, Case Investigation, and escalation to Microsoft Purview eDiscovery or Adaptive Protection.",
-          "purpose": "Investigating employees requires balancing security visibility against regional privacy laws and works-council requirements.",
           "howItWorks": "Analysts review alerts under anonymized aliases until escalating to a Case or legal review. Inside an alert/case, User Activity Timeline correlates events into low/medium/high risk scores, mapping users into Adaptive Protection levels (Elevated, Moderate, Minor). When confirmed, investigators can send a user coaching notice, share anonymized context with HR, or escalate directly to a Microsoft Purview eDiscovery case for legal hold and preservation.",
           "steps": [
             "Verify Privacy settings in Insider Risk Management Settings -> Privacy (Show anonymized versions of usernames ON by default).",
@@ -492,48 +583,79 @@
             "Review Activity Explorer / User Activity Timeline and Escalate for investigation (eDiscovery) if legal preservation is required.",
             "Connect IRM risk levels to Adaptive Protection so DLP and Entra Conditional Access respond automatically."
           ],
-          "enterpriseExample": "An Insider Risk Analyst notices 'AnonIS8-988' exhibiting high exfiltration scoring via USB and third-party AI prompts. Only after confirming severe policy violation and escalating to an HR/Legal case does an authorized investigator reveal the real identity and escalate the evidence to eDiscovery.",
-          "limitations": [
-            "Global Administrators have zero visibility into IRM alerts by default unless explicitly granted IRM Investigator/Analyst roles.",
-            "Reversing anonymization globally affects future audit clarity and regional privacy compliance."
-          ],
-          "commonMistakes": [
-            "Disabling pseudonymization prematurely before establishing organizational privacy governance.",
-            "Confusing Insider Risk alerts (behavioral user risk over time) with single-incident DLP alerts."
-          ],
-          "licensing": "Microsoft 365 E5 / E5 Compliance.",
           "examDistinctions": [
             "IRM correlates multi-signal user behavior over time; DLP detects and blocks policy violations per item/action.",
             "Elevated / Moderate / Minor risk levels feed directly into Adaptive Protection."
-          ],
-          "keyTerms": ["Case Management", "User Activity Timeline", "Escalate for Investigation", "Adaptive Risk Levels", "Audit Trail"]
+          ]
         }
       ],
       "tables": [
         {
           "title": "Insider Risk Management vs. Data Loss Prevention (DLP)",
-          "headers": ["Dimension", "Insider Risk Management (IRM)", "Data Loss Prevention (DLP)"],
+          "headers": [
+            "Dimension",
+            "Insider Risk Management (IRM)",
+            "Data Loss Prevention (DLP)"
+          ],
           "rows": [
-            ["Core Focus", "User behavioral intent & multi-signal sequence correlation", "Item-level content inspection & immediate policy enforcement"],
-            ["Typical Triggers", "HR termination feeds, Defender alerts, DLP high-severity matches", "Sensitive Info Type, Sensitivity Label, or EDM match in a file/message"],
-            ["Privacy Controls", "Username pseudonymization by default + strict RBAC isolation", "Admin alerts show user/item context directly to authorized roles"],
-            ["Enforcement", "Alerts, cases, HR escalation & feeds risk levels to Adaptive Protection", "Real-time blocks, policy tips, encryption, quarantine, and USB blocks"],
-            ["Better Together", "Feeds risk levels (Elevated/Moderate/Minor) into DLP via Adaptive Protection", "Supplies high-severity exfiltration alerts as IRM risk indicators"]
+            [
+              "Core Focus",
+              "User behavioral intent & multi-signal sequence correlation",
+              "Item-level content inspection & immediate policy enforcement"
+            ],
+            [
+              "Typical Triggers",
+              "HR termination feeds, Defender alerts, DLP high-severity matches",
+              "Sensitive Info Type, Sensitivity Label, or EDM match in a file/message"
+            ],
+            [
+              "Privacy Controls",
+              "Username pseudonymization by default + strict RBAC isolation",
+              "Admin alerts show user/item context directly to authorized roles"
+            ],
+            [
+              "Enforcement",
+              "Alerts, cases, HR escalation & feeds risk levels to Adaptive Protection",
+              "Real-time blocks, policy tips, encryption, quarantine, and USB blocks"
+            ],
+            [
+              "Better Together",
+              "Feeds risk levels (Elevated/Moderate/Minor) into DLP via Adaptive Protection",
+              "Supplies high-severity exfiltration alerts as IRM risk indicators"
+            ]
           ]
         }
       ],
       "diagram": {
         "title": "Insider Risk Management to Adaptive Protection Loop",
         "nodes": [
-          { "label": "Trigger Event", "detail": "HR termination, DLP alert, or Defender threat" },
-          { "label": "Indicator Scoring", "detail": "Downloads, USB, AI prompts, Priority Content" },
-          { "label": "Risk Level Output", "detail": "Minor · Moderate · Elevated risk classification" },
-          { "label": "Dynamic Enforcement", "detail": "Adaptive DLP blocks & Entra Conditional Access tighten" }
+          {
+            "label": "Trigger Event",
+            "detail": "HR termination, DLP alert, or Defender threat"
+          },
+          {
+            "label": "Indicator Scoring",
+            "detail": "Downloads, USB, AI prompts, Priority Content"
+          },
+          {
+            "label": "Risk Level Output",
+            "detail": "Minor · Moderate · Elevated risk classification"
+          },
+          {
+            "label": "Dynamic Enforcement",
+            "detail": "Adaptive DLP blocks & Entra Conditional Access tighten"
+          }
         ]
       },
       "docs": [
-        { "label": "Learn about Insider Risk Management", "url": "https://learn.microsoft.com/en-us/purview/insider-risk-management" },
-        { "label": "Adaptive Protection in Purview", "url": "https://learn.microsoft.com/en-us/purview/insider-risk-management-adaptive-protection" }
+        {
+          "label": "Learn about Insider Risk Management",
+          "url": "https://learn.microsoft.com/en-us/purview/insider-risk-management"
+        },
+        {
+          "label": "Adaptive Protection in Purview",
+          "url": "https://learn.microsoft.com/en-us/purview/insider-risk-management-adaptive-protection"
+        }
       ],
       "sectionSummary": "Insider Risk Management correlates HR, endpoint, DLP, and cloud behavior under privacy-first pseudonymization, feeding Minor/Moderate/Elevated risk levels into Adaptive Protection for dynamic enforcement."
     },
@@ -547,7 +669,6 @@
           "id": "purview-audit-standard-premium",
           "title": "Purview Audit Standard vs. Premium, Retention & Mailbox Auditing",
           "definition": "Microsoft Purview Audit records unified user and administrative events across Exchange, SharePoint, OneDrive, Teams, Entra ID, DLP, and Copilot; Audit (Premium) adds forensic events, custom retention up to 10 years, and higher API throughput.",
-          "purpose": "Forensic incident response requires verifying who accessed, modified, shared, or deleted sensitive items (including read/sync events like MailItemsAccessed) months or years after an incident occurred.",
           "howItWorks": "Audit (Standard) retains audit logs for 180 days by default (updated from 90 days in October 2023) and does not allow custom retention policies. Audit (Premium) retains core Exchange, SharePoint, OneDrive, and Microsoft Entra ID logs for 1 year by default for E5-licensed users (180 days for other workloads/non-E5 users) and enables custom Audit Retention Policies up to 10 years (requiring the separate 10-Year Audit Log Retention add-on). Exchange mailbox auditing for a specific user mailbox is configured via Security & Compliance / Exchange PowerShell (`Set-Mailbox -Identity \"User1\" -AuditEnabled $true`), NOT `Set-MailboxFolderPermission` or `Set-AuditConfig`.",
           "steps": [
             "Verify unified audit logging is enabled (enabled by default in modern Microsoft 365 tenants).",
@@ -555,30 +676,16 @@
             "Search events in Purview -> Solutions -> Audit -> Audit search by date range, activity (e.g., MailItemsAccessed, FileAccessed, Set-DlpCompliancePolicy), and user.",
             "In E5 tenants, configure custom Audit Retention Policies under Audit -> Audit retention policies targeting specific record types/activities up to 1 year (E5) or 10 years (10-Year add-on)."
           ],
-          "enterpriseExample": "During a business-email-compromise investigation, incident responders inspect Audit (Premium) `MailItemsAccessed` logs (going back 1 year for E5 mailboxes) to distinguish whether an attacker synced folders via Exchange Web Services or read specific sensitive messages, confirming exact scope for breach notification.",
-          "limitations": [
-            "Non-E5 and guest user audit records fall back to the 180-day Audit (Standard) retention period.",
-            "Non-user / service principal system audit records remain fixed at 1 year and cannot be customized by retention policies.",
-            "Custom retention beyond 1 year (up to 10 years) requires the paid 10-Year Audit Log Retention add-on license per covered user."
-          ],
-          "commonMistakes": [
-            "Citing the legacy 90-day retention period for Audit (Standard)—current Microsoft Learn documentation specifies 180 days.",
-            "Using Set-MailboxFolderPermission or non-existent/incorrect Set-AuditConfig syntax to enable mailbox sign-in/action auditing instead of `Set-Mailbox -AuditEnabled $true`.",
-            "Assuming Audit (Standard) logs include MailItemsAccessed forensic read telemetry (MailItemsAccessed requires Audit Premium)."
-          ],
-          "licensing": "Audit (Standard) (180 days) is included in M365 Business Basic/Standard/Premium & M365 E3; Audit (Premium) (1 year core workloads, MailItemsAccessed, custom policies) requires M365 E5 / E5 eDiscovery & Audit add-on; 10-year policies require the 10-Year Audit Log Retention add-on.",
           "examDistinctions": [
             "Audit Standard = 180 days default, no custom policies.",
             "Audit Premium = 1 year default (Exchange, SharePoint, OneDrive, Entra ID), MailItemsAccessed event, custom policies (up to 10 years with add-on).",
             "Mailbox auditing cmdlet: `Set-Mailbox -Identity \"User1\" -AuditEnabled $true`."
-          ],
-          "keyTerms": ["Audit (Standard)", "Audit (Premium)", "180 Days", "1 Year / 10 Years", "MailItemsAccessed", "Set-Mailbox"]
+          ]
         },
         {
           "id": "ediscovery-alerts-response",
           "title": "eDiscovery Fundamentals, Holds, Searches, Collections & Incident Workflows",
           "definition": "Microsoft Purview eDiscovery provides unified legal and investigative case management to identify custodians, place legal holds, run KQL searches, collect/review items, and export forensic packages.",
-          "purpose": "Preserving potentially relevant messages and documents quickly prevents spoliation of evidence while keeping searches auditable and repeatable across legal and security incidents.",
           "howItWorks": "Investigators create an eDiscovery case (managing access via `eDiscovery Manager` / `eDiscovery Administrator` roles), add target custodians or content locations (mailboxes, SharePoint/OneDrive sites, Teams), apply Legal Holds (`New-CaseHoldPolicy` / `New-CaseHoldRule`) to freeze immutable copies in Preservation Hold Libraries/Recoverable Items, run KeyQL/KQL searches (`New-ComplianceSearch`), review results inside review sets (Advanced/Premium capabilities including near-duplicate detection and conversation threading), and trigger exports (`New-ComplianceSearchAction -Export`). Remember to connect Security & Compliance PowerShell with `Connect-IPPSSession -EnableSearchOnlySession` (ExchangeOnlineManagement v3.9.0+) for modern search/export cmdlets.",
           "steps": [
             "Assign eDiscovery Manager (scoped to cases they create/join) or eDiscovery Administrator (tenant-wide case access for continuity).",
@@ -586,40 +693,62 @@
             "Place target custodians and non-custodial locations on Hold immediately to prevent deletion.",
             "Author scoped KeyQL/keyword searches, inspect statistics/previews, add to Review Sets (where applicable), and export with metadata reports."
           ],
-          "enterpriseExample": "When a departing executive is suspected of unauthorized disclosure, legal and SecOps co-manage an eDiscovery case, put the executive's Exchange mailbox and OneDrive on Hold, search for 'Project Atlas AND confidential', inspect Teams chat threads, and export an encrypted PST/load-file package.",
-          "limitations": [
-            "An eDiscovery Manager can ONLY see cases they created or were added to; only eDiscovery Administrators can view/access all cases in the tenant.",
-            "Modern Security & Compliance search cmdlets require ExchangeOnlineManagement v3.9.0+ and `-EnableSearchOnlySession`."
-          ],
-          "commonMistakes": [
-            "Deleting a user account or removing their M365 license while a Hold is active without converting or using Inactive Mailboxes—removing the license improperly risks breaking access/retention state.",
-            "Exporting raw search results before placing target custodians on Hold."
-          ],
-          "licensing": "Basic Content Search and core Standard cases are in M365 E3; Custodian management, Review Sets, OCR/predictive coding, and Teams conversation reconstruction require Microsoft 365 E5 / Purview Suite.",
           "examDistinctions": [
             "eDiscovery Manager sees assigned cases only; eDiscovery Administrator sees all cases.",
             "To download a message that triggered a DLP false-positive alert without broad eDiscovery rights, use the Data Investigator role."
-          ],
-          "keyTerms": ["eDiscovery Case", "Custodian", "Legal Hold", "Review Set", "KeyQL Search", "Data Investigator"]
+          ]
         }
       ],
       "tables": [
         {
           "title": "Microsoft Purview Audit (Standard) vs. Audit (Premium)",
-          "headers": ["Capability", "Audit (Standard)", "Audit (Premium)"],
+          "headers": [
+            "Capability",
+            "Audit (Standard)",
+            "Audit (Premium)"
+          ],
           "rows": [
-            ["Default Log Retention", "180 days (updated from 90 days in Oct 2023)", "1 year for Exchange, SharePoint, OneDrive, Entra ID (180 days others)"],
-            ["Custom Retention Policies", "Not supported", "Up to 1 year (E5) or up to 10 years (with 10-Year Audit add-on)"],
-            ["Forensic Read Telemetry", "No MailItemsAccessed logging", "Includes MailItemsAccessed & higher-fidelity forensic signals"],
-            ["Management API Bandwidth", "Baseline organization quota", "Higher dedicated bandwidth for SIEM/SOAR ingestion"],
-            ["Licensing", "Included in Business Basic/Standard/Premium & M365 E3", "Microsoft 365 E5 / E5 eDiscovery & Audit add-on"]
+            [
+              "Default Log Retention",
+              "180 days (updated from 90 days in Oct 2023)",
+              "1 year for Exchange, SharePoint, OneDrive, Entra ID (180 days others)"
+            ],
+            [
+              "Custom Retention Policies",
+              "Not supported",
+              "Up to 1 year (E5) or up to 10 years (with 10-Year Audit add-on)"
+            ],
+            [
+              "Forensic Read Telemetry",
+              "No MailItemsAccessed logging",
+              "Includes MailItemsAccessed & higher-fidelity forensic signals"
+            ],
+            [
+              "Management API Bandwidth",
+              "Baseline organization quota",
+              "Higher dedicated bandwidth for SIEM/SOAR ingestion"
+            ],
+            [
+              "Licensing",
+              "Included in Business Basic/Standard/Premium & M365 E3",
+              "Microsoft 365 E5 / E5 eDiscovery & Audit add-on"
+            ]
           ]
         }
       ],
       "docs": [
-        { "label": "Purview Audit Solutions Overview", "url": "https://learn.microsoft.com/en-us/purview/audit-solutions-overview" },
-        { "label": "Connect to Security & Compliance PowerShell", "url": "https://learn.microsoft.com/en-us/powershell/exchange/connect-to-s-c-powershell" },
-        { "label": "New-ComplianceCase (ExchangePowerShell)", "url": "https://learn.microsoft.com/en-us/powershell/module/exchange/new-compliancecase" }
+        {
+          "label": "Purview Audit Solutions Overview",
+          "url": "https://learn.microsoft.com/en-us/purview/audit-solutions-overview"
+        },
+        {
+          "label": "Connect to Security & Compliance PowerShell",
+          "url": "https://learn.microsoft.com/en-us/powershell/exchange/connect-to-s-c-powershell"
+        },
+        {
+          "label": "New-ComplianceCase (ExchangePowerShell)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/exchange/new-compliancecase"
+        }
       ],
       "sectionSummary": "Audit (Standard) keeps logs for 180 days while Audit (Premium) extends core logs to 1 year (10 years with add-on) and logs MailItemsAccessed. eDiscovery preserves, searches, and exports evidence via scoped cases and holds."
     },
@@ -633,7 +762,6 @@
           "id": "dspm-and-dspm-for-ai",
           "title": "Microsoft Purview DSPM & Data Security Posture Management (DSPM) for AI",
           "definition": "Microsoft Purview DSPM provides unified visibility into data security posture across M365, multicloud, and AI estates; DSPM for AI specifically governs Microsoft 365 Copilot, custom AI agents, and third-party generative AI platforms.",
-          "purpose": "Generative AI magnifies existing permission hygiene failures—if a sensitive HR or finance file sits in an 'Everyone except external users' SharePoint site, Copilot can surface it immediately inside employee prompts.",
           "howItWorks": "DSPM for AI discovers AI usage across managed endpoints and cloud portals, maps where sensitive labeled/unlabeled data is accessed by Copilot or pasted into third-party AI apps (such as ChatGPT Enterprise or public LLMs via Edge/Chrome), calculates posture risk recommendations, and deploys one-click or customized policies—connecting Sensitivity Labels, DLP for AI, Communication Compliance (Protected Materials classifier), and Adaptive Protection risk levels.",
           "steps": [
             "Open Microsoft Purview -> Solutions -> DSPM for AI (or unified DSPM) and verify prerequisites (Audit, Edge/Endpoint DLP onboarding for browser AI visibility).",
@@ -641,35 +769,42 @@
             "Enable Sensitivity Label inheritance/respect so Microsoft 365 Copilot inherits labels on grounded files and blocks summary/extraction if the user lacks Extract/View rights.",
             "Configure Communication Compliance policies with the Protected Materials / AI prompt-response classifiers to monitor Copilot interactions, plus DLP policies scoping 'Devices' or AI browser locations."
           ],
-          "enterpriseExample": "Before rolling out Microsoft 365 Copilot to 5,000 employees, an admin runs DSPM for AI oversharing assessments, discovers three legacy SharePoint sites marked 'Everyone except external users' containing unencrypted payroll sheets, restricts site sharing, auto-labels them Highly Confidential with encryption, and enables Communication Compliance monitoring for Copilot prompts.",
-          "limitations": [
-            "Microsoft 365 Copilot respects ONLY the permissions and Azure RMS encryption rights already assigned to the calling user—Copilot never grants extra access, but it WILL surface anything the user already has permission to open.",
-            "Monitoring third-party web AI prompts requires onboarded endpoints / Microsoft Edge for Business / Endpoint DLP settings."
-          ],
-          "commonMistakes": [
-            "Thinking enabling Copilot requires creating separate AI permissions instead of fixing underlying SharePoint oversharing and Restricted SharePoint Search.",
-            "Using DLP alone instead of Communication Compliance when asked to monitor Microsoft Copilot responses matched by the Protected Materials trainable classifier."
-          ],
-          "licensing": "Basic DSPM for AI insights for M365 Copilot come with Microsoft 365 Copilot + M365 E3/E5; full Adaptive Protection, DLP for AI/endpoints, and Communication Compliance require Microsoft 365 E5 / E5 Compliance / Purview Suite.",
           "examDistinctions": [
             "To monitor Microsoft Copilot prompts/responses matched by the Protected Materials trainable classifier: use Communication Compliance.",
             "If an encrypted file with a Sensitivity Label prevents a user from extracting/copying content (Extract right missing), Copilot will NOT include that file in its generated response for that user."
-          ],
-          "keyTerms": ["DSPM", "DSPM for AI", "Microsoft 365 Copilot", "Oversharing", "Protected Materials Classifier", "Communication Compliance"]
+          ]
         }
       ],
       "diagram": {
         "title": "Copilot & Third-Party AI Governance Checkpoints",
         "nodes": [
-          { "label": "1. Grounding Check", "detail": "Copilot respects user permissions + Sensitivity Label encryption" },
-          { "label": "2. Oversharing Audit", "detail": "DSPM for AI scans SharePoint/OneDrive exposure gaps" },
-          { "label": "3. Endpoint/Browser DLP", "detail": "Blocks sensitive copy/paste into unsanctioned 3rd-party AI" },
-          { "label": "4. Prompt Compliance", "detail": "Communication Compliance monitors Copilot & Protected Materials" }
+          {
+            "label": "1. Grounding Check",
+            "detail": "Copilot respects user permissions + Sensitivity Label encryption"
+          },
+          {
+            "label": "2. Oversharing Audit",
+            "detail": "DSPM for AI scans SharePoint/OneDrive exposure gaps"
+          },
+          {
+            "label": "3. Endpoint/Browser DLP",
+            "detail": "Blocks sensitive copy/paste into unsanctioned 3rd-party AI"
+          },
+          {
+            "label": "4. Prompt Compliance",
+            "detail": "Communication Compliance monitors Copilot & Protected Materials"
+          }
         ]
       },
       "docs": [
-        { "label": "Learn about Microsoft Purview DSPM", "url": "https://learn.microsoft.com/en-us/purview/dspm" },
-        { "label": "DSPM for AI & Copilot Security", "url": "https://learn.microsoft.com/en-us/purview/ai-microsoft-purview" }
+        {
+          "label": "Learn about Microsoft Purview DSPM",
+          "url": "https://learn.microsoft.com/en-us/purview/dspm"
+        },
+        {
+          "label": "DSPM for AI & Copilot Security",
+          "url": "https://learn.microsoft.com/en-us/purview/ai-microsoft-purview"
+        }
       ],
       "sectionSummary": "Copilot respects existing M365 permissions and Sensitivity Label Extract rights, so fixing SharePoint oversharing via DSPM for AI is critical. Use Endpoint DLP + Adaptive Protection for third-party AI egress and Communication Compliance to monitor Copilot interactions."
     },
@@ -683,7 +818,6 @@
           "id": "entra-defender-sentinel-zero-trust",
           "title": "Microsoft Entra ID, Defender XDR, Defender for Cloud Apps & Microsoft Sentinel",
           "definition": "SC-401 administrators coordinate Microsoft Purview (data-layer protection) with Entra ID (identity & Conditional Access), Defender XDR (endpoint/device threat signals), Defender for Cloud Apps (SaaS/shadow IT proxy controls), and Microsoft Sentinel (cloud SIEM/SOAR correlation).",
-          "purpose": "Defense-in-depth under Zero Trust requires identity, endpoint, cloud app, SIEM, and data security planes to share telemetry rather than operating in silos.",
           "howItWorks": "Microsoft Entra ID Conditional Access enforces Authentication Contexts tied to Sensitivity Labels on SharePoint/Teams containers (requiring MFA, compliant device, or blocking downloads on unmanaged devices). Microsoft Defender XDR (specifically Defender for Endpoint) supplies endpoint telemetry for Endpoint DLP and Insider Risk Management while consolidating DLP alerts alongside Defender incidents in the unified Security operations portal. Microsoft Defender for Cloud Apps (MCAS) inspects real-time SaaS sessions and can auto-apply Purview Sensitivity Labels to files discovered in third-party cloud storage. Microsoft Sentinel ingests Purview Audit logs and DLP alerts via the Microsoft 365 / Purview connectors for cross-environment SIEM correlation and automated SOAR playbooks.",
           "steps": [
             "Configure Entra ID Authentication Contexts and bind them inside container Sensitivity Labels for strict unmanaged-device protection.",
@@ -691,76 +825,208 @@
             "Enable Microsoft Purview information protection integration inside Defender for Cloud Apps Settings to inspect and label external SaaS files.",
             "Connect Purview Audit & DLP alert streams to Microsoft Sentinel when long-term cross-platform SIEM correlation is required."
           ],
-          "enterpriseExample": "When a finance user signs in from a personal laptop (Entra Conditional Access Authentication Context attached to a Confidential SharePoint container label), Defender for Cloud Apps session control blocks file downloads; meanwhile, Purview DLP and Audit Premium stream alerts into Microsoft Sentinel for SOC triage.",
-          "limitations": [
-            "Defender for Cloud Apps cannot enforce Endpoint DLP USB/print restrictions—that belongs to Microsoft Purview Endpoint DLP on onboarded endpoints.",
-            "Using Purview connectors into Sentinel can incur Log Analytics ingestion costs depending on log volume and Sentinel tier."
-          ],
-          "commonMistakes": [
-            "Trying to write SharePoint sensitivity label file encryption rules in Microsoft Sentinel instead of Microsoft Purview Information Protection.",
-            "Confusing Entra Conditional Access (identity/session gate) with Purview Sensitivity Label RMS encryption (file-level persistent access control)."
-          ],
-          "licensing": "Entra ID P1/P2, Defender XDR / MDE P1/P2, Defender for Cloud Apps, and M365 E5 compliance suites align across M365 E5; Microsoft Sentinel is Azure consumption-billed.",
           "examDistinctions": [
             "Purview = classify, label, retain, DLP, IRM; Defender XDR = endpoint/email/identity threat detection & response + MDE onboarding for Endpoint DLP; Defender for Cloud Apps = SaaS CASB/session control & third-party cloud labeling; Microsoft Sentinel = cloud-native SIEM/SOAR.",
             "Security & Compliance PowerShell connects via `Connect-IPPSSession` (use `-EnableSearchOnlySession` with ExchangeOnlineManagement v3.9.0+ for eDiscovery search/export cmdlets)."
-          ],
-          "keyTerms": ["Microsoft Entra ID", "Conditional Access Authentication Context", "Defender XDR", "Defender for Cloud Apps", "Microsoft Sentinel", "Zero Trust", "Connect-IPPSSession"],
-          "advancedConcept": {
-            "title": "Essential SC-401 PowerShell Reference",
-            "content": "Key cmdlets to recognize on the exam: (1) `Import-Module ExchangeOnlineManagement; Connect-IPPSSession` (or `-EnableSearchOnlySession` for eDiscovery search/export in v3.9.0+); (2) `Set-Mailbox -Identity \"User1\" -AuditEnabled $true` (enable mailbox auditing); (3) `Set-RetentionCompliancePolicy -Identity \"Policy\" -RestrictiveRetention $true` (enable irreversible Preservation Lock); (4) `Add-AIPServiceSuperUser` (grant Purview/AIP scanner super-user decryption rights); (5) `New-ComplianceCase`, `New-CaseHoldPolicy`, `New-ComplianceSearch`, `New-ComplianceSearchAction -Export` (unified eDiscovery automation)."
-          }
+          ]
         }
       ],
       "tables": [
         {
           "title": "Microsoft Purview vs. Microsoft Defender XDR vs. Microsoft Sentinel",
-          "headers": ["Dimension", "Microsoft Purview", "Microsoft Defender XDR", "Microsoft Sentinel"],
+          "headers": [
+            "Dimension",
+            "Microsoft Purview",
+            "Microsoft Defender XDR",
+            "Microsoft Sentinel"
+          ],
           "rows": [
-            ["Primary Domain", "Data security, classification, DLP, retention, IRM & governance", "Threat protection across endpoints, email, identities & cloud apps", "Cloud-native SIEM & SOAR across Microsoft & multi-vendor logs"],
-            ["Core Artifacts", "Sensitivity labels, DLP policies, retention labels, eDiscovery cases", "Incidents, EDR alerts, Defender for Cloud Apps SaaS session controls", "Analytics rules, hunting queries (KQL), Workbooks, Playbooks"],
-            ["Relationship to Endpoints", "Enforces Endpoint DLP rules on onboarded Windows/macOS/iOS devices", "Provides Microsoft Defender for Endpoint agent & onboarding fabric", "Ingests endpoint/DLP/audit alerts for central SOC correlation"],
-            ["SC-401 Primary Focus", "Core administration plane (60–75%+ of exam depth)", "Device onboarding fabric, MDE signals & Defender portal alert triage", "Log forwarding / incident escalation awareness"]
+            [
+              "Primary Domain",
+              "Data security, classification, DLP, retention, IRM & governance",
+              "Threat protection across endpoints, email, identities & cloud apps",
+              "Cloud-native SIEM & SOAR across Microsoft & multi-vendor logs"
+            ],
+            [
+              "Core Artifacts",
+              "Sensitivity labels, DLP policies, retention labels, eDiscovery cases",
+              "Incidents, EDR alerts, Defender for Cloud Apps SaaS session controls",
+              "Analytics rules, hunting queries (KQL), Workbooks, Playbooks"
+            ],
+            [
+              "Relationship to Endpoints",
+              "Enforces Endpoint DLP rules on onboarded Windows/macOS/iOS devices",
+              "Provides Microsoft Defender for Endpoint agent & onboarding fabric",
+              "Ingests endpoint/DLP/audit alerts for central SOC correlation"
+            ],
+            [
+              "SC-401 Primary Focus",
+              "Core administration plane (60–75%+ of exam depth)",
+              "Device onboarding fabric, MDE signals & Defender portal alert triage",
+              "Log forwarding / incident escalation awareness"
+            ]
           ]
         }
       ],
       "docs": [
-        { "label": "Security & Compliance PowerShell", "url": "https://learn.microsoft.com/en-us/powershell/exchange/connect-to-s-c-powershell" },
-        { "label": "New-ComplianceSearchAction Reference", "url": "https://learn.microsoft.com/en-us/powershell/module/exchange/new-compliancesearchaction" }
+        {
+          "label": "Security & Compliance PowerShell",
+          "url": "https://learn.microsoft.com/en-us/powershell/exchange/connect-to-s-c-powershell"
+        },
+        {
+          "label": "New-ComplianceSearchAction Reference",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/exchange/new-compliancesearchaction"
+        }
       ],
       "sectionSummary": "SC-401 links Purview’s data plane with Entra ID Conditional Access (Zero Trust), Defender XDR/MDE (endpoint onboarding & threat signals), Defender for Cloud Apps (SaaS session/labeling controls), and Microsoft Sentinel (SIEM/SOAR)."
     }
   ],
   "glossary": [
-    { "term": "Adaptive Protection", "category": "Insider Risk", "definition": "Dynamically adjusts DLP and Conditional Access controls based on real-time Insider Risk Management user risk levels (Minor, Moderate, Elevated)." },
-    { "term": "Adaptive Policy Scope", "category": "Retention", "definition": "Dynamic retention targeting query against Entra ID user/group attributes or SharePoint site properties (requires M365 E5)." },
-    { "term": "Activity Explorer", "category": "Protection", "definition": "30-day audit trail of classification, label changes, downgrades, and Endpoint DLP file activities." },
-    { "term": "Add-AIPServiceSuperUser", "category": "PowerShell", "definition": "PowerShell cmdlet granting super-user decryption permissions to the Purview / Azure Information Protection scanner account." },
-    { "term": "Audit (Standard)", "category": "Auditing", "definition": "Unified audit logging included in M365 E3 with a 180-day default retention period and no custom retention policies." },
-    { "term": "Audit (Premium)", "category": "Auditing", "definition": "E5 capability retaining core logs (Exchange, SharePoint, OneDrive, Entra ID) for 1 year by default, adding MailItemsAccessed telemetry, and supporting custom retention policies up to 10 years (with add-on)." },
-    { "term": "Azure RMS", "category": "Protection", "definition": "Rights Management encryption service enforced by Sensitivity Labels to verify user permissions regardless of where files travel." },
-    { "term": "Communication Compliance", "category": "AI Security", "definition": "Monitors internal communications and Microsoft Copilot prompt/response interactions against classifiers such as Protected Materials." },
-    { "term": "Connect-IPPSSession", "category": "PowerShell", "definition": "ExchangeOnlineManagement module cmdlet to connect to Security & Compliance PowerShell (use -EnableSearchOnlySession in v3.9.0+ for eDiscovery search/export)." },
-    { "term": "Content Explorer", "category": "Protection", "definition": "Shows current indexed locations of sensitive info types, trainable classifiers, and sensitivity labels (content viewing requires Investigator / Content Viewer role)." },
-    { "term": "Data Investigator", "category": "Roles", "definition": "Least-privilege Purview role group required to inspect and download items that triggered DLP alerts." },
-    { "term": "Disposition Review", "category": "Retention", "definition": "Human approval workflow triggered when a Retention Label period ends before permanent deletion." },
-    { "term": "Document Fingerprinting", "category": "Protection", "definition": "Creates a custom SIT signature from a blank form or template to catch completed variations moving through Microsoft 365." },
-    { "term": "DSPM / DSPM for AI", "category": "AI Security", "definition": "Data Security Posture Management surfaces sensitive data exposure, SharePoint oversharing, and generative AI prompt/data risks across M365 Copilot and third-party AI." },
-    { "term": "eDiscovery Manager vs. Administrator", "category": "Auditing", "definition": "Manager can access only cases they create or are assigned to; Administrator can access all cases tenant-wide." },
-    { "term": "Endpoint DLP", "category": "DLP", "definition": "Enforces audit and block controls for USB, printing, clipboard, network shares, and unallowed browsers on devices onboarded to Defender for Endpoint or Purview." },
-    { "term": "Exact Data Match (EDM)", "category": "Protection", "definition": "Cryptographically hashes structured database rows to create near-zero-false-positive custom SITs." },
-    { "term": "Information Protection Administrator", "category": "Roles", "definition": "Least-privilege role to create and manage Sensitivity Labels and DLP policies (does NOT grant Content Explorer content preview)." },
-    { "term": "Information Protection Investigator", "category": "Roles", "definition": "Least-privilege role including Content Explorer Content Viewer to examine classified content items." },
-    { "term": "Just-in-Time (JIT) Protection", "category": "DLP", "definition": "Protects newly created/modified files on onboarded Devices while Endpoint DLP evaluation completes (requires supported antimalware client)." },
-    { "term": "MailItemsAccessed", "category": "Auditing", "definition": "High-value Audit (Premium) Exchange event recording when messages are read or synced, critical in BEC breach scoping." },
-    { "term": "Preservation Hold Library", "category": "Retention", "definition": "Hidden SharePoint/OneDrive site folder retaining deleted or modified copies while an active retention policy, label, or legal hold applies." },
-    { "term": "Preservation Lock", "category": "Retention", "definition": "Irreversible PowerShell lock preventing anyone (including Global Admins) from disabling a policy, removing locations, or shortening retention." },
-    { "term": "Principles of Retention", "category": "Retention", "definition": "Conflict order: Retention beats Deletion > Longest Retention wins > Explicit Inclusion beats Implicit > Shortest Deletion wins." },
-    { "term": "Pseudonymization", "category": "Insider Risk", "definition": "Privacy-by-design masking of usernames (e.g., AnonIS8-988) in Insider Risk alerts until authorized escalation." },
-    { "term": "Regulatory Record", "category": "Retention", "definition": "Strictest immutable Retention Label classification preventing editing, deletion, or relabeling by any user or admin (SEC Rule 17a-4)." },
-    { "term": "Simulation Mode", "category": "DLP", "definition": "Evaluates DLP or auto-labeling policies for up to 15 days per cycle inside a simulation dashboard without blocking users." },
-    { "term": "Stop Processing", "category": "DLP", "definition": "DLP rule toggle halting evaluation of lower-priority rules once a higher-priority rule matches." },
-    { "term": "Trainable Classifier", "category": "Protection", "definition": "Machine learning text classifier built via Create -> Test -> Publish to detect unstructured categories like source code or contracts." }
+    {
+      "term": "Adaptive Protection",
+      "category": "Insider Risk",
+      "definition": "Dynamically adjusts DLP and Conditional Access controls based on real-time Insider Risk Management user risk levels (Minor, Moderate, Elevated)."
+    },
+    {
+      "term": "Adaptive Policy Scope",
+      "category": "Retention",
+      "definition": "Dynamic retention targeting query against Entra ID user/group attributes or SharePoint site properties (requires M365 E5)."
+    },
+    {
+      "term": "Activity Explorer",
+      "category": "Protection",
+      "definition": "30-day audit trail of classification, label changes, downgrades, and Endpoint DLP file activities."
+    },
+    {
+      "term": "Add-AIPServiceSuperUser",
+      "category": "PowerShell",
+      "definition": "PowerShell cmdlet granting super-user decryption permissions to the Purview / Azure Information Protection scanner account."
+    },
+    {
+      "term": "Audit (Standard)",
+      "category": "Auditing",
+      "definition": "Unified audit logging included in M365 E3 with a 180-day default retention period and no custom retention policies."
+    },
+    {
+      "term": "Audit (Premium)",
+      "category": "Auditing",
+      "definition": "E5 capability retaining core logs (Exchange, SharePoint, OneDrive, Entra ID) for 1 year by default, adding MailItemsAccessed telemetry, and supporting custom retention policies up to 10 years (with add-on)."
+    },
+    {
+      "term": "Azure RMS",
+      "category": "Protection",
+      "definition": "Rights Management encryption service enforced by Sensitivity Labels to verify user permissions regardless of where files travel."
+    },
+    {
+      "term": "Communication Compliance",
+      "category": "AI Security",
+      "definition": "Monitors internal communications and Microsoft Copilot prompt/response interactions against classifiers such as Protected Materials."
+    },
+    {
+      "term": "Connect-IPPSSession",
+      "category": "PowerShell",
+      "definition": "ExchangeOnlineManagement module cmdlet to connect to Security & Compliance PowerShell (use -EnableSearchOnlySession in v3.9.0+ for eDiscovery search/export)."
+    },
+    {
+      "term": "Content Explorer",
+      "category": "Protection",
+      "definition": "Shows current indexed locations of sensitive info types, trainable classifiers, and sensitivity labels (content viewing requires Investigator / Content Viewer role)."
+    },
+    {
+      "term": "Data Investigator",
+      "category": "Roles",
+      "definition": "Least-privilege Purview role group required to inspect and download items that triggered DLP alerts."
+    },
+    {
+      "term": "Disposition Review",
+      "category": "Retention",
+      "definition": "Human approval workflow triggered when a Retention Label period ends before permanent deletion."
+    },
+    {
+      "term": "Document Fingerprinting",
+      "category": "Protection",
+      "definition": "Creates a custom SIT signature from a blank form or template to catch completed variations moving through Microsoft 365."
+    },
+    {
+      "term": "DSPM / DSPM for AI",
+      "category": "AI Security",
+      "definition": "Data Security Posture Management surfaces sensitive data exposure, SharePoint oversharing, and generative AI prompt/data risks across M365 Copilot and third-party AI."
+    },
+    {
+      "term": "eDiscovery Manager vs. Administrator",
+      "category": "Auditing",
+      "definition": "Manager can access only cases they create or are assigned to; Administrator can access all cases tenant-wide."
+    },
+    {
+      "term": "Endpoint DLP",
+      "category": "DLP",
+      "definition": "Enforces audit and block controls for USB, printing, clipboard, network shares, and unallowed browsers on devices onboarded to Defender for Endpoint or Purview."
+    },
+    {
+      "term": "Exact Data Match (EDM)",
+      "category": "Protection",
+      "definition": "Cryptographically hashes structured database rows to create near-zero-false-positive custom SITs."
+    },
+    {
+      "term": "Information Protection Administrator",
+      "category": "Roles",
+      "definition": "Least-privilege role to create and manage Sensitivity Labels and DLP policies (does NOT grant Content Explorer content preview)."
+    },
+    {
+      "term": "Information Protection Investigator",
+      "category": "Roles",
+      "definition": "Least-privilege role including Content Explorer Content Viewer to examine classified content items."
+    },
+    {
+      "term": "Just-in-Time (JIT) Protection",
+      "category": "DLP",
+      "definition": "Protects newly created/modified files on onboarded Devices while Endpoint DLP evaluation completes (requires supported antimalware client)."
+    },
+    {
+      "term": "MailItemsAccessed",
+      "category": "Auditing",
+      "definition": "High-value Audit (Premium) Exchange event recording when messages are read or synced, critical in BEC breach scoping."
+    },
+    {
+      "term": "Preservation Hold Library",
+      "category": "Retention",
+      "definition": "Hidden SharePoint/OneDrive site folder retaining deleted or modified copies while an active retention policy, label, or legal hold applies."
+    },
+    {
+      "term": "Preservation Lock",
+      "category": "Retention",
+      "definition": "Irreversible PowerShell lock preventing anyone (including Global Admins) from disabling a policy, removing locations, or shortening retention."
+    },
+    {
+      "term": "Principles of Retention",
+      "category": "Retention",
+      "definition": "Conflict order: Retention beats Deletion > Longest Retention wins > Explicit Inclusion beats Implicit > Shortest Deletion wins."
+    },
+    {
+      "term": "Pseudonymization",
+      "category": "Insider Risk",
+      "definition": "Privacy-by-design masking of usernames (e.g., AnonIS8-988) in Insider Risk alerts until authorized escalation."
+    },
+    {
+      "term": "Regulatory Record",
+      "category": "Retention",
+      "definition": "Strictest immutable Retention Label classification preventing editing, deletion, or relabeling by any user or admin (SEC Rule 17a-4)."
+    },
+    {
+      "term": "Simulation Mode",
+      "category": "DLP",
+      "definition": "Evaluates DLP or auto-labeling policies for up to 15 days per cycle inside a simulation dashboard without blocking users."
+    },
+    {
+      "term": "Stop Processing",
+      "category": "DLP",
+      "definition": "DLP rule toggle halting evaluation of lower-priority rules once a higher-priority rule matches."
+    },
+    {
+      "term": "Trainable Classifier",
+      "category": "Protection",
+      "definition": "Machine learning text classifier built via Create -> Test -> Publish to detect unstructured categories like source code or contracts."
+    }
   ],
   "quickReview": [
     {

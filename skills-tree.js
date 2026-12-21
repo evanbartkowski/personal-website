@@ -57,12 +57,9 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   const {on,cleanup}=lifecycle;
   const catalog=new Map(skillGroups.flatMap(group=>group.items.map(name=>[name,group])));
   const controls=node('div','tree-tools');
-  controls.innerHTML=`<form role="search"><input type="search" aria-label="Find a skill" placeholder="Find a skill" autocomplete="off" maxlength="80">
-    <button aria-label="Search skills">↵</button><div class="tree-results" hidden></div></form>
-    <button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Zoom in">+</button>
+  controls.innerHTML=`<button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Zoom in">+</button>
     <button type="button" class="tree-reset">Reset view</button>`;
-  const [form,minus,plus,reset]=controls.children;
-  const [input,,results]=form.children;
+  const [minus,plus,reset]=controls.children;
   const viewport=node('div','tree-window');
   viewport.setAttribute('role','group');
   viewport.setAttribute('aria-label','Skills Tree. Use arrow keys between stars, plus and minus to zoom, Home to reset.');
@@ -281,7 +278,7 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   }
   plus.onclick=()=>adjust(1.45);
   minus.onclick=()=>adjust(1/1.45);
-  reset.onclick=()=>{move(width/2,height/2,fit);input.value='';results.hidden=true};
+  reset.onclick=()=>{move(width/2,height/2,fit)};
   on(viewport,'keydown',e=>{
     if(e.metaKey||e.ctrlKey)return;
     if(e.key==='Home')reset.click();
@@ -320,40 +317,4 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   for(const name of ['pointerup','pointercancel','lostpointercapture'])
     on(viewport,name,e=>pointers.delete(e.pointerId));
   on(viewport,'click',e=>{if(dragged&&e.detail)e.stopPropagation()},true);
-
-  function matches(){
-    const term=input.value.trim().toLowerCase();
-    if(!term)return [];
-    const rank=s=>s.label.toLowerCase()===term?0:s.label.toLowerCase().startsWith(term)?1:2;
-    const aliases={'Natural language processing':'NLP','Browser storage':'local storage','AI & machine learning':'AI/ML','Relational graph models':'graph models','Neural networks':'neural nets'};
-    return stars.filter(s=>[s.label,s.group.name,aliases[s.label],aliases[s.group.name],catalog.get(s.label)?.title].join(' ').toLowerCase().includes(term)).sort((a,b)=>rank(a)-rank(b));
-  }
-  function choose(item){
-    input.value=item.label;
-    results.hidden=true;
-    reveal(item,true);
-    item.button.focus({preventScroll:true});
-    if(innerWidth<=1000)note.scrollIntoView({block:'nearest'});
-  }
-  input.oninput=()=>{
-    results.replaceChildren();
-    results.hidden=!input.value.trim();
-    for(const item of matches().slice(0,6)){
-      const option=node('button','',item.label);
-      option.type='button';
-      option.onclick=()=>choose(item);
-      results.append(option);
-    }
-    if(!results.children.length)results.append(node('p','','No matching skills'));
-  };
-  form.onsubmit=e=>{e.preventDefault();const [item]=matches();if(item)choose(item)};
-  form.onkeydown=e=>{
-    if(e.key==='Escape'){results.hidden=true;input.focus()}
-    if(e.key==='ArrowDown'&&!results.hidden){
-      e.preventDefault();(e.target.nextElementSibling?.closest('.tree-results button')||results.querySelector('button'))?.focus();
-    }
-  };
-  on(form,'focusin',e=>{if(e.target===input&&input.value)input.oninput()});
-  form.onfocusout=e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))results.hidden=true};
-  on(document,'pointerdown',e=>{if(!form.contains(e.target))results.hidden=true});
 }

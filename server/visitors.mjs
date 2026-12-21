@@ -277,6 +277,20 @@ function decodePointId(id) {
   return null;
 }
 
+function cleanIps(list, max = 50) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    const ip = normalizeAddress(item);
+    if (!ip || !isPublicVisitorAddress(ip) || seen.has(ip)) continue;
+    seen.add(ip);
+    out.push(ip);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 function publicSummary(value) {
   if (!value || !Array.isArray(value.points)) throw new Error('Invalid aggregate result.');
   const points = value.points.slice(0, 100).flatMap(point => {
@@ -285,9 +299,11 @@ function publicSummary(value) {
     const visits = Number.isSafeInteger(point.visits) && point.visits > 0 ? Math.min(MAX_TOTAL_VISITS, point.visits) : 0;
     if (!visits) return [];
     const label = decoded.regional ? sanitizeStoredLabel(point.label, decoded.country) : decoded.country;
+    const ips = cleanIps(point.ips);
     return [{
       id: decoded.id, label, country: decoded.country, countryCode: decoded.code,
       lat: decoded.lat, lon: decoded.lon, visits,
+      ...(ips.length ? { ips } : {}),
     }];
   });
   return { points, totalVisits: Number.isSafeInteger(value.totalVisits) && value.totalVisits >= 0 ? Math.min(MAX_TOTAL_VISITS, value.totalVisits) : 0 };
@@ -422,20 +438,22 @@ export function createVisitorHandler({
       // or a persisted visit. The public aggregate remains readable.
       const geo = trackingDisabled ? null : await location(address, key, timestamp);
       let recorded = false;
+      const safeIp = !trackingDisabled && address && isPublicVisitorAddress(address) ? address : null;
       if (method === 'POST' && geo && !recentWrites.has(key)) {
-        const result = await store.recordVisit({ visitorId: key, day, point: geo.publicPoint, now: timestamp });
+        const result = await store.recordVisit({ visitorId: key, day, point: geo.publicPoint, ip: safeIp, now: timestamp });
         recorded = result?.recorded === true;
         if (result?.limited) {
           sendJSON(res, 429, { error: 'Visitor map has reached its daily limit.' }, { 'Retry-After': '3600' });
           return true;
         }
         boundedSet(recentWrites, key, day, 2048);
-        if (recorded) { summary = undefined; summaryRevision++; }
+        if (recorded || result?.ipAdded) { summary = undefined; summaryRevision++; }
       }
       const value = await getSummary(timestamp);
       sendJSON(res, 200, {
         ...value,
         current: geo?.current || null,
+        currentIp: safeIp,
         locationStatus: trackingDisabled ? 'privacy' : geo ? 'located' : address && isPublicVisitorAddress(address) ? 'lookup_unavailable' : 'unknown_network',
         dataSource: 'live',
         historical: true,
@@ -483,8 +501,10 @@ export function createVisitorPreviewHandler({ fetchImpl = globalThis.fetch, time
         ...geography.current,
         label: String(data.current.label || '').split(',').map(cleanPlace).filter(Boolean).join(', ') || geography.current.country,
       } : null;
+      const rawIp = normalizeAddress(data.currentIp);
+      const currentIp = !trackingDisabled && rawIp && isPublicVisitorAddress(rawIp) ? rawIp : null;
       sendJSON(res, 200, {
-        ...value, current,
+        ...value, current, currentIp,
         locationStatus: trackingDisabled ? 'privacy' : current ? 'located' : ['lookup_unavailable', 'unknown_network'].includes(data.locationStatus) ? data.locationStatus : 'lookup_unavailable',
         dataSource: 'live-preview', historical: true,
         updatedAt: Number.isFinite(Date.parse(data.updatedAt)) ? data.updatedAt : new Date().toISOString(),
@@ -503,14 +523,25 @@ export function createMemoryVisitorStore({ maxDailyVisits = MAX_DAILY_VISITS, ma
   const seen = new Map();
   const geoCache = new Map();
   return {
-    async recordVisit({ visitorId, day, point, now }) {
+    async recordVisit({ visitorId, day, point, ip, now }) {
       for (const [id, expires] of seen) if (expires <= now) seen.delete(id);
-      if (seen.has(`${day}:${visitorId}`)) return { recorded: false };
+      const safeIp = normalizeAddress(ip);
+      const validIp = safeIp && isPublicVisitorAddress(safeIp) ? safeIp : null;
+      if (seen.has(`${day}:${visitorId}`)) {
+        const entry = days.get(day);
+        const existing = entry?.points.get(point.id);
+        if (validIp && existing && !cleanIps(existing.ips).includes(validIp)) {
+          existing.ips = cleanIps([...(existing.ips || []), validIp]);
+          return { recorded: false, ipAdded: true };
+        }
+        return { recorded: false };
+      }
       let entry = days.get(day);
       if (!entry) entry = { points: new Map(), total: 0 };
       if (entry.total >= maxDailyVisits || !entry.points.has(point.id) && entry.points.size >= maxRegionsPerDay) return { recorded: false, limited: true };
       const previous = entry.points.get(point.id);
-      entry.points.set(point.id, { ...point, visits: (previous?.visits || 0) + 1 });
+      const ips = cleanIps([...(previous?.ips || []), ...(validIp ? [validIp] : [])]);
+      entry.points.set(point.id, { ...point, visits: (previous?.visits || 0) + 1, ...(ips.length ? { ips } : {}) });
       entry.total++;
       days.set(day, entry);
       seen.set(`${day}:${visitorId}`, Date.parse(day) + 2 * DAY);
@@ -523,7 +554,11 @@ export function createMemoryVisitorStore({ maxDailyVisits = MAX_DAILY_VISITS, ma
       for (const [day, entry] of days) {
         if (since && day < since || day > today) continue;
         totalVisits += entry.total;
-        for (const point of entry.points.values()) points.set(point.id, { ...point, visits: (points.get(point.id)?.visits || 0) + point.visits });
+        for (const point of entry.points.values()) {
+          const prev = points.get(point.id);
+          const ips = cleanIps([...(prev?.ips || []), ...(point.ips || [])]);
+          points.set(point.id, { ...point, visits: (prev?.visits || 0) + point.visits, ...(ips.length ? { ips } : {}) });
+        }
       }
       return { totalVisits, points: [...points.values()].sort((a, b) => b.visits - a.visits || a.id.localeCompare(b.id)).slice(0, Math.min(100, limit)) };
     },

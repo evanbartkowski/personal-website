@@ -64,15 +64,16 @@ const NEBULA_PALETTES = {
   lost:        [[0.06, 0.10, 0.20], [0.14, 0.20, 0.34], [0.42, 0.20, 0.14]],
 };
 
-// Full-viewport astrophotography backdrop compositions (diagonal Milky Way + sapphire open cluster).
+// Full-viewport astrophotography backdrop compositions — 7 unmistakably unique page environments.
+// Only Projects carries the sapphire Pleiades-like star cluster.
 const BACKDROP_CONFIGS = {
-  home:        { bandAngle: -0.26, bandOffset: 0.04,  bandGain: 0.24, colorA: [0.06, 0.14, 0.32], colorB: [0.20, 0.42, 0.66], clusterPos: [0.42, 0.18],  clusterStrength: 0.46 },
-  about:       { bandAngle:  0.22, bandOffset: -0.04, bandGain: 0.17, colorA: [0.05, 0.12, 0.28], colorB: [0.16, 0.32, 0.54], clusterPos: [-0.46, 0.22], clusterStrength: 0.24 },
-  experience:  { bandAngle: -0.20, bandOffset: 0.06,  bandGain: 0.19, colorA: [0.10, 0.12, 0.26], colorB: [0.28, 0.32, 0.48], clusterPos: [-0.42, -0.18], clusterStrength: 0.20 },
-  credentials: { bandAngle:  0.26, bandOffset: -0.02, bandGain: 0.21, colorA: [0.10, 0.12, 0.28], colorB: [0.30, 0.28, 0.44], clusterPos: [0.44, -0.20], clusterStrength: 0.24 },
-  projects:    { bandAngle: -0.26, bandOffset: -0.04, bandGain: 0.25, colorA: [0.06, 0.16, 0.36], colorB: [0.20, 0.44, 0.68], clusterPos: [0.44, 0.24],  clusterStrength: 0.44 },
-  blog:        { bandAngle:  0.14, bandOffset: 0.10,  bandGain: 0.08, colorA: [0.04, 0.08, 0.18], colorB: [0.09, 0.15, 0.28], clusterPos: [0.5, 0.3],    clusterStrength: 0.0 },
-  lost:        { bandAngle: -0.30, bandOffset: 0.04,  bandGain: 0.15, colorA: [0.06, 0.08, 0.20], colorB: [0.20, 0.18, 0.32], clusterPos: [-0.42, 0.24], clusterStrength: 0.15 },
+  home:        { style: 0, bandAngle: -0.26, bandOffset: 0.04,  bandGain: 0.25, colorA: [0.06, 0.14, 0.32], colorB: [0.22, 0.46, 0.72], clusterPos: [0.42, 0.18],  clusterStrength: 0.0 },
+  about:       { style: 1, bandAngle:  0.22, bandOffset: -0.04, bandGain: 0.14, colorA: [0.05, 0.14, 0.24], colorB: [0.16, 0.42, 0.56], clusterPos: [-0.46, 0.22], clusterStrength: 0.0 },
+  experience:  { style: 2, bandAngle: -0.20, bandOffset: 0.06,  bandGain: 0.20, colorA: [0.14, 0.10, 0.06], colorB: [0.44, 0.30, 0.16], clusterPos: [-0.42, -0.18], clusterStrength: 0.0 },
+  credentials: { style: 3, bandAngle:  0.26, bandOffset: -0.02, bandGain: 0.22, colorA: [0.10, 0.12, 0.28], colorB: [0.42, 0.26, 0.16], clusterPos: [0.44, -0.20], clusterStrength: 0.0 },
+  projects:    { style: 4, bandAngle: -0.26, bandOffset: -0.04, bandGain: 0.17, colorA: [0.06, 0.16, 0.36], colorB: [0.20, 0.46, 0.72], clusterPos: [0.44, 0.22],  clusterStrength: 0.44 },
+  blog:        { style: 5, bandAngle:  0.14, bandOffset: 0.10,  bandGain: 0.08, colorA: [0.08, 0.07, 0.18], colorB: [0.26, 0.20, 0.44], clusterPos: [0.5, 0.3],    clusterStrength: 0.0 },
+  lost:        { style: 6, bandAngle: -0.30, bandOffset: 0.04,  bandGain: 0.18, colorA: [0.14, 0.05, 0.10], colorB: [0.34, 0.12, 0.18], clusterPos: [-0.42, 0.24], clusterStrength: 0.0 },
 };
 
 // Default stellar lighting color per page when no visible star dictates it.
@@ -97,7 +98,6 @@ const SCENES = {
     { name: 'quasar', kind: 'quasar', x: 0.87, y: 1, offset: 610, depth: 0.76, size: 0.77, alpha: 0.82, radius: 105 },
   ] },
   about: { name: 'lunar-archive', seed: 1531, warm: 0.23, rocks: 5, gentleAurora: true, colors: ['80,116,168', '98,83,147', '58,138,161'], bodies: [
-    { name: 'nebula', kind: 'nebula', x: 0.04, y: 0.79, depth: 0.52, size: 0.92, alpha: 0.54, radius: 190, angle: 0.45 },
     { name: 'distant-galaxy', kind: 'galaxy', x: 0.035, y: 1, offset: 180, depth: 0.4, size: 0.72, alpha: 0.52, radius: 160, angle: -0.4 },
     { name: 'moon', kind: 'moon', x: 0.92, y: 0.23, depth: 0.77, size: 1.46, alpha: 0.84, radius: 60, angle: 0.15 },
     {name:'survey-ship',kind:'ship',x:.1,y:.53,depth:.58,size:.7,alpha:.58,radius:65,flight:{duration:36,gap:660,delay:135,direction:1,rise:-.14}},
@@ -213,8 +213,8 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   function refreshBackdrop(force = false) {
     if (!cosmosGL?.available || !backdropCtx || !width || !height) return;
     const now = performance.now();
-    if (!force && !backdropDirty && now - lastBackdropAt < 650) return;
-    const bw = Math.min(compact ? 640 : 1120, Math.max(320, Math.round(width * (compact ? 0.72 : 0.8))));
+    if (!force && !backdropDirty && (reduceMotion || document.hidden || now - lastBackdropAt < 80)) return;
+    const bw = Math.min(compact ? 480 : 768, Math.max(320, Math.round(width * (compact ? 0.56 : 0.62))));
     const bh = Math.max(200, Math.round(bw * (height / Math.max(width, 1))));
     if (bw !== backdropW || bh !== backdropH) {
       backdropCanvas.width = backdropW = bw;
@@ -232,6 +232,9 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       uColorB: backdropCfg.colorB,
       uClusterPos: backdropCfg.clusterPos,
       uClusterStrength: backdropCfg.clusterStrength,
+      uStyle: backdropCfg.style ?? 0,
+      uPointer: [mouse.x, mouse.y],
+      uScroll: reduceMotion ? 0 : ((scroll % 2400) + 2400) % 2400 / 2400,
     }, { maxDim: bw, dprCap: 1.0 });
     backdropDirty = false;
     lastBackdropAt = now;
@@ -502,8 +505,8 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     if (cosmosGL?.available) {
       const nw = 720 * body.scale;
       const nh = 500 * body.scale;
-      const ldx = lightBody ? clamp((lightBody.x - body.x) / (nw * 0.5), -1.6, 1.6) : -0.6;
-      const ldy = lightBody ? clamp((body.y - lightBody.y) / (nh * 0.5), -1.6, 1.6) : 0.7;
+      const ldx = (lightBody ? clamp((lightBody.x - body.x) / (nw * 0.5), -1.6, 1.6) : -0.6) + (mouse.x - 0.5) * 0.55;
+      const ldy = (lightBody ? clamp((body.y - lightBody.y) / (nh * 0.5), -1.6, 1.6) : 0.7) - (mouse.y - 0.5) * 0.45;
       cosmosGL.renderTo(ctx, 'nebula', body.x - nw / 2, body.y - nh / 2, nw, nh, {
         uTime: activeTime + sharedUniverse.time * 0.4,
         uSeed: (scene.seed % 89) / 89,
@@ -763,9 +766,9 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       }
     }
 
-    // Whisper-faint ambient high-latitude aurora veil on About.
+    // Continuous gentle emerald-cyan-violet aurora veil exclusive to About.
     if (active && scene.gentleAurora) {
-      renderAmbientAurora(ctx, clockTime, width, height, 0.37, 0.11, compact, cosmosGL);
+      renderAmbientAurora(ctx, clockTime * 1.4, width, height, 0.37, 0.21, compact, cosmosGL);
     }
 
     const drift = active ? Math.sin(activeTime * 0.13) * 2.5 : 0;

@@ -63,7 +63,7 @@ try {
     await page.evaluate(() => {
       for (const el of document.querySelectorAll('main, header, footer, .site-header, .vista, .music-player, .settings-panel')) el.style.visibility = 'hidden';
     });
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(240);
     const stats = await page.evaluate(() => {
       const canvas = document.querySelector('.ambient-field canvas');
       const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;

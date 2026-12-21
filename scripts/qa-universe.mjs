@@ -73,12 +73,8 @@ try {
     await python.focus();
     await page.keyboard.press('ArrowRight');
     assert.notEqual(await tree.locator('h3').innerText(),'Python');
-    const search=tree.getByRole('searchbox');
-    await search.fill('pyt');
-    await search.press('Enter');
-    await expect(tree.locator('h3')).toHaveText('Python');
-    assert.notEqual(await camera(),initial);
-    await expect(tree.locator('.sky-star[aria-label="Python"]')).toBeInViewport();
+    await expect(tree.getByRole('searchbox')).toHaveCount(0);
+    await click('[aria-label="Zoom in"]');
     const zoomed=await camera();
     const rect=await tree.locator('.tree-window').boundingBox();
     await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);

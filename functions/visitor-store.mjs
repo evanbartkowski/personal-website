@@ -42,17 +42,50 @@ function validPoint(point) {
   return false;
 }
 
+function normalizeIp(value) {
+  let address = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (address.startsWith('::ffff:') && isIP(address.slice(7)) === 4) address = address.slice(7);
+  return address.length <= 45 && isIP(address) ? address : null;
+}
+
+function isPublicIp(address) {
+  if (isIP(address) === 4) {
+    const [a, b, c] = address.split('.').map(Number);
+    return !(a === 0 || a === 10 || a === 127 || a >= 224
+      || a === 100 && b >= 64 && b <= 127
+      || a === 169 && b === 254
+      || a === 172 && b >= 16 && b <= 31
+      || a === 192 && (b === 168 || b === 0 || b === 2)
+      || a === 198 && (b === 18 || b === 19 || b === 51 && c === 100)
+      || a === 203 && b === 0 && c === 113);
+  }
+  return isIP(address) === 6 && /^[23]/i.test(address) && !/^2001:0?db8:/i.test(address);
+}
+
+function cleanIps(list, max = 50) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    const ip = normalizeIp(item);
+    if (!ip || !isPublicIp(ip) || seen.has(ip)) continue;
+    seen.add(ip);
+    out.push(ip);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 // Admin SDK only: browser clients must have no direct collection access.
 // Enable Firestore TTL on expiresAt for visitor_seen and visitor_geo_cache.
-// visitor_days stores aggregated regional/country counts permanently so both
-// historical and new visits remain visible on the visitor map without storing raw IPs.
+// visitor_days stores regional/country counts and deduplicated public visitor IPs.
 export function createVisitorStore({ db, maxDailyVisits = 2500, maxRegionsPerDay = 200, maxHistoryDays = 3650 } = {}) {
   if (!db || typeof db.runTransaction !== 'function') throw new Error('Visitor database is not configured.');
   const days = db.collection('visitor_days');
   const seen = db.collection('visitor_seen');
   const geoCache = db.collection('visitor_geo_cache');
   return {
-    async recordVisit({ visitorId, day, point, now }) {
+    async recordVisit({ visitorId, day, point, ip, now }) {
       if (!HEX.test(visitorId) || !DATE.test(day) || day !== new Date(now).toISOString().slice(0, 10) || !validPoint(point)) throw new Error('Invalid visitor record.');
       const dayStart = Date.parse(day);
       const seenRef = seen.doc(`${day}_${visitorId}`);
@@ -60,19 +93,30 @@ export function createVisitorStore({ db, maxDailyVisits = 2500, maxRegionsPerDay
       const country = countryNames.of(point.countryCode);
       const regional = point.id.includes(':r:');
       const safeLabel = regional ? sanitizeLabel(point.label, country) : country;
+      const safeIp = normalizeIp(ip);
+      const validIp = safeIp && isPublicIp(safeIp) ? safeIp : null;
       return db.runTransaction(async transaction => {
         // All reads precede writes, including on transaction retries.
         const [seenDocument, dayDocument] = await Promise.all([transaction.get(seenRef), transaction.get(dayRef)]);
-        if (seenDocument.exists) return { recorded: false };
         const value = dayDocument.exists ? dayDocument.data() : {};
         const count = Number.isSafeInteger(value.total) ? value.total : 0;
         const regions = value.regions && typeof value.regions === 'object' ? { ...value.regions } : {};
-        if (count >= maxDailyVisits || !Object.hasOwn(regions, point.id) && Object.keys(regions).length >= maxRegionsPerDay) return { recorded: false, limited: true };
         const previous = regions[point.id];
+        if (seenDocument.exists) {
+          if (validIp && previous && !cleanIps(previous.ips).includes(validIp)) {
+            regions[point.id] = { ...previous, ips: cleanIps([...(previous.ips || []), validIp]) };
+            transaction.set(dayRef, { day, total: count, regions });
+            return { recorded: false, ipAdded: true };
+          }
+          return { recorded: false };
+        }
+        if (count >= maxDailyVisits || !Object.hasOwn(regions, point.id) && Object.keys(regions).length >= maxRegionsPerDay) return { recorded: false, limited: true };
+        const ips = cleanIps([...(previous?.ips || []), ...(validIp ? [validIp] : [])]);
         regions[point.id] = {
           id: point.id, label: safeLabel, country, countryCode: point.countryCode,
           lat: point.lat, lon: point.lon,
           visits: (Number.isSafeInteger(previous?.visits) ? previous.visits : 0) + 1,
+          ...(ips.length ? { ips } : {}),
         };
         transaction.set(seenRef, { expiresAt: new Date(dayStart + 2 * DAY) });
         transaction.set(dayRef, {
@@ -100,10 +144,12 @@ export function createVisitorStore({ db, maxDailyVisits = 2500, maxRegionsPerDay
           const regional = point.id.includes(':r:');
           const label = regional ? sanitizeLabel(point.label, country) : country;
           const previous = points.get(point.id);
+          const ips = cleanIps([...(previous?.ips || []), ...(point.ips || [])]);
           points.set(point.id, {
             id: point.id, country, countryCode: point.countryCode,
             lat: point.lat, lon: point.lon, label,
             visits: (previous?.visits || 0) + Math.min(maxDailyVisits, point.visits),
+            ...(ips.length ? { ips } : {}),
           });
         }
       }

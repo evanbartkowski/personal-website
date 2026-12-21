@@ -97,14 +97,14 @@ export function renderAmbientAurora(c, time, w, h, seed, alpha, compact, cosmosG
   if (cosmosGL?.available) {
     const dh = Math.min(h * 0.42, 360);
     const ok = cosmosGL.renderTo(c, 'aurora', 0, 0, w, dh, {
-      uTime: time,
+      uTime: time * 1.65,
       uSeed: seed,
-      uAlpha: Math.min(0.65, alpha * 2.2),
+      uAlpha: Math.min(0.68, alpha * 2.35),
       uProgress: 0.5,
     }, { maxDim: compact ? 320 : 520, dprCap: compact ? 0.65 : 0.85 });
     if (ok) { c.restore(); return; }
   }
-  renderAuroraFallback(c, (time * 0.04) % 1, w, h * 0.72, seed);
+  renderAuroraFallback(c, (time * 0.08) % 1, w, h * 0.72, seed);
   c.restore();
 }
 

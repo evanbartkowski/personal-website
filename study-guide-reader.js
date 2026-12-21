@@ -140,11 +140,10 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
       card.append(box);
     };
 
-    addProse('Definition', topic.definition);
+    addProse('Overview', topic.definition);
     addProse('How it works', topic.howItWorks);
-    addList('Configuration steps', topic.steps, true);
-    addList('Common mistakes', topic.commonMistakes);
-    addList('Key distinctions', topic.examDistinctions);
+    addList('Setup steps', topic.steps, true);
+    addList('Exam takeaways', topic.examDistinctions);
 
     return card;
   }
@@ -159,13 +158,14 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
     chHead.append(
       el('div', 'sg-chapter-num', `CHAPTER ${chapter.number} OF ${String(chapters.length).padStart(2, '0')}`),
       el('h3', 'sg-chapter-title', chapter.title),
-      el('p', 'sg-chapter-summary', chapter.summary),
     );
     mainPane.append(chHead);
 
+    const topicsGrid = el('div', 'sg-topics-grid');
     for (const topic of chapter.topics || []) {
-      mainPane.append(buildTopicArticle(topic));
+      topicsGrid.append(buildTopicArticle(topic));
     }
+    mainPane.append(topicsGrid);
 
     if (Array.isArray(chapter.tables) && chapter.tables.length) {
       for (const table of chapter.tables) mainPane.append(renderTable(table));

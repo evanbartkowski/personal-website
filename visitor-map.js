@@ -23,12 +23,12 @@ export function mountVisitorMap(details) {
   const one = selector => details.querySelector(selector);
   const svg=one('.visitor-world'), frame=one('.visitor-map-frame'), tooltip=one('.visitor-tooltip');
   tooltip.id='visitor-map-tooltip';
-  const title=one('[data-map-tooltip-title]'), detail=one('[data-map-tooltip-detail]');
+  const title=one('[data-map-tooltip-title]'), addressEl=one('[data-map-tooltip-address]'), detail=one('[data-map-tooltip-detail]');
   const viewport=node('g'), land=node('path',{class:'visitor-land'}), grid=node('g',{class:'visitor-grid'}), points=node('g'), current=node('g');
   for(let x=80;x<960;x+=80)grid.append(node('path',{d:`M${x} 0V480`}));
   for(let y=80;y<480;y+=80)grid.append(node('path',{d:`M0 ${y}H960`}));
   viewport.append(grid,land,points,current);svg.append(viewport);
-  let active=true,loaded=false,loading=false,outlineLoaded=false,inViewport=true,currentPoint,devicePoint,renderLifetime,currentLifetime,refreshTimer;
+  let active=true,loaded=false,loading=false,outlineLoaded=false,inViewport=true,currentPoint,currentIp='',devicePoint,renderLifetime,currentLifetime,refreshTimer;
   let box=[0,0,960,480],drag,dragMoved=false,regionMarkers=[],currentMarker,shown,pinned=false,wheelFrame=0,wheelDelta=0,wheelPointer;
   const status=one('.visitor-status');
   function scheduleRefresh(){
@@ -58,6 +58,7 @@ export function mountVisitorMap(details) {
     if(!active||!details.open||!meta)return;
     if(shown&&shown!==meta){shown.mark.setAttribute('aria-pressed','false');shown.mark.removeAttribute('aria-describedby');}
     shown=meta;pinned=keep;title.textContent=meta.title;detail.textContent=meta.detail;
+    if(addressEl){addressEl.textContent=meta.address||'';addressEl.hidden=!meta.address;}
     meta.mark.setAttribute('aria-pressed',String(keep));meta.mark.setAttribute('aria-describedby',tooltip.id);
     tooltip.hidden=false;positionTooltip();
   }
@@ -120,6 +121,7 @@ export function mountVisitorMap(details) {
     if(shown?.own)hideTooltip();currentLifetime?.abort();currentLifetime=new AbortController();current.replaceChildren();currentMarker=undefined;
     const point=devicePoint||currentPoint;if(!point)return;
     const meta=marker(point,true);meta.title='You';
+    meta.address=currentIp?`IP: ${currentIp}`:'';
     meta.detail=devicePoint?'Your device location':placeLabel(point);
     meta.mark.setAttribute('aria-label',`Your location: ${meta.detail}`);
     register(meta,currentLifetime.signal);current.append(meta.mark);currentMarker=meta;resizeMarkers();
@@ -129,10 +131,14 @@ export function mountVisitorMap(details) {
     hideTooltip();renderLifetime?.abort();renderLifetime=new AbortController();points.replaceChildren();regionMarkers=[];
     const regions=data.points.filter(region=>hasCoordinates(region)&&Number.isFinite(region.visits)&&region.visits>0).slice(0,100);
     for(const region of regions){
-      const meta=marker(region);meta.title=placeLabel(region);meta.detail=`${region.visits.toLocaleString()} ${region.visits===1?'visit':'visits'}`;
+      const meta=marker(region);meta.title=placeLabel(region);
+      const ips=Array.isArray(region.ips)?region.ips.filter(v=>typeof v==='string'&&v.trim()):[];
+      meta.address=ips.length?(ips.length===1?`IP: ${ips[0]}`:`IPs (${ips.length}): ${ips.slice(0,6).join(', ')}${ips.length>6?` +${ips.length-6} more`:''}`):'';
+      meta.detail=`${region.visits.toLocaleString()} ${region.visits===1?'visit':'visits'}`;
       meta.mark.setAttribute('aria-label',`${meta.title}, ${meta.detail}`);
       register(meta,renderLifetime.signal);points.append(meta.mark);regionMarkers.push(meta);
     }
+    currentIp=typeof data.currentIp==='string'&&data.currentIp.trim()?data.currentIp.trim():'';
     currentPoint=hasCoordinates(data.current)?data.current:null;drawCurrent();resizeMarkers();
     one('[data-map-home]').disabled=!currentPoint&&!devicePoint;
     one('[data-visitor-total]').textContent=Math.max(0,Number(data.totalVisits)||0).toLocaleString();
