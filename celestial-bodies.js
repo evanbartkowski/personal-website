@@ -21,19 +21,32 @@ export function circle(context, x, y, radius, fill) {
 }
 
 export function diffraction(ctx, x, y, radius, rays, color, alpha) {
+  if (alpha <= 0.004 || radius <= 0.5) return;
   ctx.save();
   ctx.translate(x, y);
-  ctx.beginPath();
-  for (let i = 0; i < rays * 2; i++) {
-    const angle = -Math.PI / 2 + i * Math.PI / rays;
-    const r = i % 2 ? radius * 0.055 : radius * (rays === 8 && i % 4 === 2 ? 0.56 : 1);
-    const px = Math.cos(angle) * r, py = Math.sin(angle) * r;
-    if (i) ctx.lineTo(px, py);
-    else ctx.moveTo(px, py);
+  ctx.lineCap = 'round';
+  const count = Math.min(rays, 6);
+  for (let i = 0; i < count; i++) {
+    const angle = -Math.PI / 2 + i * TAU / count + 0.16;
+    const len = radius * (count === 6 ? (i % 2 ? 0.78 : 1.0) : (i % 2 ? 0.68 : 1.0));
+    const ex = Math.cos(angle) * len;
+    const ey = Math.sin(angle) * len;
+    const grad = ctx.createLinearGradient(0, 0, ex, ey);
+    grad.addColorStop(0, `rgba(${color},${Math.min(1, alpha * 0.92)})`);
+    grad.addColorStop(0.28, `rgba(${color},${alpha * 0.34})`);
+    grad.addColorStop(1, `rgba(${color},0)`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = Math.max(0.55, Math.min(1.25, radius * 0.055));
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
   }
-  ctx.closePath();
-  ctx.fillStyle = `rgba(${color},${alpha})`;
-  ctx.fill();
+  const core = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(1.8, radius * 0.28));
+  core.addColorStop(0, `rgba(255,255,255,${Math.min(1, alpha * 0.95)})`);
+  core.addColorStop(0.35, `rgba(${color},${alpha * 0.32})`);
+  core.addColorStop(1, `rgba(${color},0)`);
+  circle(ctx, 0, 0, Math.max(1.8, radius * 0.28), core);
   ctx.restore();
 }
 
@@ -325,34 +338,36 @@ function quasarSprite() {
 function nebulaSprite(seed, layer = 0) {
   const image = sprite(240, ctx => {
     const random = seeded(seed + layer * 1193);
-    const colors = ['98,136,166', '128,166,182', '76,108,148'];
-    for (let index = 0; index < (layer === 1 ? 38 : 58); index++) {
-      const progress = index / 57, angle = progress * 4.5 + layer * 0.9;
+    const gasColors = ['56,96,154', '88,136,184', '42,74,126'];
+    const dustColors = ['148,92,58', '114,68,46', '178,122,74'];
+    const colors = layer === 1 ? dustColors : gasColors;
+    for (let index = 0; index < (layer === 1 ? 42 : 52); index++) {
+      const progress = index / 51, angle = progress * 4.2 + layer * 0.9;
       const x = (progress - 0.5) * 305 + Math.sin(angle * 2) * 29;
-      const y = Math.sin(angle) * 59 + Math.cos(progress * 10) * 20;
-      const radius = layer === 1 ? 17 + random() * 28 : 31 + random() * 61;
-      const gradient = ctx.createRadialGradient(x, y, radius * 0.03, x, y, radius);
+      const y = Math.sin(angle) * 54 + Math.cos(progress * 9) * 18 + (layer === 1 ? 14 : -10);
+      const radius = layer === 1 ? 18 + random() * 34 : 30 + random() * 58;
+      const gradient = ctx.createRadialGradient(x, y, radius * 0.04, x, y, radius);
       const color = colors[(Math.floor(progress * 5) + layer) % colors.length];
-      gradient.addColorStop(0, `rgba(${color},${layer === 1 ? 0.045 + random() * 0.065 : 0.04 + random() * 0.065})`);
-      gradient.addColorStop(0.42, `rgba(${color},${layer === 1 ? 0.023 : 0.018})`);
+      gradient.addColorStop(0, `rgba(${color},${layer === 1 ? 0.05 + random() * 0.065 : 0.036 + random() * 0.055})`);
+      gradient.addColorStop(0.45, `rgba(${color},${layer === 1 ? 0.024 : 0.016})`);
       gradient.addColorStop(1, `rgba(${color},0)`);
       circle(ctx, x, y, radius, gradient);
     }
-    for (let strand = 0; strand < 18; strand++) {
+    for (let strand = 0; strand < 22; strand++) {
       ctx.beginPath();
       const start = -178 + random() * 24, phase = random() * TAU;
       for (let x = start; x < 175; x += 4) {
-        const y = Math.sin(x * 0.018 + layer * 0.9) * 57 + Math.sin(x * 0.055 + phase) * 7 + strand * 2.3 - 19;
+        const y = Math.sin(x * 0.018 + layer * 0.9) * 48 + Math.sin(x * 0.055 + phase) * 8 + strand * 2.1 - 19;
         x === start ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = `rgba(${colors[(strand + layer) % 3]},${0.036 + random() * 0.048})`;
-      ctx.lineWidth = 0.5 + random() * 1.25; ctx.stroke();
+      ctx.strokeStyle = `rgba(${colors[(strand + layer) % 3]},${0.035 + random() * 0.045})`;
+      ctx.lineWidth = 0.5 + random() * 1.15; ctx.stroke();
     }
     ctx.globalCompositeOperation = 'destination-out';
     for (let index = 0; index < 5; index++) {
-      ctx.beginPath(); ctx.moveTo(-205, -45 + index * 21);
-      ctx.bezierCurveTo(-60, 91 - index * 23, 40, -75 + index * 24, 209, 17 + index * 15);
-      ctx.strokeStyle = 'rgba(0,0,0,.38)'; ctx.lineWidth = 3 + index * 3; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-205, -42 + index * 21);
+      ctx.bezierCurveTo(-60, 88 - index * 23, 40, -72 + index * 24, 209, 17 + index * 15);
+      ctx.strokeStyle = 'rgba(0,0,0,.44)'; ctx.lineWidth = 3 + index * 3; ctx.stroke();
     }
   });
   if (image) image.dataset.celestialTexture = layer === 1 ? 'nebula-filaments' : 'nebula-cloud';

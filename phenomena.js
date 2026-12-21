@@ -117,24 +117,45 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
     const count = compact ? 8 : 16;
     for (let i = 0; i < count; i++) {
       const stagger = compact ? 0.12 : 0.058;
-      const t = (p - i * stagger) * 7.5;
+      const t = (p - i * stagger) * 7.2;
       if (t < 0 || t > 1) continue;
-      const speedScale = 0.8 + ((i * 37) % 10) * 0.045;
+      const speedScale = 0.78 + ((i * 37) % 10) * 0.05;
+      const angle = 0.62 + ((i * 17) % 5 - 2) * 0.03;
       const a = w * ((seed + i * 0.381) % 1 + 0.08 - 0.25 * t * speedScale);
-      const b = h * (0.02 + ((i * 0.617) % 1) * 0.44 + 0.24 * t * speedScale);
-      const tailLen = unit * (0.11 + ((i * 19) % 7) * 0.012);
+      const b = h * (0.02 + ((i * 0.617) % 1) * 0.44 + 0.24 * t * speedScale * Math.tan(angle) * 0.85);
+      const tailLen = unit * (0.12 + ((i * 19) % 7) * 0.016);
       const alpha = Math.sin(Math.PI * t);
-      const tail = c.createLinearGradient(a, b, a + tailLen, b - tailLen * 0.82);
-      tail.addColorStop(0, `rgba(255,244,224,${alpha * 0.92})`);
-      tail.addColorStop(0.25, `rgba(196,220,255,${alpha * 0.48})`);
+      const tx = a + Math.cos(angle) * tailLen;
+      const ty = b - Math.sin(angle) * tailLen;
+
+      // Soft ionized wake glow + incandescent emerald-to-gold tapered plasma core.
+      const wake = c.createLinearGradient(a, b, tx, ty);
+      wake.addColorStop(0, `rgba(182,255,222,${alpha * 0.34})`);
+      wake.addColorStop(0.22, `rgba(255,212,148,${alpha * 0.18})`);
+      wake.addColorStop(1, 'rgba(132,183,255,0)');
+      c.strokeStyle = wake;
+      c.lineWidth = i % 3 === 0 ? 4.2 : 2.8;
+      c.lineCap = 'round';
+      c.beginPath(); c.moveTo(a, b); c.lineTo(tx, ty); c.stroke();
+
+      const tail = c.createLinearGradient(a, b, tx, ty);
+      tail.addColorStop(0, `rgba(255,252,240,${alpha * 0.96})`);
+      tail.addColorStop(0.18, `rgba(186,246,220,${alpha * 0.68})`);
+      tail.addColorStop(0.45, `rgba(255,204,132,${alpha * 0.34})`);
       tail.addColorStop(1, 'rgba(132,183,255,0)');
       c.strokeStyle = tail;
-      c.lineWidth = i % 3 === 0 ? 1.45 : 1.0;
-      c.beginPath();
-      c.moveTo(a, b);
-      c.lineTo(a + tailLen, b - tailLen * 0.82);
-      c.stroke();
-      orb(c, a, b, i % 3 === 0 ? 1.35 : 0.95, `rgba(255,250,236,${alpha * 0.9})`);
+      c.lineWidth = i % 3 === 0 ? 1.55 : 1.05;
+      c.beginPath(); c.moveTo(a, b); c.lineTo(tx, ty); c.stroke();
+
+      // Ablation micro-fragment sparks trailing along the wake.
+      for (let s = 1; s <= 3; s++) {
+        const sf = s * 0.18 + ((i * 13) % 7) * 0.02;
+        const sx = a + (tx - a) * sf + Math.sin(i * 3.1 + s * 4.2) * 2.2;
+        const sy = b + (ty - b) * sf + Math.cos(i * 2.7 + s * 3.8) * 1.8;
+        orb(c, sx, sy, 0.7, `rgba(255,232,190,${alpha * (1 - sf) * 0.55})`);
+      }
+      halo(c, a, b, i % 3 === 0 ? 9 : 6, '220,250,240', alpha * 0.62);
+      orb(c, a, b, i % 3 === 0 ? 1.45 : 1.05, `rgba(255,254,248,${alpha * 0.98})`);
     }
     return;
   }
@@ -143,13 +164,13 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
     const gl = extras?.cosmosGL;
     if (gl?.available) {
       const dw = w;
-      const dh = Math.min(h * 0.56, 520);
+      const dh = Math.min(h * 0.64, 580);
       const ok = gl.renderTo(c, 'aurora', 0, 0, dw, dh, {
         uTime: extras.time ?? p * 28,
         uSeed: seed,
         uAlpha: Math.min(1, c.globalAlpha * 2.4),
         uProgress: p,
-      }, { maxDim: compact ? 480 : 720, dprCap: compact ? 0.8 : 1.0 });
+      }, { maxDim: compact ? 520 : 860, dprCap: compact ? 0.85 : 1.1, bloom: 0.62, bloomThresh: 0.56, exposure: 1.24 });
       if (ok) return;
     }
     renderAuroraFallback(c, p, w, h, seed);
@@ -157,10 +178,21 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
   }
 
   if (kind === 'eclipse') {
-    const r = unit * 0.048;
+    const gl = extras?.cosmosGL;
     const isLunar = seed > 0.58;
+    if (gl?.available) {
+      const size = Math.min(unit * 0.62, compact ? 320 : 540);
+      const ok = gl.renderTo(c, 'eclipse', x - size / 2, y - size / 2, size, size, {
+        uTime: extras?.time ?? p * 40,
+        uSeed: seed,
+        uAlpha: Math.min(1, c.globalAlpha * 1.4),
+        uProgress: p,
+        uMode: isLunar ? 1 : 0,
+      }, { maxDim: compact ? 320 : 540, dprCap: 1.1, bloom: isLunar ? 0.45 : 0.95, bloomThresh: 0.68, exposure: 1.15 });
+      if (ok) return;
+    }
+    const r = unit * 0.048;
     if (isLunar) {
-      // Copper-crimson blood-moon umbral eclipse.
       const moonHalo = c.createRadialGradient(x, y, r * 0.6, x, y, r * 3.8);
       moonHalo.addColorStop(0, 'rgba(194,96,62,.28)');
       moonHalo.addColorStop(0.45, 'rgba(132,68,54,.08)');
@@ -171,7 +203,6 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
       surf.addColorStop(0.55, '#86422d');
       surf.addColorStop(1, '#31140f');
       orb(c, x, y, r, surf);
-      // Earth's drifting penumbra/umbra shadow.
       const sx = x + r * (p - 0.5) * 3.6;
       const umbra = c.createRadialGradient(sx, y, r * 0.4, sx, y, r * 1.35);
       umbra.addColorStop(0, 'rgba(12,6,6,.82)');
@@ -179,35 +210,19 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
       umbra.addColorStop(1, 'rgba(42,16,12,0)');
       orb(c, sx, y, r * 1.35, umbra);
     } else {
-      // Solar eclipse with soft organic corona streamers & diamond-ring flash at totality edge.
       halo(c, x, y, r * 5.6, '248,206,154', 0.56);
       halo(c, x, y, r * 2.35, '255,236,204', 0.46);
-      for (let s = 0; s < 14; s++) {
-        const ang = s * TAU / 14 + seed * 3.1;
-        const reach = r * (2.2 + ((s * 37) % 10) * 0.24);
-        c.save(); c.translate(x, y); c.rotate(ang);
-        const st = c.createRadialGradient(r * 0.8, 0, r * 0.05, reach * 0.45, 0, reach * 0.62);
-        st.addColorStop(0, 'rgba(255,238,206,.24)');
-        st.addColorStop(0.45, 'rgba(255,222,174,.08)');
-        st.addColorStop(1, 'rgba(255,212,158,0)');
-        c.scale(1, 0.24 + ((s * 19) % 5) * 0.04);
-        orb(c, reach * 0.42, 0, reach * 0.62, st);
-        c.restore();
-      }
       orb(c, x, y, r, '#fff2d2');
-      // Pure opaque lunar silhouette occludes the solar disc cleanly.
       const prevAlpha = c.globalAlpha;
       c.globalAlpha = 1;
       const ox = x + r * (p - 0.5) * 4.8;
       orb(c, ox, y + r * 0.06, r * 1.03, '#010205');
       c.globalAlpha = prevAlpha;
-      // Diamond-ring glint on ingress/egress of totality.
       const edge = Math.abs(Math.abs(p - 0.5) - 0.14);
       if (edge < 0.09) {
         const glint = (1 - edge / 0.09) * 0.9;
         const gx = x + (p < 0.5 ? r : -r) * 0.95;
         halo(c, gx, y - r * 0.18, r * 0.58, '255,248,224', glint);
-        spikes(c, gx, y - r * 0.18, r * 0.95, 4, '255,248,228', glint * 0.68);
       }
     }
     return;
@@ -267,45 +282,34 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
   }
 
   if (kind === 'sunrise') {
-    // Distant star emerging behind a dark silhouetted planetary limb, igniting a sapphire-to-gold crescent.
-    const pr = unit * 0.24;
-    const px = w * (0.34 + 0.32 * seed);
-    const py = h * 0.62;
-    const riseAngle = -Math.PI * 0.68 + (p - 0.5) * 0.24;
-    const riseDist = pr * (0.90 + p * 0.26);
-    const sx = px + Math.cos(riseAngle) * riseDist;
-    const sy = py + Math.sin(riseAngle) * riseDist;
-    const peek = Math.max(0, Math.min(1, (riseDist - pr * 0.94) / (pr * 0.16)));
-
-    // Rayleigh atmospheric crescent hugging the star-facing edge.
-    const atmo = c.createRadialGradient(sx, sy, pr * 0.04, px, py, pr * 1.12);
-    atmo.addColorStop(0, `rgba(255,222,172,${0.48 * peek})`);
-    atmo.addColorStop(0.28, `rgba(116,174,232,${0.28 * (0.4 + peek * 0.6)})`);
-    atmo.addColorStop(1, 'rgba(56,104,186,0)');
-    orb(c, px, py, pr * 1.12, atmo);
-
-    // Rising star & diamond flare.
-    halo(c, sx, sy, pr * (0.28 + 0.32 * peek), '255,232,190', 0.85 * peek);
-    spikes(c, sx, sy, pr * (0.22 + 0.42 * peek), 4, '255,244,218', 0.65 * peek);
-    orb(c, sx, sy, 3.2 + peek * 3.2, `rgba(255,248,228,${0.85 * peek})`);
-
-    // Pure-black planetary silhouette occludes the lower star disc & stars behind it.
+    const gl = extras?.cosmosGL;
+    if (gl?.available) {
+      const dw = w;
+      const dh = h;
+      const ok = gl.renderTo(c, 'sunrise', 0, 0, dw, dh, {
+        uTime: extras.time ?? p * 26,
+        uSeed: seed,
+        uAlpha: Math.min(1, c.globalAlpha * 1.45),
+        uProgress: p,
+      }, { maxDim: compact ? 520 : 880, dprCap: compact ? 0.85 : 1.0, bloom: 1.05, bloomThresh: 0.65, exposure: 1.12 });
+      if (ok) return;
+    }
+    const pr = unit * 0.28;
+    const px = w * 0.12;
+    const py = h * 0.54;
+    const riseAngle = -0.14 + (p - 0.5) * 0.18;
+    const sx = px + Math.cos(riseAngle) * pr * (0.98 + p * 0.08);
+    const sy = py + Math.sin(riseAngle) * pr * (0.98 + p * 0.08);
+    const atmo = c.createRadialGradient(sx, sy, pr * 0.05, px, py, pr * 1.18);
+    atmo.addColorStop(0, 'rgba(220,240,255,.55)');
+    atmo.addColorStop(0.32, 'rgba(82,150,234,.28)');
+    atmo.addColorStop(1, 'rgba(32,76,164,0)');
+    orb(c, px, py, pr * 1.18, atmo);
     const prevAlpha = c.globalAlpha;
     c.globalAlpha = 1;
     orb(c, px, py, pr, '#010205');
     c.globalAlpha = prevAlpha;
-
-    // Fine sunlit blue-gold atmospheric limb arc.
-    c.beginPath();
-    c.arc(px, py, pr + 1.0, riseAngle - 0.85, riseAngle + 0.85);
-    c.strokeStyle = `rgba(156,204,248,${0.42 * (0.45 + 0.55 * peek)})`;
-    c.lineWidth = 2.0;
-    c.stroke();
-    c.beginPath();
-    c.arc(px, py, pr + 0.6, riseAngle - 0.32, riseAngle + 0.32);
-    c.strokeStyle = `rgba(255,222,164,${0.68 * peek})`;
-    c.lineWidth = 1.6;
-    c.stroke();
+    halo(c, sx, sy, pr * 0.42, '232,244,255', 0.85);
     return;
   }
 
@@ -352,17 +356,17 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
 
   if (kind === 'black-hole-lens') {
     const gl = extras?.cosmosGL;
-    const size = Math.min(unit * 0.42, compact ? 220 : 320);
-    const lx = w * (0.25 + 0.50 * seed);
-    const ly = h * (0.28 + 0.28 * seed);
+    const size = Math.min(unit * 0.62, compact ? 320 : 560);
+    const lx = w * (0.30 + 0.40 * seed);
+    const ly = h * (0.34 + 0.24 * seed);
     if (gl?.available) {
       const ok = gl.renderTo(c, 'blackHole', lx - size / 2, ly - size / 2, size, size, {
         uTime: extras?.time ?? p * 30,
         uSeed: seed,
         uAlpha: Math.min(1, c.globalAlpha * 1.45),
-        uTilt: 0.24,
-        uRoll: -0.26,
-      }, { maxDim: compact ? 220 : 300, dprCap: 1.0 });
+        uTilt: 0.21,
+        uRoll: -0.24,
+      }, { maxDim: compact ? 320 : 560, dprCap: 1.15, bloom: 1.08, bloomThresh: 0.55, exposure: 1.24 });
       if (ok) return;
     }
     // Canvas2D fallback Einstein ring + shadow.
@@ -419,7 +423,7 @@ export function createUniverseEvents(random) {
     if (override && override.name && override.name !== 'shooting-star' && override.name !== 'comet' && override.name !== 'supernova' && override.name !== 'ancient-probe') {
       const p = Math.max(0.05, Math.min(0.95, Number(override.progress) || 0.5));
       ctx.save();
-      ctx.globalAlpha = override.name === 'shower' ? 0.85 : override.name === 'aurora' ? 0.52 : 0.80;
+      ctx.globalAlpha = override.name === 'shower' ? 0.92 : override.name === 'aurora' ? 0.78 : override.name === 'sunrise' ? 0.94 : 0.90;
       renderPassage(ctx, override.name, p, width, height, override.seed ?? 0.37, compact, { cosmosGL, time });
       ctx.restore();
       return override.name;

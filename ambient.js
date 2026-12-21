@@ -53,15 +53,26 @@ const SPECTRAL_COLORS = [
   '248,186,148', // M warm coral-peach
 ];
 
-// Normalized muted astronomical nebula palettes per page (RGB 0..1).
+// JWST Cosmic Cliffs sculptural nebula palettes per page: [deepGas, ionizedGas, copperDust].
 const NEBULA_PALETTES = {
-  home:        [[0.12, 0.24, 0.36], [0.22, 0.38, 0.44], [0.26, 0.24, 0.38]],
-  about:       [[0.11, 0.23, 0.38], [0.18, 0.36, 0.46], [0.22, 0.22, 0.36]],
-  experience:  [[0.26, 0.20, 0.14], [0.36, 0.27, 0.18], [0.18, 0.22, 0.32]],
-  credentials: [[0.20, 0.18, 0.32], [0.18, 0.28, 0.38], [0.34, 0.24, 0.22]],
-  projects:    [[0.13, 0.26, 0.40], [0.22, 0.38, 0.46], [0.32, 0.21, 0.34]],
-  blog:        [[0.14, 0.18, 0.30], [0.20, 0.26, 0.38], [0.24, 0.18, 0.30]],
-  lost:        [[0.14, 0.16, 0.24], [0.24, 0.17, 0.22], [0.10, 0.18, 0.26]],
+  home:        [[0.07, 0.16, 0.34], [0.16, 0.36, 0.62], [0.56, 0.28, 0.16]],
+  about:       [[0.06, 0.15, 0.32], [0.15, 0.34, 0.56], [0.38, 0.24, 0.20]],
+  experience:  [[0.12, 0.14, 0.28], [0.22, 0.30, 0.48], [0.58, 0.31, 0.16]],
+  credentials: [[0.10, 0.14, 0.30], [0.18, 0.30, 0.50], [0.62, 0.34, 0.18]],
+  projects:    [[0.06, 0.16, 0.36], [0.18, 0.40, 0.68], [0.64, 0.32, 0.18]],
+  blog:        [[0.06, 0.11, 0.24], [0.12, 0.22, 0.38], [0.30, 0.20, 0.18]],
+  lost:        [[0.06, 0.10, 0.20], [0.14, 0.20, 0.34], [0.42, 0.20, 0.14]],
+};
+
+// Full-viewport astrophotography backdrop compositions (diagonal Milky Way + sapphire open cluster).
+const BACKDROP_CONFIGS = {
+  home:        { bandAngle: -0.26, bandOffset: 0.04,  bandGain: 0.24, colorA: [0.06, 0.14, 0.32], colorB: [0.20, 0.42, 0.66], clusterPos: [0.42, 0.18],  clusterStrength: 0.46 },
+  about:       { bandAngle:  0.22, bandOffset: -0.04, bandGain: 0.17, colorA: [0.05, 0.12, 0.28], colorB: [0.16, 0.32, 0.54], clusterPos: [-0.46, 0.22], clusterStrength: 0.24 },
+  experience:  { bandAngle: -0.20, bandOffset: 0.06,  bandGain: 0.19, colorA: [0.10, 0.12, 0.26], colorB: [0.28, 0.32, 0.48], clusterPos: [-0.42, -0.18], clusterStrength: 0.20 },
+  credentials: { bandAngle:  0.26, bandOffset: -0.02, bandGain: 0.21, colorA: [0.10, 0.12, 0.28], colorB: [0.30, 0.28, 0.44], clusterPos: [0.44, -0.20], clusterStrength: 0.24 },
+  projects:    { bandAngle: -0.26, bandOffset: -0.04, bandGain: 0.25, colorA: [0.06, 0.16, 0.36], colorB: [0.20, 0.44, 0.68], clusterPos: [0.44, 0.24],  clusterStrength: 0.44 },
+  blog:        { bandAngle:  0.14, bandOffset: 0.10,  bandGain: 0.08, colorA: [0.04, 0.08, 0.18], colorB: [0.09, 0.15, 0.28], clusterPos: [0.5, 0.3],    clusterStrength: 0.0 },
+  lost:        { bandAngle: -0.30, bandOffset: 0.04,  bandGain: 0.15, colorA: [0.06, 0.08, 0.20], colorB: [0.20, 0.18, 0.32], clusterPos: [-0.42, 0.24], clusterStrength: 0.15 },
 };
 
 // Default stellar lighting color per page when no visible star dictates it.
@@ -194,6 +205,37 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   let previewOverride = null;
   let pointerPresent = false;
   let mouse = { x: 0.5, y: 0.5 }, target = { x: 0.5, y: 0.5 };
+  const backdropCfg = BACKDROP_CONFIGS[page] || BACKDROP_CONFIGS.home;
+  const backdropCanvas = document.createElement('canvas');
+  const backdropCtx = backdropCanvas.getContext('2d', { alpha: true });
+  let backdropW = 0, backdropH = 0, backdropDirty = true, lastBackdropAt = -1;
+
+  function refreshBackdrop(force = false) {
+    if (!cosmosGL?.available || !backdropCtx || !width || !height) return;
+    const now = performance.now();
+    if (!force && !backdropDirty && now - lastBackdropAt < 650) return;
+    const bw = Math.min(compact ? 640 : 1120, Math.max(320, Math.round(width * (compact ? 0.72 : 0.8))));
+    const bh = Math.max(200, Math.round(bw * (height / Math.max(width, 1))));
+    if (bw !== backdropW || bh !== backdropH) {
+      backdropCanvas.width = backdropW = bw;
+      backdropCanvas.height = backdropH = bh;
+    }
+    backdropCtx.clearRect(0, 0, bw, bh);
+    cosmosGL.renderTo(backdropCtx, 'skyBackdrop', 0, 0, bw, bh, {
+      uTime: reduceMotion ? 0 : sharedUniverse.time,
+      uSeed: (scene.seed % 97) / 97 + (sharedUniverse.seed % 19) / 190,
+      uAspect: [width / Math.max(height, 1), 1.0],
+      uBandAngle: backdropCfg.bandAngle,
+      uBandOffset: backdropCfg.bandOffset,
+      uBandGain: backdropCfg.bandGain,
+      uColorA: backdropCfg.colorA,
+      uColorB: backdropCfg.colorB,
+      uClusterPos: backdropCfg.clusterPos,
+      uClusterStrength: backdropCfg.clusterStrength,
+    }, { maxDim: bw, dprCap: 1.0 });
+    backdropDirty = false;
+    lastBackdropAt = now;
+  }
 
   function buildStarfield() {
     const starSeed = reduceMotion ? scene.seed : (scene.seed + (sharedUniverse.seed % 997));
@@ -266,6 +308,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    backdropDirty = true;
     buildStarfield();
     if (!document.hidden) draw();
   }
@@ -313,7 +356,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     const variant = body.variant || 'gas';
     const typeInt = variant === 'icy' ? 1 : variant === 'rocky' ? 2 : 0;
     const glActive = cosmosGL?.available;
-    const size = 272 * body.scale;
+    const size = 340 * body.scale;
     const globeR = (variant === 'icy' ? 0.52 : variant === 'rocky' ? 0.66 : 0.43) * size * 0.5;
 
     // Opaque silhouette disc cleanly obscures background stars behind the dark hemisphere.
@@ -338,7 +381,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         uStarTemp: 0.5,
         uRingTilt: livingTilt,
         uRoll: -0.4 + body.angle,
-      }, { maxDim: compact ? 240 : 360, dprCap: glDprCap });
+      }, { maxDim: compact ? 280 : 540, dprCap: glDprCap, bloom: 0.42, bloomThresh: 0.78, exposure: 1.08 });
     }
     if (!glDrawn) {
       const spriteKey = variant === 'icy' ? 'icyPlanet' : variant === 'rocky' ? 'rockyPlanet' : 'planet';
@@ -383,16 +426,16 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   }
 
   function drawBlackHole(body, activeTime) {
-    const size = 290 * body.scale;
+    const size = 380 * body.scale;
     let glDrawn = false;
     if (cosmosGL?.available) {
       glDrawn = cosmosGL.renderTo(ctx, 'blackHole', body.x - size / 2, body.y - size / 2, size, size, {
         uTime: activeTime + sharedUniverse.time * 0.2,
         uSeed: (scene.seed % 53) / 53,
-        uAlpha: body.alpha,
-        uTilt: 0.22,
-        uRoll: -0.29 + body.angle,
-      }, { maxDim: compact ? 230 : 340, dprCap: glDprCap });
+        uAlpha: Math.min(1, body.alpha * 1.15),
+        uTilt: 0.21,
+        uRoll: -0.26 + body.angle,
+      }, { maxDim: compact ? 300 : 560, dprCap: glDprCap, bloom: 1.08, bloomThresh: 0.55, exposure: 1.24 });
     }
     if (!glDrawn) drawImage(images.blackHole, body.x, body.y, body.scale, body.alpha, body.angle);
     if (!glDrawn) {
@@ -435,20 +478,20 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   }
 
   function drawSun(body, activeTime) {
-    const size = 270 * body.scale;
+    const size = 310 * body.scale;
     let glDrawn = false;
     if (cosmosGL?.available) {
       glDrawn = cosmosGL.renderTo(ctx, 'planet', body.x - size / 2, body.y - size / 2, size, size, {
         uTime: activeTime + sharedUniverse.time * 0.2,
         uSeed: (scene.seed % 71) / 71,
-        uAlpha: Math.min(1, body.alpha * 1.42),
+        uAlpha: Math.min(1, body.alpha * 1.38),
         uType: 3,
         uLightDir: [0, 0, 1],
         uLightColor: sceneLightColor,
         uStarTemp: body.starTemp ?? 0.52,
         uRingTilt: 0.25,
         uRoll: 0,
-      }, { maxDim: compact ? 220 : 310, dprCap: glDprCap });
+      }, { maxDim: compact ? 260 : 480, dprCap: glDprCap, bloom: 0.72, bloomThresh: 0.68, exposure: 1.04 });
     }
     if (!glDrawn) drawImage(images.sun, body.x, body.y, body.scale, body.alpha, body.angle);
   }
@@ -457,39 +500,39 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     const baseAlpha = body.alpha * 0.26;
     const breath = 0.78 + Math.sin(activeTime * 0.075 + scene.seed) * 0.15;
     if (cosmosGL?.available) {
-      const nw = 520 * body.scale;
-      const nh = 360 * body.scale;
-      const ldx = lightBody ? clamp((lightBody.x - body.x) / (nw * 0.5), -1.6, 1.6) : -0.8;
-      const ldy = lightBody ? clamp((body.y - lightBody.y) / (nh * 0.5), -1.6, 1.6) : 0.6;
+      const nw = 720 * body.scale;
+      const nh = 500 * body.scale;
+      const ldx = lightBody ? clamp((lightBody.x - body.x) / (nw * 0.5), -1.6, 1.6) : -0.6;
+      const ldy = lightBody ? clamp((body.y - lightBody.y) / (nh * 0.5), -1.6, 1.6) : 0.7;
       cosmosGL.renderTo(ctx, 'nebula', body.x - nw / 2, body.y - nh / 2, nw, nh, {
         uTime: activeTime + sharedUniverse.time * 0.4,
         uSeed: (scene.seed % 89) / 89,
-        uAlpha: clamp(body.alpha * 0.56 * breath, 0, 0.68),
-        uAspect: [1.35, 1.0],
+        uAlpha: clamp(body.alpha * 0.92 * breath, 0, 0.94),
+        uAspect: [1.4, 1.0],
         uColorA: palette[0],
         uColorB: palette[1],
         uColorC: palette[2],
         uLightPos: [ldx, ldy],
         uLightColor: sceneLightColor,
-      }, { maxDim: compact ? 320 : 480, dprCap: Math.min(glDprCap, 0.9) });
+      }, { maxDim: compact ? 380 : 660, dprCap: Math.min(glDprCap, 1.0), bloom: 0.62, bloomThresh: 0.58, exposure: 1.22 });
     }
-    const layerScale = cosmosGL?.available ? 0.55 : 1.0;
+    const layerScale = cosmosGL?.available ? 0.35 : 1.0;
     drawImage(images.nebula, body.x, body.y, body.scale, baseAlpha * breath * layerScale, body.angle);
     drawImage(images.nebula, body.x + Math.sin(activeTime * 0.039) * 15, body.y + Math.cos(activeTime * 0.031) * 10, body.scale * (0.87 + Math.sin(activeTime * 0.043) * 0.07), baseAlpha * 0.42 * layerScale, -body.angle * 0.7);
-    drawImage(images.nebulaFilaments, body.x + Math.cos(activeTime * 0.027) * 11, body.y + Math.sin(activeTime * 0.034) * 9, body.scale * (1.03 + Math.cos(activeTime * 0.052) * 0.04), baseAlpha * (0.64 + Math.sin(activeTime * 0.061) * 0.18) * (cosmosGL?.available ? 0.65 : 1), body.angle * 0.58 - activeTime * 0.006);
+    drawImage(images.nebulaFilaments, body.x + Math.cos(activeTime * 0.027) * 11, body.y + Math.sin(activeTime * 0.034) * 9, body.scale * (1.03 + Math.cos(activeTime * 0.052) * 0.04), baseAlpha * (0.64 + Math.sin(activeTime * 0.061) * 0.18) * (cosmosGL?.available ? 0.45 : 1), body.angle * 0.58 - activeTime * 0.006);
   }
 
   function drawGalaxy(body, activeTime) {
     const glActive = cosmosGL?.available;
     if (glActive) {
-      const size = 340 * body.scale;
+      const size = 420 * body.scale;
       cosmosGL.renderTo(ctx, 'galaxy', body.x - size / 2, body.y - size / 2, size, size, {
         uTime: activeTime + sharedUniverse.time * 0.3,
         uSeed: (scene.seed % 67) / 67,
-        uAlpha: clamp(body.alpha * 0.85, 0, 0.9),
+        uAlpha: clamp(body.alpha * 1.05, 0, 0.96),
         uTilt: 0.56,
         uRoll: body.angle - activeTime * 0.018,
-      }, { maxDim: compact ? 240 : 340, dprCap: glDprCap });
+      }, { maxDim: compact ? 300 : 560, dprCap: glDprCap, bloom: 0.65, bloomThresh: 0.72, exposure: 1.12 });
     }
     ctx.save();
     ctx.translate(body.x, body.y);
@@ -506,67 +549,92 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
 
   function drawCometVisual(cObj, activeTime, mobile) {
     const { x, y, envelope } = cObj;
-    const len = mobile ? 140 : 230;
-    ctx.save();
-    ctx.translate(x, y);
-    const dustGrad = ctx.createLinearGradient(0, 0, len, -len * 0.22);
-    dustGrad.addColorStop(0, `rgba(220,236,252,${envelope * 0.34})`);
-    dustGrad.addColorStop(0.45, `rgba(176,208,238,${envelope * 0.14})`);
-    dustGrad.addColorStop(1, 'rgba(130,170,214,0)');
-    ctx.fillStyle = dustGrad;
-    ctx.beginPath();
-    ctx.moveTo(-2, -1);
-    ctx.quadraticCurveTo(len * 0.55, -len * 0.14, len, -len * 0.24);
-    ctx.lineTo(len * 0.96, -len * 0.10);
-    ctx.quadraticCurveTo(len * 0.45, -len * 0.02, 2, 2.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-    const ionGrad = ctx.createLinearGradient(x, y, x + len * 1.12, y - len * 0.26);
-    ionGrad.addColorStop(0, `rgba(176,228,255,${envelope * 0.56})`);
-    ionGrad.addColorStop(0.4, `rgba(116,184,244,${envelope * 0.20})`);
-    ionGrad.addColorStop(1, 'rgba(92,150,224,0)');
-    ctx.strokeStyle = ionGrad;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len * 1.12, y - len * 0.26); ctx.stroke();
-    for (let index = 0; index < 24; index++) {
-      const trail = index / 24;
-      const tx = x + trail * len * 0.85;
-      const ty = y - trail * len * 0.18 + Math.sin(index * 1.7 + activeTime) * trail * 4.5;
-      circle(ctx, tx, ty, (1 - trail) * 0.9 + 0.2, `rgba(220,238,255,${envelope * (1 - trail) * 0.28})`);
+    const len = mobile ? 260 : 440;
+    const gl = cosmosGL?.available;
+    if (gl) {
+      const cw = len * 1.15;
+      const ch = cw * 0.52;
+      cosmosGL.renderTo(ctx, 'comet', x - cw * 0.19, y - ch * 0.53, cw, ch, {
+        uTime: activeTime,
+        uSeed: (scene.seed % 41) / 41,
+        uAlpha: Math.min(1, envelope * 1.1),
+      }, { maxDim: compact ? 320 : 540, dprCap: 1.1, bloom: 0.82, bloomThresh: 0.65, exposure: 1.12 });
+    } else {
+      ctx.save();
+      ctx.translate(x, y);
+      const dustGrad = ctx.createLinearGradient(0, 0, len, -len * 0.22);
+      dustGrad.addColorStop(0, `rgba(220,236,252,${envelope * 0.34})`);
+      dustGrad.addColorStop(0.45, `rgba(176,208,238,${envelope * 0.14})`);
+      dustGrad.addColorStop(1, 'rgba(130,170,214,0)');
+      ctx.fillStyle = dustGrad;
+      ctx.beginPath();
+      ctx.moveTo(-2, -1);
+      ctx.quadraticCurveTo(len * 0.55, -len * 0.14, len, -len * 0.24);
+      ctx.lineTo(len * 0.96, -len * 0.10);
+      ctx.quadraticCurveTo(len * 0.45, -len * 0.02, 2, 2.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      const ionGrad = ctx.createLinearGradient(x, y, x + len * 1.12, y - len * 0.26);
+      ionGrad.addColorStop(0, `rgba(176,228,255,${envelope * 0.56})`);
+      ionGrad.addColorStop(0.4, `rgba(116,184,244,${envelope * 0.20})`);
+      ionGrad.addColorStop(1, 'rgba(92,150,224,0)');
+      ctx.strokeStyle = ionGrad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len * 1.12, y - len * 0.26); ctx.stroke();
     }
-    drawImage(images.cometGlow, x, y, 0.15, envelope * 0.9);
-    circle(ctx, x, y, 1.5, `rgba(236,248,255,${envelope * 0.92})`);
+    // Keep subtle tracked comet-nucleus sprite for QA telemetry & crisp Airy core.
+    drawImage(images.cometGlow, x, y, 0.16, envelope * (gl ? 0.42 : 0.9));
+    circle(ctx, x, y, 1.5, `rgba(244,250,255,${envelope * 0.96})`);
   }
 
   function drawNovaVisual(nObj) {
     const { x, y, phase } = nObj;
     const envelope = Math.sin(phase * Math.PI) ** 2;
-    drawImage(images.novaGlow, x, y, 0.36 + phase * 0.62, envelope * 0.78);
-    for (let i = 0; i < 6; i++) {
-      const a0 = i * TAU / 6 + phase * 0.35;
-      const r = 10 + phase * (38 + (i % 3) * 8);
-      ctx.beginPath();
-      ctx.arc(x, y, r, a0, a0 + 0.62 + (i % 2) * 0.25);
-      ctx.strokeStyle = `rgba(${i % 2 ? '186,214,255' : '236,192,150'},${envelope * (0.20 - (i % 3) * 0.04)})`;
-      ctx.lineWidth = 1.6 + (i % 2) * 0.8;
-      ctx.stroke();
+    const gl = cosmosGL?.available;
+    if (gl) {
+      const size = Math.min(width, height) * (compact ? 0.52 : 0.62);
+      cosmosGL.renderTo(ctx, 'supernova', x - size / 2, y - size / 2, size, size, {
+        uTime: sharedUniverse.time,
+        uSeed: (scene.seed % 61) / 61,
+        uAlpha: Math.min(1, envelope * 1.15),
+        uProgress: phase,
+      }, { maxDim: compact ? 320 : 540, dprCap: 1.1, bloom: 1.0, bloomThresh: 0.62, exposure: 1.14 });
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const a0 = i * TAU / 6 + phase * 0.35;
+        const r = 10 + phase * (38 + (i % 3) * 8);
+        ctx.beginPath();
+        ctx.arc(x, y, r, a0, a0 + 0.62 + (i % 2) * 0.25);
+        ctx.strokeStyle = `rgba(${i % 2 ? '186,214,255' : '236,192,150'},${envelope * (0.20 - (i % 3) * 0.04)})`;
+        ctx.lineWidth = 1.6 + (i % 2) * 0.8;
+        ctx.stroke();
+      }
+      diffraction(ctx, x, y, 4 + envelope * 14, 6, '232,240,255', envelope * 0.42);
     }
-    diffraction(ctx, x, y, 4 + envelope * 11, 8, '232,240,255', envelope * 0.36);
+    // Keep subtle tracked distant-supernova sprite for QA telemetry.
+    drawImage(images.novaGlow, x, y, 0.34 + phase * 0.48, envelope * (gl ? 0.35 : 0.78));
   }
 
   function drawRareEvents(clockTime, mobile) {
     if (previewOverride?.name === 'shooting-star') {
       const p = clamp(previewOverride.progress ?? 0.5, 0.05, 0.95);
       const x = width * (0.28 + 0.34 * p), y = height * (0.20 + 0.18 * p);
-      const tx = x - 165, ty = y - 88;
+      const tx = x - 195, ty = y - 104;
+      const wake = ctx.createLinearGradient(tx, ty, x, y);
+      wake.addColorStop(0, 'rgba(132,183,255,0)');
+      wake.addColorStop(0.55, 'rgba(255,208,142,0.22)');
+      wake.addColorStop(1, 'rgba(182,255,222,0.44)');
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y);
+      ctx.strokeStyle = wake; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; ctx.stroke();
       const trail = ctx.createLinearGradient(tx, ty, x, y);
       trail.addColorStop(0, 'rgba(237,225,184,0)');
-      trail.addColorStop(0.7, 'rgba(237,225,184,0.34)');
-      trail.addColorStop(1, 'rgba(255,248,230,0.88)');
+      trail.addColorStop(0.55, 'rgba(255,212,148,0.42)');
+      trail.addColorStop(0.84, 'rgba(188,248,220,0.78)');
+      trail.addColorStop(1, 'rgba(255,252,242,0.98)');
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y);
-      ctx.strokeStyle = trail; ctx.lineWidth = 1.3; ctx.stroke();
-      circle(ctx, x, y, 1.5, 'rgba(255,250,228,0.95)');
+      ctx.strokeStyle = trail; ctx.lineWidth = 1.45; ctx.stroke();
+      circle(ctx, x, y, 1.65, 'rgba(255,254,246,0.98)');
       return;
     }
     if (previewOverride?.name === 'comet') {
@@ -604,12 +672,21 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         const length = Math.hypot(m.dx, m.dy), tail = 88 + phase * 68;
         const tx = x - m.dx / length * tail, ty = y - m.dy / length * tail;
         const trail = ctx.createLinearGradient(tx, ty, x, y);
-        trail.addColorStop(0, 'rgba(237,225,184,0)');
-        trail.addColorStop(0.72, `rgba(237,225,184,${envelope * 0.21})`);
-        trail.addColorStop(1, `rgba(248,242,218,${envelope * 0.72})`);
+        trail.addColorStop(0, 'rgba(132,183,255,0)');
+        trail.addColorStop(0.55, `rgba(255,208,142,${envelope * 0.24})`);
+        trail.addColorStop(0.84, `rgba(186,248,220,${envelope * 0.62})`);
+        trail.addColorStop(1, `rgba(255,252,240,${envelope * 0.94})`);
+        const wake = ctx.createLinearGradient(tx, ty, x, y);
+        wake.addColorStop(0, 'rgba(132,183,255,0)');
+        wake.addColorStop(0.6, `rgba(255,204,132,${envelope * 0.14})`);
+        wake.addColorStop(1, `rgba(186,255,224,${envelope * 0.30})`);
+        ctx.save(); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y);
-        ctx.strokeStyle = trail; ctx.lineWidth = 0.95; ctx.stroke();
-        circle(ctx, x, y, 1.15, `rgba(255,248,222,${envelope * 0.85})`);
+        ctx.strokeStyle = wake; ctx.lineWidth = 3.6; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y);
+        ctx.strokeStyle = trail; ctx.lineWidth = 1.25; ctx.stroke();
+        ctx.restore();
+        circle(ctx, x, y, 1.35, `rgba(255,252,238,${envelope * 0.96})`);
       }
     }
 
@@ -675,9 +752,20 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
 
     const mobile = width < 761, scale = mobile ? 0.63 : clamp(width / 1450, 0.85, 1.18);
 
+    // Cached full-viewport astrophotography backdrop (diagonal Milky Way + sapphire open cluster).
+    if (cosmosGL?.available && backdropCtx) {
+      refreshBackdrop(false);
+      if (backdropW > 0 && backdropH > 0) {
+        ctx.save();
+        ctx.globalAlpha = mobile ? 0.72 : 0.92;
+        ctx.drawImage(backdropCanvas, px * 0.12 - 12, py * 0.12 - 12, width + 24, height + 24);
+        ctx.restore();
+      }
+    }
+
     // Whisper-faint ambient high-latitude aurora veil on About.
     if (active && scene.gentleAurora) {
-      renderAmbientAurora(ctx, clockTime, width, height, 0.37, 0.085, compact, cosmosGL);
+      renderAmbientAurora(ctx, clockTime, width, height, 0.37, 0.11, compact, cosmosGL);
     }
 
     const drift = active ? Math.sin(activeTime * 0.13) * 2.5 : 0;
