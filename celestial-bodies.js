@@ -1,0 +1,532 @@
+// High-resolution procedural Canvas2D astronomical assets.
+// Used as animated overlay layers paired with WebGL shaders and as a full,
+// dignified visual fallback whenever WebGL is unavailable or context-lost.
+
+export const TAU = Math.PI * 2;
+
+export function seeded(initial) {
+  let seed = initial % 2147483647;
+  if (seed <= 0) seed += 2147483646;
+  return () => {
+    seed = seed * 16807 % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+
+export function circle(context, x, y, radius, fill) {
+  context.beginPath();
+  context.arc(x, y, radius, 0, TAU);
+  context.fillStyle = fill;
+  context.fill();
+}
+
+export function diffraction(ctx, x, y, radius, rays, color, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  for (let i = 0; i < rays * 2; i++) {
+    const angle = -Math.PI / 2 + i * Math.PI / rays;
+    const r = i % 2 ? radius * 0.055 : radius * (rays === 8 && i % 4 === 2 ? 0.56 : 1);
+    const px = Math.cos(angle) * r, py = Math.sin(angle) * r;
+    if (i) ctx.lineTo(px, py);
+    else ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = `rgba(${color},${alpha})`;
+  ctx.fill();
+  ctx.restore();
+}
+
+function sprite(size, paint) {
+  const image = document.createElement('canvas');
+  image.width = image.height = size * 2;
+  const context = image.getContext('2d');
+  if (!context) return null;
+  context.translate(size, size);
+  paint(context, size);
+  return image;
+}
+
+function sunSprite() {
+  return sprite(220, ctx => {
+    const halo = ctx.createRadialGradient(0, 0, 52, 0, 0, 198);
+    halo.addColorStop(0, 'rgba(255,212,118,.30)');
+    halo.addColorStop(0.18, 'rgba(241,164,54,.12)');
+    halo.addColorStop(0.5, 'rgba(214,132,34,.028)');
+    halo.addColorStop(1, 'rgba(214,132,34,0)');
+    circle(ctx, 0, 0, 200, halo);
+    ctx.lineWidth = 0.7;
+    for (const [angle, size] of [[0.18, 0.72], [2.16, 0.95], [4.84, 0.55], [3.62, 0.62]]) {
+      ctx.save(); ctx.rotate(angle); ctx.beginPath();
+      ctx.moveTo(64, -8); ctx.bezierCurveTo(68 + 26 * size, -22 * size, 78 + 20 * size, 14 * size, 65, 11);
+      ctx.strokeStyle = 'rgba(248,191,83,.15)'; ctx.stroke(); ctx.restore();
+    }
+    const surface = ctx.createRadialGradient(-24, -22, 4, 0, 0, 72);
+    surface.addColorStop(0, '#fff7cf');
+    surface.addColorStop(0.28, '#fce195');
+    surface.addColorStop(0.64, '#eeb84b');
+    surface.addColorStop(0.9, '#b87024');
+    surface.addColorStop(1, '#783b12');
+    circle(ctx, 0, 0, 68, surface);
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 67, 0, TAU); ctx.clip();
+    const random = seeded(914);
+    for (let i = 0; i < 1200; i++) {
+      const x = random() * 136 - 68, y = random() * 136 - 68;
+      circle(ctx, x, y, 0.35 + random() * 1.4, `rgba(${random() > 0.58 ? '255,244,194' : '110,58,11'},${0.04 + random() * 0.13})`);
+    }
+    for (const [sx, sy, sr] of [[-18, 12, 3.4], [22, -9, 2.2], [-4, -26, 2.8]]) {
+      circle(ctx, sx, sy, sr, 'rgba(92,42,10,.32)');
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, 68, 0, TAU); ctx.strokeStyle = 'rgba(255,214,132,.55)'; ctx.lineWidth = 0.85; ctx.stroke();
+  });
+}
+
+function galaxySprite(seed, layer = 'stars') {
+  const image = sprite(185, ctx => {
+    const random = seeded(seed + 946);
+    function armPath(arm, offset = 0, start = 10) {
+      ctx.beginPath();
+      for (let radius = start; radius <= 139; radius += 1.5) {
+        const angle = arm * TAU / 3 + radius * 0.034 + offset;
+        const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
+        radius === start ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+    }
+    ctx.lineCap = 'round';
+    if (layer === 'gas') {
+      const halo = ctx.createRadialGradient(0, 0, 12, 0, 0, 155);
+      halo.addColorStop(0, 'rgba(116,138,198,.12)');
+      halo.addColorStop(0.42, 'rgba(80,104,166,.042)');
+      halo.addColorStop(1, 'rgba(58,78,137,0)');
+      circle(ctx, 0, 0, 155, halo);
+      for (let arm = 0; arm < 3; arm++) for (const [width, alpha] of [[20, 0.025], [11, 0.048], [4.5, 0.075]]) {
+        armPath(arm); ctx.lineWidth = width; ctx.strokeStyle = `rgba(${arm === 1 ? '132,126,188' : '102,150,214'},${alpha})`; ctx.stroke();
+      }
+      for (let arm = 0; arm < 3; arm++) for (let index = 0; index < 16; index++) {
+        const radius = 22 + random() * 113, angle = arm * TAU / 3 + radius * 0.034 + (random() - 0.5) * 0.14;
+        const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius, size = 4 + random() * 8;
+        const cloud = ctx.createRadialGradient(x, y, 0, x, y, size);
+        cloud.addColorStop(0, `rgba(${index % 3 ? '108,160,222' : '178,128,176'},.10)`);
+        cloud.addColorStop(1, 'rgba(86,121,190,0)');
+        circle(ctx, x, y, size, cloud);
+      }
+      return;
+    }
+    if (layer === 'dust') {
+      for (let arm = 0; arm < 3; arm++) for (const [width, alpha] of [[4.2, 0.22], [1.6, 0.46]]) {
+        armPath(arm, 0.046, 24); ctx.lineWidth = width; ctx.strokeStyle = `rgba(1,3,9,${alpha})`; ctx.stroke();
+      }
+      return;
+    }
+    if (layer === 'core') {
+      const core = ctx.createRadialGradient(-1, -1, 0, 0, 0, 38);
+      core.addColorStop(0, 'rgba(255,244,218,.78)');
+      core.addColorStop(0.11, 'rgba(242,221,190,.42)');
+      core.addColorStop(0.36, 'rgba(220,193,174,.12)');
+      core.addColorStop(1, 'rgba(151,149,199,0)');
+      circle(ctx, 0, 0, 38, core);
+      return;
+    }
+    if (layer === 'clusters') {
+      for (let arm = 0; arm < 3; arm++) for (let index = 0; index < 19; index++) {
+        const radius = 28 + random() * 105, angle = arm * TAU / 3 + radius * 0.034 + (random() - 0.5) * 0.2;
+        const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius, size = 2.4 + random() * 4.2;
+        const cluster = ctx.createRadialGradient(x, y, 0, x, y, size);
+        cluster.addColorStop(0, `rgba(${index % 4 ? '156,201,255' : '226,158,198'},.22)`);
+        cluster.addColorStop(0.28, 'rgba(140,176,241,.09)');
+        cluster.addColorStop(1, 'rgba(112,155,230,0)');
+        circle(ctx, x, y, size, cluster);
+        circle(ctx, x, y, 0.3 + random() * 0.45, 'rgba(221,234,255,.62)');
+      }
+      return;
+    }
+    for (let arm = 0; arm < 3; arm++) for (let index = 0; index < 520; index++) {
+      const radius = 8 + Math.pow(random(), 0.74) * 127, angle = arm * TAU / 3 + radius * 0.034 + (random() - 0.5) * 0.32;
+      const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
+      circle(ctx, x, y, 0.25 + random() * 0.95, `rgba(${radius < 35 ? '245,219,174' : index % 7 ? '150,184,240' : '202,152,196'},${(0.14 + random() * 0.34) * (1 - radius / 175)})`);
+    }
+  });
+  if (image) image.dataset.celestialTexture = layer === 'stars' ? 'spiral-galaxy' : `galaxy-${layer}`;
+  return image;
+}
+
+function stellarHaloSprite(texture = 'stellar-bloom') {
+  const image = sprite(100, ctx => {
+    const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 96);
+    light.addColorStop(0, 'rgba(208,220,255,.18)');
+    light.addColorStop(0.14, 'rgba(164,178,236,.10)');
+    light.addColorStop(0.48, 'rgba(108,118,186,.024)');
+    light.addColorStop(1, 'rgba(108,118,186,0)');
+    circle(ctx, 0, 0, 96, light);
+  });
+  if (image) image.dataset.celestialTexture = texture;
+  return image;
+}
+
+function planetSprite(seed = 1643, layer = 'complete', variant = 'gas') {
+  return sprite(170, ctx => {
+    const random = seeded(seed);
+    if (layer !== 'foreground') {
+      const atmosphere = ctx.createRadialGradient(0, 0, 52, 0, 0, 74);
+      const glowRgb = variant === 'rocky' ? '186,144,104' : variant === 'icy' ? '146,196,232' : '152,193,223';
+      atmosphere.addColorStop(0, `rgba(${glowRgb},.12)`);
+      atmosphere.addColorStop(0.32, `rgba(${glowRgb},.038)`);
+      atmosphere.addColorStop(1, `rgba(${glowRgb},0)`);
+      circle(ctx, 0, 0, 74, atmosphere);
+    }
+    function rings(front) {
+      if (variant === 'rocky') return;
+      ctx.save(); ctx.rotate(-0.4);
+      const step = variant === 'icy' ? 1.8 : 1.25;
+      for (let radius = 74; radius <= 126; radius += step) {
+        if (radius > 99 && radius < 105) continue;
+        const alpha = (variant === 'icy' ? 0.08 : 0.12) + random() * (variant === 'icy' ? 0.09 : 0.17);
+        const rgb = variant === 'icy' ? '176,204,224' : (radius < 92 ? '178,185,190' : '204,188,154');
+        ctx.strokeStyle = `rgba(${rgb},${front ? alpha : alpha * 0.56})`;
+        ctx.lineWidth = radius > 111 ? 0.7 : 1;
+        ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * 0.25, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (layer === 'foreground') { rings(true); return; }
+    rings(false);
+    const surface = ctx.createRadialGradient(-25, -26, 0, 13, 14, 82);
+    if (variant === 'icy') {
+      surface.addColorStop(0, '#c6d6e4'); surface.addColorStop(0.3, '#89a3b8'); surface.addColorStop(0.6, '#405a72'); surface.addColorStop(0.84, '#182838'); surface.addColorStop(1, '#04080e');
+    } else if (variant === 'rocky') {
+      surface.addColorStop(0, '#b99d80'); surface.addColorStop(0.28, '#8a684e'); surface.addColorStop(0.6, '#4b372c'); surface.addColorStop(0.84, '#201816'); surface.addColorStop(1, '#070607');
+    } else {
+      surface.addColorStop(0, '#8ba0ad'); surface.addColorStop(0.25, '#536f81'); surface.addColorStop(0.55, '#293f51'); surface.addColorStop(0.8, '#132333'); surface.addColorStop(1, '#03070b');
+    }
+    circle(ctx, 0, 0, 59, surface);
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 59, 0, TAU); ctx.clip(); ctx.rotate(-0.18);
+    if (variant === 'gas') {
+      for (let row = -61; row < 64; row += 1.7) {
+        const phase = random() * TAU;
+        ctx.beginPath();
+        for (let x = -72; x <= 72; x += 4) {
+          const y = row + Math.sin(x * 0.045 + phase) * 1.5 + Math.cos(x * 0.11 + phase) * 0.5;
+          if (x === -72) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = `rgba(${random() > 0.64 ? '183,159,115' : random() > 0.5 ? '151,187,209' : '8,19,31'},${0.08 + random() * 0.16})`;
+        ctx.lineWidth = 0.8 + random() * 1.8; ctx.stroke();
+      }
+      ctx.save(); ctx.translate(20, 13); ctx.rotate(-0.12);
+      const storm = ctx.createRadialGradient(0, 0, 1, 0, 0, 9.5);
+      storm.addColorStop(0, 'rgba(182,152,104,.40)'); storm.addColorStop(0.5, 'rgba(108,121,133,.18)'); storm.addColorStop(1, 'rgba(108,121,133,0)');
+      ctx.scale(1, 0.42); circle(ctx, 0, 0, 10, storm); ctx.restore();
+    } else if (variant === 'icy') {
+      for (let crack = 0; crack < 26; crack++) {
+        ctx.beginPath();
+        const a = random() * TAU, x0 = Math.cos(a) * random() * 48, y0 = Math.sin(a) * random() * 48;
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(x0 + (random() - 0.5) * 44, y0 + (random() - 0.5) * 44, x0 + (random() - 0.5) * 76, y0 + (random() - 0.5) * 76);
+        ctx.strokeStyle = `rgba(${crack % 3 ? '210,228,242' : '128,112,104'},${0.08 + random() * 0.16})`;
+        ctx.lineWidth = 0.5 + random() * 0.9; ctx.stroke();
+      }
+    } else {
+      for (let c = 0; c < 48; c++) {
+        const cx = random() * 108 - 54, cy = random() * 108 - 54, cr = 1.5 + random() * 6.5;
+        circle(ctx, cx, cy, cr, `rgba(42,30,24,${0.12 + random() * 0.16})`);
+      }
+    }
+    if (layer !== 'surface') {
+      const night = ctx.createLinearGradient(-42, -20, 52, 12);
+      night.addColorStop(0, 'rgba(0,0,0,0)'); night.addColorStop(0.48, 'rgba(0,0,0,.08)');
+      night.addColorStop(0.76, 'rgba(0,0,0,.72)'); night.addColorStop(1, 'rgba(0,0,0,.96)');
+      ctx.fillStyle = night; ctx.fillRect(-65, -65, 130, 130);
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, 59, Math.PI * 0.8, Math.PI * 1.79);
+    ctx.lineWidth = 0.85; ctx.strokeStyle = variant === 'rocky' ? 'rgba(218,176,136,.36)' : 'rgba(171,205,228,.42)'; ctx.stroke();
+    if (layer !== 'surface') rings(true);
+  });
+}
+
+function planetCloudSprite(seed) {
+  const image = sprite(72, ctx => {
+    const random = seeded(seed + 984);
+    for (let row = -57; row <= 57; row += 4.5) {
+      const phase = random() * TAU;
+      ctx.beginPath();
+      for (let x = -95; x <= 95; x += 3) {
+        const y = row + Math.sin(x / 144 * TAU * 2 + phase) * 2.2 + Math.sin(x / 144 * TAU * 3 - phase) * 0.65;
+        x === -95 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(${random() > 0.5 ? '183,204,216' : '167,160,141'},${0.05 + random() * 0.1})`;
+      ctx.lineWidth = 1.5 + random() * 2.2; ctx.stroke();
+    }
+    for (const [x, y, r] of [[18, 12, 8], [-38, -25, 5], [55, 39, 7]]) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.39);
+      for (let arc = 0; arc < 3; arc++) {
+        ctx.beginPath(); ctx.ellipse(0, 0, r + arc * 2, r * 0.5 + arc * 0.8, 0.12, arc * 0.8, Math.PI * 1.7 + arc * 0.8);
+        ctx.strokeStyle = `rgba(207,189,155,${0.17 - arc * 0.04})`; ctx.lineWidth = 0.85; ctx.stroke();
+      }
+      ctx.restore();
+    }
+  });
+  if (image) image.dataset.celestialTexture = 'planet-clouds';
+  return image;
+}
+
+function planetShadowSprite() {
+  return sprite(72, ctx => {
+    ctx.beginPath(); ctx.arc(0, 0, 59, 0, TAU); ctx.clip();
+    const night = ctx.createLinearGradient(-42, -20, 52, 12);
+    night.addColorStop(0, 'rgba(0,0,0,0)'); night.addColorStop(0.48, 'rgba(0,0,0,.08)');
+    night.addColorStop(0.76, 'rgba(0,0,0,.72)'); night.addColorStop(1, 'rgba(0,0,0,.96)');
+    ctx.fillStyle = night; ctx.fillRect(-65, -65, 130, 130);
+  });
+}
+
+function accretionFlowSprite(seed, inner = 28, outer = 105, texture = 'accretion-flow') {
+  const image = sprite(128, ctx => {
+    const random = seeded(seed);
+    for (let index = 0; index < 44; index++) {
+      const radius = inner + random() * (outer - inner), angle = random() * TAU;
+      ctx.beginPath(); ctx.arc(0, 0, radius, angle, angle + 0.09 + random() * 0.25);
+      ctx.strokeStyle = `rgba(${index % 4 ? '222,191,141' : '194,217,230'},${0.1 + random() * 0.22})`;
+      ctx.lineWidth = 0.5 + random() * 0.9; ctx.stroke();
+    }
+  });
+  if (image) image.dataset.celestialTexture = texture;
+  return image;
+}
+
+function quasarSprite() {
+  return sprite(150, ctx => {
+    const halo = ctx.createRadialGradient(0, 0, 3, 0, 0, 68);
+    halo.addColorStop(0, 'rgba(223,207,170,.08)'); halo.addColorStop(1, 'rgba(223,207,170,0)');
+    circle(ctx, 0, 0, 68, halo);
+    ctx.save(); ctx.rotate(-0.42);
+    const jet = ctx.createLinearGradient(0, -112, 0, 102);
+    jet.addColorStop(0, 'rgba(182,216,238,0)');
+    jet.addColorStop(0.38, 'rgba(196,222,238,.11)');
+    jet.addColorStop(0.5, 'rgba(226,238,244,.22)');
+    jet.addColorStop(0.62, 'rgba(196,222,238,.09)');
+    jet.addColorStop(1, 'rgba(182,216,238,0)');
+    ctx.strokeStyle = jet; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(0, -112); ctx.lineTo(0, 102); ctx.stroke();
+    for (let radius = 19; radius < 64; radius += 1.7) {
+      const alpha = (1 - (radius - 19) / 45) * 0.21;
+      ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * 0.21, 0, 0, TAU);
+      ctx.strokeStyle = `rgba(222,185,119,${alpha})`; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    circle(ctx, 0, 0, 12, '#000');
+    ctx.beginPath(); ctx.arc(0, 0, 13, Math.PI * 0.9, Math.PI * 2.05);
+    ctx.strokeStyle = 'rgba(228,216,181,.52)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 2, 26, 5, 0, 0, Math.PI);
+    ctx.strokeStyle = 'rgba(235,206,149,.44)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function nebulaSprite(seed, layer = 0) {
+  const image = sprite(240, ctx => {
+    const random = seeded(seed + layer * 1193);
+    const colors = ['98,136,166', '128,166,182', '76,108,148'];
+    for (let index = 0; index < (layer === 1 ? 38 : 58); index++) {
+      const progress = index / 57, angle = progress * 4.5 + layer * 0.9;
+      const x = (progress - 0.5) * 305 + Math.sin(angle * 2) * 29;
+      const y = Math.sin(angle) * 59 + Math.cos(progress * 10) * 20;
+      const radius = layer === 1 ? 17 + random() * 28 : 31 + random() * 61;
+      const gradient = ctx.createRadialGradient(x, y, radius * 0.03, x, y, radius);
+      const color = colors[(Math.floor(progress * 5) + layer) % colors.length];
+      gradient.addColorStop(0, `rgba(${color},${layer === 1 ? 0.045 + random() * 0.065 : 0.04 + random() * 0.065})`);
+      gradient.addColorStop(0.42, `rgba(${color},${layer === 1 ? 0.023 : 0.018})`);
+      gradient.addColorStop(1, `rgba(${color},0)`);
+      circle(ctx, x, y, radius, gradient);
+    }
+    for (let strand = 0; strand < 18; strand++) {
+      ctx.beginPath();
+      const start = -178 + random() * 24, phase = random() * TAU;
+      for (let x = start; x < 175; x += 4) {
+        const y = Math.sin(x * 0.018 + layer * 0.9) * 57 + Math.sin(x * 0.055 + phase) * 7 + strand * 2.3 - 19;
+        x === start ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(${colors[(strand + layer) % 3]},${0.036 + random() * 0.048})`;
+      ctx.lineWidth = 0.5 + random() * 1.25; ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'destination-out';
+    for (let index = 0; index < 5; index++) {
+      ctx.beginPath(); ctx.moveTo(-205, -45 + index * 21);
+      ctx.bezierCurveTo(-60, 91 - index * 23, 40, -75 + index * 24, 209, 17 + index * 15);
+      ctx.strokeStyle = 'rgba(0,0,0,.38)'; ctx.lineWidth = 3 + index * 3; ctx.stroke();
+    }
+  });
+  if (image) image.dataset.celestialTexture = layer === 1 ? 'nebula-filaments' : 'nebula-cloud';
+  return image;
+}
+
+function blackHoleSprite() {
+  return sprite(170, ctx => {
+    const glow = ctx.createRadialGradient(0, 0, 12, 0, 0, 124);
+    glow.addColorStop(0, 'rgba(240,191,112,.06)');
+    glow.addColorStop(0.28, 'rgba(217,148,61,.035)');
+    glow.addColorStop(1, 'rgba(217,148,61,0)');
+    circle(ctx, 0, 0, 124, glow);
+    ctx.save(); ctx.rotate(-0.29);
+    const random = seeded(602);
+    for (let radius = 32; radius < 110; radius += 1.2) {
+      ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * 0.21, 0, 0, TAU);
+      ctx.lineWidth = 0.65 + random() * 0.7;
+      ctx.strokeStyle = `rgba(226,${156 + Math.round(random() * 48)},${88 + Math.round(random() * 34)},${(1 - (radius - 32) / 86) * (0.12 + random() * 0.15)})`;
+      ctx.stroke();
+    }
+    circle(ctx, 0, 0, 23, '#000');
+    for (let index = 0; index < 3; index++) {
+      ctx.beginPath(); ctx.ellipse(0, -1, 24 + index * 1.4, 29 + index * 0.9, 0, Math.PI * 0.9, TAU + 0.2);
+      ctx.strokeStyle = `rgba(255,223,164,${0.54 - index * 0.15})`;
+      ctx.lineWidth = index === 0 ? 1.15 : 0.7; ctx.stroke();
+    }
+    const streak = ctx.createLinearGradient(-112, 0, 112, 0);
+    streak.addColorStop(0, 'rgba(242,201,142,0)');
+    streak.addColorStop(0.36, 'rgba(242,201,142,.24)');
+    streak.addColorStop(0.5, 'rgba(255,239,196,.48)');
+    streak.addColorStop(0.7, 'rgba(242,201,142,.16)');
+    streak.addColorStop(1, 'rgba(242,201,142,0)');
+    ctx.beginPath(); ctx.ellipse(0, 8, 108, 14, 0, 0, Math.PI);
+    ctx.strokeStyle = streak; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function supernovaSprite() {
+  return sprite(170, ctx => {
+    const random = seeded(8116);
+    for (let index = 0; index < 110; index++) {
+      const angle = index / 110 * TAU, radius = 34 + random() * 38;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * radius * 0.65, Math.sin(angle) * radius * 0.6);
+      ctx.quadraticCurveTo(
+        Math.cos(angle + 0.12) * radius, Math.sin(angle + 0.12) * radius * 0.9,
+        Math.cos(angle + 0.2) * (radius + 14), Math.sin(angle + 0.2) * (radius + 14) * 0.85
+      );
+      const col = index % 3 === 0 ? '138,184,218' : index % 3 === 1 ? '210,152,98' : '168,148,196';
+      ctx.strokeStyle = `rgba(${col},${0.045 + random() * 0.13})`;
+      ctx.lineWidth = 0.4 + random() * 0.8; ctx.stroke();
+    }
+    const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 100);
+    halo.addColorStop(0, 'rgba(252,235,190,.24)');
+    halo.addColorStop(0.09, 'rgba(244,205,133,.08)');
+    halo.addColorStop(0.4, 'rgba(176,148,196,.018)');
+    halo.addColorStop(1, 'rgba(176,148,196,0)');
+    circle(ctx, 0, 0, 100, halo);
+    diffraction(ctx, 0, 0, 42, 4, '255,241,204', 0.34);
+    diffraction(ctx, 0, 0, 16, 8, '255,246,222', 0.44);
+    circle(ctx, 0, 0, 2.5, '#eae3c8');
+    circle(ctx, -0.3, -0.3, 0.95, '#fff8e3');
+  });
+}
+
+function shipSprite() {
+  return sprite(65, ctx => {
+    ctx.save(); ctx.rotate(-0.28);
+    const wake = ctx.createLinearGradient(-38, 0, -14, 0);
+    wake.addColorStop(0, 'rgba(137,193,233,0)');
+    wake.addColorStop(0.8, 'rgba(137,193,233,.15)');
+    wake.addColorStop(1, 'rgba(208,233,248,.52)');
+    ctx.fillStyle = wake;
+    for (const y of [-5, 5]) {
+      ctx.beginPath(); ctx.moveTo(-38, y); ctx.lineTo(-14, y - 1.5); ctx.lineTo(-14, y + 1.5); ctx.closePath(); ctx.fill();
+    }
+    const hull = ctx.createLinearGradient(0, -12, 0, 13);
+    hull.addColorStop(0, '#a6aeb5'); hull.addColorStop(0.4, '#505c65'); hull.addColorStop(0.55, '#202b33'); hull.addColorStop(1, '#0b1116');
+    ctx.beginPath();
+    for (const [index, [x, y]] of [[28, 0], [2, -6], [-10, -18], [-16, -16], [-11, -4], [-23, -3], [-23, 3], [-11, 4], [-16, 16], [-10, 18], [2, 6]].entries()) {
+      index ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.fillStyle = hull; ctx.fill();
+    ctx.strokeStyle = 'rgba(192,208,218,.32)'; ctx.lineWidth = 0.6; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(21, 0); ctx.lineTo(-10, 0); ctx.moveTo(-5, -5); ctx.lineTo(-12, -14); ctx.moveTo(-5, 5); ctx.lineTo(-12, 14);
+    ctx.strokeStyle = 'rgba(207,217,223,.25)'; ctx.lineWidth = 0.55; ctx.stroke();
+    circle(ctx, 6, -1, 0.9, '#a2c3d9'); circle(ctx, -9, -16, 0.55, '#e9cfa0'); circle(ctx, -9, 16, 0.55, '#e9cfa0');
+    ctx.restore();
+  });
+}
+
+function astronautSprite() {
+  return sprite(38, ctx => {
+    const suit = ctx.createLinearGradient(-8, -13, 8, 15);
+    suit.addColorStop(0, '#8295a0'); suit.addColorStop(0.36, '#47535d'); suit.addColorStop(1, '#0d141c');
+    ctx.fillStyle = suit; ctx.fillRect(-6, -2, 12, 13); ctx.fillRect(-9, 1, 3, 9);
+    circle(ctx, 0, -8, 7, suit);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(1, -8, 4.8, 3.7, -0.15, 0, TAU); ctx.fillStyle = '#14242c'; ctx.fill(); ctx.restore();
+    ctx.strokeStyle = '#455561'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-4, 10); ctx.lineTo(-7, 19); ctx.moveTo(4, 10); ctx.lineTo(8, 17);
+    ctx.moveTo(-6, 1); ctx.lineTo(-13, 7); ctx.moveTo(6, 1); ctx.lineTo(13, -4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-9, 3); ctx.bezierCurveTo(-29, 4, -25, 21, -35, 15);
+    ctx.strokeStyle = 'rgba(118,140,157,.36)'; ctx.lineWidth = 0.55; ctx.stroke();
+    circle(ctx, -2, -9, 1, 'rgba(192,216,226,.38)');
+  });
+}
+
+function asteroidSprite(seed) {
+  return sprite(28, ctx => {
+    const random = seeded(seed);
+    const count = 11;
+    const vertices = Array.from({ length: count }, (_, index) => {
+      const angle = index * TAU / count;
+      const radius = 8 + random() * 5.2;
+      return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius * (0.78 + random() * 0.28) };
+    });
+    const material = ctx.createLinearGradient(-11, -11, 12, 12);
+    material.addColorStop(0, '#857d6a');
+    material.addColorStop(0.36, '#3e3d34');
+    material.addColorStop(1, '#0b0d0b');
+    ctx.beginPath();
+    vertices.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+    ctx.closePath();
+    ctx.fillStyle = material;
+    ctx.fill();
+    ctx.save(); ctx.clip();
+    for (let i = 0; i < 11; i++) circle(ctx, random() * 22 - 11, random() * 22 - 11, 0.9 + random() * 2.1, 'rgba(0,0,0,.24)');
+    ctx.beginPath(); ctx.moveTo(-7, -6); ctx.lineTo(2, -1); ctx.lineTo(-4, 6);
+    ctx.strokeStyle = 'rgba(165,156,130,.14)'; ctx.lineWidth = 0.7; ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(vertices[5].x, vertices[5].y);
+    for (let i = 6; i < 9; i++) ctx.lineTo(vertices[i].x, vertices[i].y);
+    ctx.strokeStyle = 'rgba(206,196,162,.25)'; ctx.lineWidth = 0.75; ctx.stroke();
+  });
+}
+
+export function createCelestialSprites(seed, lunarImage = null) {
+  const images = {
+    sun: sunSprite(),
+    moon: lunarImage,
+    planet: planetSprite(seed, 'surface', 'gas'),
+    planetForeground: planetSprite(seed, 'foreground', 'gas'),
+    icyPlanet: planetSprite(seed + 41, 'complete', 'icy'),
+    rockyPlanet: planetSprite(seed + 83, 'complete', 'rocky'),
+    planetClouds: planetCloudSprite(seed),
+    planetShadow: planetShadowSprite(),
+    planetRingFlow: accretionFlowSprite(seed + 136, 76, 124, 'planet-ring-flow'),
+    accretionFlow: accretionFlowSprite(seed + 371),
+    quasar: quasarSprite(),
+    blackHole: blackHoleSprite(),
+    nebula: nebulaSprite(seed),
+    nebulaFilaments: nebulaSprite(seed, 1),
+    supernova: supernovaSprite(),
+    galaxy: galaxySprite(seed),
+    bloom: stellarHaloSprite(),
+    cometGlow: stellarHaloSprite('comet-nucleus'),
+    novaGlow: stellarHaloSprite('distant-supernova'),
+    ship: shipSprite(),
+    astronaut: astronautSprite(),
+    asteroids: [191, 422, 751, 1033, 1487].map(asteroidSprite),
+  };
+  for (const layer of ['gas', 'dust', 'clusters', 'core']) {
+    images[`galaxy${layer[0].toUpperCase()}${layer.slice(1)}`] = galaxySprite(seed, layer);
+  }
+  for (const [kind, name] of Object.entries({
+    moon: 'moon-surface',
+    nebula: 'nebula-cloud',
+    supernova: 'stellar-remnant',
+    astronaut: 'drifting-astronaut',
+    ship: 'distant-spacecraft',
+  })) {
+    if (images[kind]) images[kind].dataset.celestialTexture = name;
+  }
+  return images;
+}

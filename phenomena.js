@@ -1,79 +1,377 @@
-// Independent waiting times in active seconds. Only one extended event at a
-// time, so the surrounding sky has quiet intervals between appearances.
+// Independent rare celestial event scheduler & renderer.
+// Only one extended event appears at a time, separated by calm, dark sky intervals.
+
 const timings = {
-  shower:[38,105,9], aurora:[64,190,26], eclipse:[165,440,41], alignment:[340,780,52],
+  shower: [38, 105, 9],
+  aurora: [64, 190, 26],
+  eclipse: [165, 440, 41],
+  alignment: [340, 780, 52],
 };
-const tau=Math.PI*2;
-function orb(c,x,y,r,color) {
-  c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill();
+
+// Full 10-phenomenon catalog for the living universe engine.
+export const PHENOMENA_SPEC = {
+  'shooting-star':   { frequency: 'common',      minWait: 10,  maxWait: 26,  duration: 1.4 },
+  comet:             { frequency: 'occasional',  minWait: 42,  maxWait: 120, duration: 10 },
+  shower:            { frequency: 'occasional',  minWait: 55,  maxWait: 135, duration: 11 },
+  transit:           { frequency: 'uncommon',    minWait: 95,  maxWait: 210, duration: 22 },
+  aurora:            { frequency: 'uncommon',    minWait: 85,  maxWait: 220, duration: 28 },
+  eclipse:           { frequency: 'rare',        minWait: 175, maxWait: 420, duration: 40 },
+  alignment:         { frequency: 'rare',        minWait: 300, maxWait: 680, duration: 50 },
+  pulsar:            { frequency: 'very-rare',   minWait: 380, maxWait: 820, duration: 24 },
+  supernova:         { frequency: 'very-rare',   minWait: 220, maxWait: 540, duration: 16 },
+  'black-hole-lens': { frequency: 'exceptional', minWait: 620, maxWait: 1280, duration: 30 },
+};
+
+const EXTENDED_KEYS = ['shower', 'transit', 'aurora', 'eclipse', 'alignment', 'pulsar', 'black-hole-lens'];
+const TAU = Math.PI * 2;
+
+function orb(c, x, y, r, color) {
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.fillStyle = color;
+  c.fill();
 }
-function halo(c,x,y,r,rgb) {
-  const g=c.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,'rgba('+rgb+',.9)');g.addColorStop(.3,'rgba('+rgb+',.28)');g.addColorStop(1,'rgba('+rgb+',0)');
-  orb(c,x,y,r,g);
+
+function halo(c, x, y, r, rgb, peak = 0.85) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(${rgb},${peak})`);
+  g.addColorStop(0.28, `rgba(${rgb},${peak * 0.30})`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  orb(c, x, y, r, g);
 }
-export function renderPassage(c,kind,p,w,h,seed,compact) {
-  const unit=Math.min(w,h), x=w*(.16+.68*seed),y=h*(.15+.15*seed);
-  if(kind==='shower'){
-    for(let i=0;i<(compact?7:14);i++){
-      const t=(p-i*(compact?.135:.065))*9;
-      if(t<0||t>1)continue;
-      const a=w*((seed+i*.381)%1+.06-.24*t),b=h*(.02+((i*.617)%1)*.42+.22*t);
-      const tail=c.createLinearGradient(a,b,a+unit*.13,b-unit*.11);
-      tail.addColorStop(0,'rgba(255,238,213,'+Math.sin(Math.PI*t)+')');
-      tail.addColorStop(1,'rgba(132,183,255,0)');
-      c.strokeStyle=tail;c.lineWidth=1.15;c.beginPath();c.moveTo(a,b);c.lineTo(a+unit*.13,b-unit*.11);c.stroke();
+
+function spikes(c, x, y, radius, rays, rgb, alpha) {
+  c.save();
+  c.translate(x, y);
+  c.beginPath();
+  for (let i = 0; i < rays * 2; i++) {
+    const angle = -Math.PI / 2 + i * Math.PI / rays;
+    const r = i % 2 ? radius * 0.05 : radius * (rays === 8 && i % 4 === 2 ? 0.55 : 1);
+    const px = Math.cos(angle) * r, py = Math.sin(angle) * r;
+    if (i) c.lineTo(px, py); else c.moveTo(px, py);
+  }
+  c.closePath();
+  c.fillStyle = `rgba(${rgb},${alpha})`;
+  c.fill();
+  c.restore();
+}
+
+function renderAuroraFallback(c, p, w, h, seed) {
+  c.save();
+  c.globalCompositeOperation = 'screen';
+  const ribbons = [
+    { base: 0.31, rgb: ['82,216,184', '66,138,214'], alpha: 0.32, freq: 6.2 },
+    { base: 0.37, rgb: ['74,186,204', '106,118,212'], alpha: 0.25, freq: 7.4 },
+    { base: 0.26, rgb: ['92,204,174', '132,96,192'], alpha: 0.20, freq: 4.8 },
+  ];
+  for (let i = 0; i < ribbons.length; i++) {
+    const rb = ribbons[i];
+    const base = h * rb.base;
+    const glow = c.createLinearGradient(0, base - h * 0.22, 0, base + h * 0.14);
+    glow.addColorStop(0, `rgba(${rb.rgb[1]},0)`);
+    glow.addColorStop(0.55, `rgba(${rb.rgb[1]},${rb.alpha * 0.45})`);
+    glow.addColorStop(0.84, `rgba(${rb.rgb[0]},${rb.alpha})`);
+    glow.addColorStop(1, `rgba(${rb.rgb[0]},0)`);
+    c.fillStyle = glow;
+    c.beginPath();
+    c.moveTo(0, 0);
+    for (let n = 0; n <= 90; n++) {
+      const t = n / 90;
+      const wave = 0.042 * Math.sin(seed * 6 + rb.freq * t + 5 * p + i * 0.5)
+                 + 0.025 * Math.sin(15 * t - 6.5 * p + i)
+                 + 0.014 * Math.sin(29 * t + p * 8.5);
+      c.lineTo(t * w, base + h * wave);
     }
-  } else if(kind==='aurora'){
-    c.globalCompositeOperation='screen';
-    for(let i=0;i<3;i++){
-      const base=h*(.33+.045*i);
-      const glow=c.createLinearGradient(0,base-h*.23,0,base+h*.12);
-      const ink=['103,231,204','100,144,255','162,108,226'][i];
-      glow.addColorStop(0,'rgba('+ink+',0)');glow.addColorStop(.78,'rgba('+ink+',.35)');glow.addColorStop(1,'rgba('+ink+',0)');
-      c.fillStyle=glow;c.beginPath();c.moveTo(0,0);
-      for(let n=0;n<=100;n++){
-        const t=n*.01;
-        c.lineTo(t*w,base+h*(.044*Math.sin(seed+7*t+5*p+i*.25)+.029*Math.sin(16*t-7*p)+.017*Math.sin(31*t+p*9)));
+    c.lineTo(w, 0);
+    c.closePath();
+    c.fill();
+  }
+  c.restore();
+}
+
+export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
+  const unit = Math.min(w, h);
+  const x = w * (0.16 + 0.68 * seed);
+  const y = h * (0.14 + 0.16 * seed);
+
+  if (kind === 'shower') {
+    const count = compact ? 8 : 16;
+    for (let i = 0; i < count; i++) {
+      const stagger = compact ? 0.12 : 0.058;
+      const t = (p - i * stagger) * 7.5;
+      if (t < 0 || t > 1) continue;
+      const speedScale = 0.8 + ((i * 37) % 10) * 0.045;
+      const a = w * ((seed + i * 0.381) % 1 + 0.08 - 0.25 * t * speedScale);
+      const b = h * (0.02 + ((i * 0.617) % 1) * 0.44 + 0.24 * t * speedScale);
+      const tailLen = unit * (0.11 + ((i * 19) % 7) * 0.012);
+      const alpha = Math.sin(Math.PI * t);
+      const tail = c.createLinearGradient(a, b, a + tailLen, b - tailLen * 0.82);
+      tail.addColorStop(0, `rgba(255,244,224,${alpha * 0.92})`);
+      tail.addColorStop(0.25, `rgba(196,220,255,${alpha * 0.48})`);
+      tail.addColorStop(1, 'rgba(132,183,255,0)');
+      c.strokeStyle = tail;
+      c.lineWidth = i % 3 === 0 ? 1.45 : 1.0;
+      c.beginPath();
+      c.moveTo(a, b);
+      c.lineTo(a + tailLen, b - tailLen * 0.82);
+      c.stroke();
+      orb(c, a, b, i % 3 === 0 ? 1.35 : 0.95, `rgba(255,250,236,${alpha * 0.9})`);
+    }
+    return;
+  }
+
+  if (kind === 'aurora') {
+    const gl = extras?.cosmosGL;
+    if (gl?.available) {
+      const dw = w;
+      const dh = Math.min(h * 0.56, 520);
+      const ok = gl.renderTo(c, 'aurora', 0, 0, dw, dh, {
+        uTime: extras.time ?? p * 28,
+        uSeed: seed,
+        uAlpha: Math.min(1, c.globalAlpha * 2.4),
+        uProgress: p,
+      }, { maxDim: compact ? 480 : 720, dprCap: compact ? 0.8 : 1.0 });
+      if (ok) return;
+    }
+    renderAuroraFallback(c, p, w, h, seed);
+    return;
+  }
+
+  if (kind === 'eclipse') {
+    const r = unit * 0.048;
+    const isLunar = seed > 0.58;
+    if (isLunar) {
+      // Copper-crimson blood-moon umbral eclipse.
+      const moonHalo = c.createRadialGradient(x, y, r * 0.6, x, y, r * 3.8);
+      moonHalo.addColorStop(0, 'rgba(194,96,62,.28)');
+      moonHalo.addColorStop(0.45, 'rgba(132,68,54,.08)');
+      moonHalo.addColorStop(1, 'rgba(92,48,40,0)');
+      orb(c, x, y, r * 3.8, moonHalo);
+      const surf = c.createRadialGradient(x - r * 0.35, y - r * 0.3, r * 0.1, x, y, r * 1.05);
+      surf.addColorStop(0, '#c87e5a');
+      surf.addColorStop(0.55, '#86422d');
+      surf.addColorStop(1, '#31140f');
+      orb(c, x, y, r, surf);
+      // Earth's drifting penumbra/umbra shadow.
+      const sx = x + r * (p - 0.5) * 3.6;
+      const umbra = c.createRadialGradient(sx, y, r * 0.4, sx, y, r * 1.35);
+      umbra.addColorStop(0, 'rgba(12,6,6,.82)');
+      umbra.addColorStop(0.7, 'rgba(42,16,12,.58)');
+      umbra.addColorStop(1, 'rgba(42,16,12,0)');
+      orb(c, sx, y, r * 1.35, umbra);
+    } else {
+      // Solar eclipse with soft organic corona streamers & diamond-ring flash at totality edge.
+      halo(c, x, y, r * 5.6, '248,206,154', 0.56);
+      halo(c, x, y, r * 2.35, '255,236,204', 0.46);
+      for (let s = 0; s < 14; s++) {
+        const ang = s * TAU / 14 + seed * 3.1;
+        const reach = r * (2.2 + ((s * 37) % 10) * 0.24);
+        c.save(); c.translate(x, y); c.rotate(ang);
+        const st = c.createRadialGradient(r * 0.8, 0, r * 0.05, reach * 0.45, 0, reach * 0.62);
+        st.addColorStop(0, 'rgba(255,238,206,.24)');
+        st.addColorStop(0.45, 'rgba(255,222,174,.08)');
+        st.addColorStop(1, 'rgba(255,212,158,0)');
+        c.scale(1, 0.24 + ((s * 19) % 5) * 0.04);
+        orb(c, reach * 0.42, 0, reach * 0.62, st);
+        c.restore();
       }
-      c.lineTo(w,0);c.closePath();c.fill();
+      orb(c, x, y, r, '#fff2d2');
+      // Pure opaque lunar silhouette occludes the solar disc cleanly.
+      const prevAlpha = c.globalAlpha;
+      c.globalAlpha = 1;
+      const ox = x + r * (p - 0.5) * 4.8;
+      orb(c, ox, y + r * 0.06, r * 1.03, '#010205');
+      c.globalAlpha = prevAlpha;
+      // Diamond-ring glint on ingress/egress of totality.
+      const edge = Math.abs(Math.abs(p - 0.5) - 0.14);
+      if (edge < 0.09) {
+        const glint = (1 - edge / 0.09) * 0.9;
+        const gx = x + (p < 0.5 ? r : -r) * 0.95;
+        halo(c, gx, y - r * 0.18, r * 0.58, '255,248,224', glint);
+        spikes(c, gx, y - r * 0.18, r * 0.95, 4, '255,248,228', glint * 0.68);
+      }
     }
-  } else if(kind==='eclipse'){
-    const r=unit*.046;
-    halo(c,x,y,r*4.8,'255,196,128');orb(c,x,y,r,'#ffebc1');
-    orb(c,x+r*(p-.5)*6,y+r*.09,r*1.04,'#040916');
-    if (Math.abs(p-.5)<.17) halo(c,x,y-r,r*.42,'255,243,207');
-  } else {
-    for(let i=-2;i<=2;i++){
-      const u=w*(.5+i*.145), v=h*(.29-i*.048+.12*Math.sin(i*2+seed)*Math.cos(Math.PI*p));
-      const radius=unit*[.011,.023,.035,.015,.009][i+2];
-      halo(c,u,v,radius*1.8,'157,188,255');
-      const g=c.createRadialGradient(u-radius*.69,v-radius*.68,0,u,v,radius*1.27);
-      g.addColorStop(0,i===1?'#ffd1a6':'#b5dcff');g.addColorStop(.35,'#475e8d');g.addColorStop(.76,'#040a19');
-      orb(c,u,v,radius,g);
+    return;
+  }
+
+  if (kind === 'alignment') {
+    const worlds = [
+      { r: 0.011, lit: '#d2dee8', mid: '#6e8196', dark: '#0c121a', ring: false },
+      { r: 0.021, lit: '#e2b892', mid: '#8e6244', dark: '#140c08', ring: false },
+      { r: 0.036, lit: '#c9d7e0', mid: '#5f798c', dark: '#091119', ring: true },
+      { r: 0.019, lit: '#b5d6f5', mid: '#486c96', dark: '#070f1d', ring: false },
+      { r: 0.010, lit: '#cfd5dc', mid: '#6b727a', dark: '#0c0e12', ring: false },
+    ];
+    for (let i = -2; i <= 2; i++) {
+      const spec = worlds[i + 2];
+      const u = w * (0.5 + i * 0.145);
+      const v = h * (0.29 - i * 0.048 + 0.07 * Math.sin(i * 1.9 + seed) * Math.cos(Math.PI * p));
+      const radius = unit * spec.r;
+      halo(c, u, v, radius * 2.1, '162,192,232', 0.25);
+      if (spec.ring) {
+        c.save(); c.translate(u, v); c.rotate(-0.34);
+        c.beginPath(); c.ellipse(0, 0, radius * 2.1, radius * 0.44, 0, Math.PI, TAU);
+        c.strokeStyle = 'rgba(202,192,168,.42)'; c.lineWidth = Math.max(1.2, radius * 0.18); c.stroke();
+        c.restore();
+      }
+      const g = c.createRadialGradient(u - radius * 0.65, v - radius * 0.62, 0, u, v, radius * 1.24);
+      g.addColorStop(0, spec.lit); g.addColorStop(0.42, spec.mid); g.addColorStop(0.84, spec.dark);
+      orb(c, u, v, radius, g);
+      if (spec.ring) {
+        c.save(); c.translate(u, v); c.rotate(-0.34);
+        c.beginPath(); c.ellipse(0, 0, radius * 2.1, radius * 0.44, 0, 0, Math.PI);
+        c.strokeStyle = 'rgba(216,204,180,.55)'; c.lineWidth = Math.max(1.2, radius * 0.18); c.stroke();
+        c.restore();
+      }
     }
+    return;
+  }
+
+  if (kind === 'transit') {
+    const hostR = unit * 0.044;
+    const host = c.createRadialGradient(x - hostR * 0.22, y - hostR * 0.22, hostR * 0.08, x, y, hostR);
+    host.addColorStop(0, '#fff4cf');
+    host.addColorStop(0.5, '#e8bc72');
+    host.addColorStop(1, '#9d6224');
+    halo(c, x, y, hostR * 3.2, '248,196,120', 0.38);
+    orb(c, x, y, hostR, host);
+    const transitR = hostR * 0.21;
+    const tx = x + (p - 0.5) * hostR * 3.8;
+    const ty = y + Math.sin(p * Math.PI) * hostR * 0.12 - hostR * 0.08;
+    orb(c, tx, ty, transitR, '#02040a');
+    // Subtle backlit atmospheric ring if silhouetted inside the star.
+    if (Math.hypot(tx - x, ty - y) < hostR * 1.05) {
+      c.beginPath(); c.arc(tx, ty, transitR + 0.6, 0, TAU);
+      c.strokeStyle = 'rgba(255,214,158,.55)'; c.lineWidth = 0.85; c.stroke();
+    }
+    return;
+  }
+
+  if (kind === 'pulsar') {
+    const px = w * (0.22 + 0.56 * seed);
+    const py = h * (0.20 + 0.34 * seed);
+    const spin = (extras?.time ?? p * 24) * 3.2;
+    const tilt = Math.sin(spin * 0.35) * 0.22 - 0.48;
+    const pulse = 0.55 + 0.45 * Math.pow(Math.max(0, Math.cos(spin)), 4);
+    const beamLen = unit * (compact ? 0.30 : 0.44);
+    c.save(); c.translate(px, py); c.rotate(tilt);
+    for (const dir of [-1, 1]) {
+      // Soft multi-layer relativistic synchrotron jets with feathered edges.
+      for (const [spread, alphaScale, rgb] of [[0.048, 0.16, '106,168,242'], [0.022, 0.34, '156,212,255'], [0.008, 0.72, '220,242,255']]) {
+        const len = beamLen * (spread < 0.01 ? 0.86 : 1.0);
+        c.save();
+        c.scale(1, spread * unit / 40);
+        const bg = c.createRadialGradient(len * 0.18 * dir, 0, 2, len * 0.32 * dir, 0, len * 0.72);
+        bg.addColorStop(0, `rgba(${rgb},${alphaScale * pulse})`);
+        bg.addColorStop(0.55, `rgba(${rgb},${alphaScale * pulse * 0.28})`);
+        bg.addColorStop(1, `rgba(${rgb},0)`);
+        orb(c, len * 0.32 * dir, 0, len * 0.72, bg);
+        c.restore();
+      }
+    }
+    // Delicate synchrotron nebula shell.
+    const shell = c.createRadialGradient(0, 0, unit * 0.02, 0, 0, unit * 0.09);
+    shell.addColorStop(0, 'rgba(196,226,255,.18)');
+    shell.addColorStop(0.6, 'rgba(124,168,226,.06)');
+    shell.addColorStop(1, 'rgba(124,168,226,0)');
+    orb(c, 0, 0, unit * 0.09, shell);
+    spikes(c, 0, 0, unit * (0.04 + pulse * 0.03), 4, '220,238,255', 0.72);
+    orb(c, 0, 0, 2.6, '#f2f7ff');
+    c.restore();
+    return;
+  }
+
+  if (kind === 'black-hole-lens') {
+    const gl = extras?.cosmosGL;
+    const size = Math.min(unit * 0.42, compact ? 220 : 320);
+    const lx = w * (0.25 + 0.50 * seed);
+    const ly = h * (0.28 + 0.28 * seed);
+    if (gl?.available) {
+      const ok = gl.renderTo(c, 'blackHole', lx - size / 2, ly - size / 2, size, size, {
+        uTime: extras?.time ?? p * 30,
+        uSeed: seed,
+        uAlpha: Math.min(1, c.globalAlpha * 1.45),
+        uTilt: 0.24,
+        uRoll: -0.26,
+      }, { maxDim: compact ? 220 : 300, dprCap: 1.0 });
+      if (ok) return;
+    }
+    // Canvas2D fallback Einstein ring + shadow.
+    const r = size * 0.16;
+    halo(c, lx, ly, r * 3.6, '232,174,104', 0.4);
+    c.save(); c.translate(lx, ly); c.rotate(-0.26);
+    c.beginPath(); c.ellipse(0, 0, r * 2.8, r * 0.52, 0, 0, TAU);
+    c.strokeStyle = 'rgba(246,196,124,.52)'; c.lineWidth = r * 0.24; c.stroke();
+    orb(c, 0, 0, r, '#000');
+    c.beginPath(); c.arc(0, 0, r * 1.09, 0, TAU);
+    c.strokeStyle = 'rgba(255,232,188,.68)'; c.lineWidth = 1.4; c.stroke();
+    c.restore();
   }
 }
+
 export function createPassages(random) {
   let current;
-  const next={};
-  function schedule(name,time) {
-    const [min,max]=timings[name];
-    next[name]=time+min+random()*(max-min);
+  const next = {};
+  function schedule(name, time) {
+    const [min, max] = timings[name];
+    next[name] = time + min + random() * (max - min);
   }
-  for(const name of Object.keys(timings))schedule(name,0);
-  return (ctx,time,width,height,compact,exploring)=>{
-    if(!current){
-      const name=Object.keys(next).find(key=>time>=next[key]);
-      if(!name)return '';
-      current={name,start:time,duration:timings[name][2]*(.84+.32*random()),seed:random()};
+  for (const name of Object.keys(timings)) schedule(name, 0);
+  return (ctx, time, width, height, compact, exploring, extras = null) => {
+    if (!current) {
+      const name = Object.keys(next).find(key => time >= next[key]);
+      if (!name) return '';
+      current = { name, start: time, duration: timings[name][2] * (0.84 + 0.32 * random()), seed: random() };
     }
-    const {name,start,duration,seed}=current;
-    const p=(time-start)/duration;
-    if(p>=1){schedule(name,time);current=null;return '';}
+    const { name, start, duration, seed } = current;
+    const p = (time - start) / duration;
+    if (p >= 1) { schedule(name, time); current = null; return ''; }
     ctx.save();
-    ctx.globalAlpha=Math.sin(Math.PI*p)**2*(exploring?.9:name==='shower'?.67:.34);
-    renderPassage(ctx,name,p,width,height,seed,compact);
+    ctx.globalAlpha = Math.sin(Math.PI * p) ** 2 * (exploring ? 0.9 : name === 'shower' ? 0.67 : 0.36);
+    renderPassage(ctx, name, p, width, height, seed, compact, extras ? { ...extras, time } : null);
+    ctx.restore();
+    return name;
+  };
+}
+
+// Extended 10-event scheduler for the living universe engine.
+// Supports preview override via forceEvent(name, progress) for QA inspection.
+export function createUniverseEvents(random) {
+  let current = null;
+  const next = {};
+  function schedule(name, time) {
+    const spec = PHENOMENA_SPEC[name];
+    next[name] = time + spec.minWait + random() * (spec.maxWait - spec.minWait);
+  }
+  for (const name of EXTENDED_KEYS) schedule(name, 0);
+
+  return function stepEvents(ctx, time, width, height, compact, cosmosGL = null, override = null) {
+    if (override && override.name && override.name !== 'shooting-star' && override.name !== 'comet' && override.name !== 'supernova') {
+      const p = Math.max(0.05, Math.min(0.95, Number(override.progress) || 0.5));
+      ctx.save();
+      ctx.globalAlpha = override.name === 'shower' ? 0.85 : override.name === 'aurora' ? 0.52 : 0.78;
+      renderPassage(ctx, override.name, p, width, height, override.seed ?? 0.37, compact, { cosmosGL, time });
+      ctx.restore();
+      return override.name;
+    }
+    if (!current) {
+      const name = EXTENDED_KEYS.find(key => time >= next[key]);
+      if (!name) return '';
+      const spec = PHENOMENA_SPEC[name];
+      current = { name, start: time, duration: spec.duration * (0.85 + 0.3 * random()), seed: random() };
+    }
+    const { name, start, duration, seed } = current;
+    const p = (time - start) / duration;
+    if (p >= 1) {
+      schedule(name, time);
+      current = null;
+      return '';
+    }
+    const env = Math.sin(Math.PI * p) ** 2;
+    const peak = name === 'shower' ? 0.72 : name === 'aurora' ? 0.38 : name === 'black-hole-lens' ? 0.72 : 0.52;
+    ctx.save();
+    ctx.globalAlpha = env * peak;
+    renderPassage(ctx, name, p, width, height, seed, compact, { cosmosGL, time });
     ctx.restore();
     return name;
   };
