@@ -69,10 +69,16 @@ try {
     }
     const python=tree.locator('.sky-star[aria-label="Python"]');
     await python.hover();
+    const preview=tree.locator('.skill-popover');
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveText('Python');
     await expect(tree.locator('h3')).toHaveText('Python');
     await python.focus();
     await page.keyboard.press('ArrowRight');
     assert.notEqual(await tree.locator('h3').innerText(),'Python');
+    await expect(preview).toHaveText(await tree.locator('h3').innerText());
+    await page.keyboard.press('Escape');
+    await expect(preview).toBeHidden();
     await expect(tree.getByRole('searchbox')).toHaveCount(0);
     await click('[aria-label="Zoom in"]');
     const zoomed=await camera();

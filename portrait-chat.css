@@ -49,3 +49,25 @@
   #portrait-chat-send span { font-size: 13px; line-height: 1.2; }
 }
 @media(prefers-reduced-motion:reduce) { .portrait-conversation * { animation: none!important; transition: none!important; } }
+
+.portrait-signal {
+  flex:1 1 96px;min-width:0;max-width:112px;height:28px;
+  filter:drop-shadow(0 0 4px #947bff99);stroke-width:1.28;
+  opacity:0;transition:opacity .35s;pointer-events:none;
+}
+.portrait-chat-head > :is(button,span) { flex:none }
+[data-ai-state="thinking"] .portrait-signal { opacity:.72;transform:scaleY(.55) }
+[data-ai-state="responding"] .portrait-signal { opacity:1 }
+.portrait-signal path { transform-origin:center;opacity:.76 }
+@media (prefers-reduced-motion:no-preference) {
+  :is([data-ai-state="thinking"],[data-ai-state="responding"]) .portrait-signal path {
+    animation:signal-pulse var(--duration,1.35s) ease-in-out var(--offset,0s) infinite alternate;
+  }
+  .portrait-signal path:nth-child(even) { --offset:-.84s }
+  .portrait-signal path:nth-child(n+3) { --duration:.83s }
+}
+@keyframes signal-pulse {
+  from { transform:scaleY(-.9) }
+  55% { transform:scaleY(.35) }
+  to { transform:scaleY(1.2) }
+}

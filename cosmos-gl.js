@@ -288,7 +288,7 @@ vec3 starFieldLayer(vec2 p, float scale, float density, float lumScale, float se
       // Real power-law luminosity function: rare bright anchors over crisp faint dust.
       float u = max(h2.x, 0.004);
       float flux = lumScale * pow(u, -0.62);
-      float sig = mix(0.0032, 0.0085, clamp(flux * 0.45, 0.0, 1.0));
+      float sig = mix(0.0010, 0.0024, clamp(flux * 0.45, 0.0, 1.0));
       float core = exp(-d2 / sig);
       float wing = 0.06 * exp(-d2 / (sig * 14.0));
       float I = flux * (core + wing);
@@ -301,14 +301,6 @@ vec3 starFieldLayer(vec2 p, float scale, float density, float lumScale, float se
     }
   }
   return sum;
-}
-
-float softSpikes(vec2 d, float radius) {
-  float r = length(d) + 1e-4;
-  float ang = atan(d.y, d.x);
-  // Subtle natural 6-vane JWST-style hairline diffraction (never hard polygon crosses).
-  float vane = pow(abs(cos(ang * 3.0 + 0.26)), 64.0);
-  return vane * exp(-r / radius) * 0.42;
 }
 
 // Organic gossamer celestial filament / string of light with lightweight 2-octave noise & traveling starlight pulses.
@@ -448,9 +440,9 @@ void main() {
     col += crimsonVoid;
   }
 
+  col *= 0.83;
+
   // Rich multi-scale resolved astrophotography starfield concentrated in the Milky Way plane.
-  float starBand = (uStyle == 5) ? 0.18 : (uStyle == 1) ? 0.36 : bandWide;
-  col += starFieldLayer(p, 15.0, 0.085, 0.052, uSeed * 19.0 + 3.1, starBand) * mix(vec3(1.0), ext, 0.36);
   col += starFieldLayer(p, 36.0, 0.145, 0.025, uSeed * 27.0 + 13.7, bandCore * (uStyle == 5 ? 0.3 : 1.0)) * mix(vec3(1.0), ext, 0.62);
   col += starFieldLayer(p, 68.0, 0.18, 0.012, uSeed * 31.0 + 29.3, bandCore * (uStyle == 5 ? 0.2 : 1.0)) * ext;
 
@@ -463,25 +455,12 @@ void main() {
       float dustWisp = ridged2(cp * 6.2 + warp * 1.15 + vec2(uSeed * 4.3 + tFlow * 0.32, -tFlow * 0.18));
       float cloud = fbm2(cp * 3.8 + vec2(uSeed * 2.1 - tFlow * 0.24, -2.7 + tFlow * 0.20));
       vec3 refl = mix(vec3(0.06, 0.20, 0.52), vec3(0.32, 0.64, 1.0), smoothstep(0.30, 0.84, dustWisp));
-      col += refl * cMask * (0.30 + 0.68 * dustWisp * cloud) * uClusterStrength * (0.58 + ptrGlow * 0.35);
+      col += refl * cMask * (0.25 + 0.58 * dustWisp * cloud) * uClusterStrength * (0.58 + ptrGlow * 0.35);
 
       // Dense cluster jewel pinpoints inside the mist.
       col += starFieldLayer(cp * 1.4, 24.0, 0.48, 0.036, uSeed * 41.0 + 7.0, cMask) * cMask * uClusterStrength * 1.85;
 
-      // Seed-randomized anchor stars of varied magnitudes & soft natural Airy glow.
-      for (int k = 0; k < 5; k++) {
-        float fk = float(k);
-        vec3 hk = hash33(vec3(fk * 13.7 + uSeed * 29.0, uSeed * 17.0, fk * 5.3));
-        vec2 offset = (hk.xy - 0.5) * vec2(0.30, 0.22);
-        vec2 ad = cp - offset;
-        float ar = length(ad);
-        float bright = (k == 0) ? 0.72 : (k == 1) ? 0.52 : (0.22 + hk.z * 0.22);
-        float core = exp(-ar * ar * 7200.0) * 1.65 + exp(-ar * ar * 520.0) * 0.24;
-        float airy = exp(-ar * 28.0) * 0.10;
-        float spk = softSpikes(ad, 0.048 * bright) * (k < 2 ? 0.48 : 0.18);
-        vec3 sc = mix(vec3(0.56, 0.78, 1.0), vec3(0.96, 0.98, 1.0), smoothstep(0.025, 0.0, ar));
-        col += sc * (core + airy + spk) * bright * uClusterStrength;
-      }
+      // Bright cluster members are drawn as linked stars at full canvas resolution.
     }
   }
 
@@ -526,11 +505,11 @@ vec3 diskSample(vec3 hit, vec3 dir) {
   float streak1 = fbm2(vec2(r * 2.8 + uSeed * 5.0, shear * 1.25));
   float streak2 = ridged2(vec2(r * 5.2 - uTime * 0.085, shear * 0.75 + streak1 * 1.25));
   float wispy = mix(0.36 + 0.72 * streak1, 0.28 + 0.82 * streak2, 0.52);
-  float filaments = wispy * (0.58 + 0.34 * ring1 + 0.22 * ring2);
+  float filaments = wispy * (0.45 + 0.52 * ring1 * ring1 + 0.19 * ring2);
 
   // Subtle dark dust lanes separating incandescent plasma ribbons.
   float dustGap = smoothstep(0.68, 0.94, vnoise2(vec2(r * 4.4 + 1.9, shear * 0.82)));
-  filaments *= (1.0 - dustGap * 0.36 * smoothstep(0.18, 0.72, u));
+  filaments *= (1.0 - dustGap * 0.59 * smoothstep(0.18, 0.72, u));
 
   // Relativistic orbital velocity & Doppler beaming.
   float v = clamp(sqrt(0.5 / max(r - 1.0, 0.5)), 0.0, 0.88);
@@ -542,8 +521,8 @@ vec3 diskSample(vec3 hit, vec3 dir) {
 
   // Cinematic Gargantua thermal palette: ivory-gold core → molten amber → rich copper → smoky slate-blue edge.
   vec3 cCore = vec3(1.0, 0.95, 0.82);
-  vec3 cAmber = vec3(1.0, 0.66, 0.26);
-  vec3 cCopper = vec3(0.82, 0.34, 0.12);
+  vec3 cAmber = vec3(1.0, 0.54, 0.20);
+  vec3 cCopper = vec3(0.82, 0.22, 0.09);
   vec3 cEdge = vec3(0.36, 0.48, 0.66);
   vec3 col = mix(cCore, cAmber, smoothstep(0.0, 0.28, u));
   col = mix(col, cCopper, smoothstep(0.24, 0.66, u));
@@ -553,13 +532,13 @@ vec3 diskSample(vec3 hit, vec3 dir) {
 
   float radialProfile = pow(max(1.0 - sqrt(rIn * 0.90 / r), 0.0), 0.38) * pow(rIn / r, 1.12);
   float beam = pow(clamp(shift, 0.52, 1.72), 1.65);
-  float intensity = radialProfile * filaments * beam * 5.2 * fade;
+  float intensity = radialProfile * filaments * beam * 5.8 * fade;
   return col * intensity;
 }
 
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
-  float edge = smoothstep(1.0, 0.80, length(p));
+  float edge = 1.0 - smoothstep(0.78, 1.0, length(p));
   if (edge <= 0.001) { gl_FragColor = vec4(0.0); return; }
 
   p = rot2(uRoll) * p;
@@ -595,7 +574,8 @@ void main() {
     float rm2 = dot(pm, pm);
     vec3 a2 = -1.5 * h2 * pm / max(rm2 * rm2 * sqrt(rm2), 0.08);
     vec3 nextPos = pos + vm * dt;
-    vec3 nextVel = normalize(vel + a2 * dt);
+    // Preserve the changing coordinate speed around the photon orbit.
+    vec3 nextVel = vel + a2 * dt;
 
     if (dot(nextPos, nextPos) < 1.04) { captured = true; break; }
 
@@ -619,7 +599,9 @@ void main() {
 
   // Razor-thin shimmering Einstein photon sphere ring right around the pitch-black shadow.
   float ringShimmer = 0.90 + 0.14 * sin(uTime * 1.4 + atan(vel.y, vel.x) * 3.0);
-  float photon = captured ? 0.0 : exp(-abs(minR - 1.56) * 14.0) * 1.45 * ringShimmer;
+  // Resolve the critical impact parameter in screen space even at small sizes.
+  float boundary = abs(sqrt(h2) - 2.598);
+  float photon = exp(-boundary * 10.0) * 0.88 * ringShimmer;
   float subRing = captured ? 0.0 : exp(-abs(minR - 1.85) * 6.5) * 0.42;
   accum += mix(vec3(1.0, 0.96, 0.88), vec3(0.95, 0.68, 0.36), clamp((minR - 1.5) * 0.7, 0.0, 1.0)) * (photon + subRing) * trans;
 
@@ -627,7 +609,7 @@ void main() {
   if (!captured && minR < 5.5) {
     float ang = atan(vel.y, vel.x);
     float s = vnoise2(vec2(ang * 26.0 + uSeed * 13.0, length(vel.xy) * 19.0));
-    float arc = pow(max(s, 0.0), 22.0) * smoothstep(5.5, 2.0, minR) * 0.85;
+    float arc = pow(max(s, 0.0), 22.0) * (1.0 - smoothstep(2.0, 5.5, minR)) * 0.85;
     accum += vec3(0.84, 0.90, 1.0) * arc * trans;
   }
 

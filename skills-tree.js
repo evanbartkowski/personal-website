@@ -66,7 +66,36 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   const sky=node('div','tree-sky');
   const note=node('div','sky-note');
   note.setAttribute('aria-live','polite');
-  viewport.append(sky);
+  // Outside the scaled sky so the label stays readable at every zoom level.
+  const tip=node('div','skill-popover');
+  tip.setAttribute('aria-hidden','true');
+  tip.hidden=true;
+  viewport.append(sky,tip);
+  let preview;
+  function hidePreview(){
+    preview?.button.classList.remove('previewing');
+    preview=null;
+    tip.hidden=true;
+  }
+  function showPreview(item){
+    if(preview===item)return;
+    hidePreview();
+    preview=item;
+    item.button.classList.add('previewing');
+    tip.textContent=item.label;
+    tip.style.setProperty('--tint',item.button.style.getPropertyValue('--tint'));
+    tip.hidden=false;
+    positionPreview();
+  }
+  function positionPreview(){
+    if(!preview)return;
+    const r=preview.button.getBoundingClientRect(),box=viewport.getBoundingClientRect();
+    const x=r.left+r.width/2-box.left,y=r.top+r.height/2-box.top;
+    const tw=tip.offsetWidth,th=tip.offsetHeight;
+    tip.style.left=Math.max(5,Math.min(x+tw+18<w?x+13:x-tw-13,w-tw-5))+'px';
+    tip.style.top=Math.max(5,Math.min(y>th+14?y-th-9:y+9,h-th-5))+'px';
+  }
+  on(sky,'transitionend',e=>{if(e.target===sky)positionPreview()});
   const stars=[],groups=[];
   const svgTag=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
   const webLinks=svgTag('svg');
@@ -103,8 +132,16 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
       button.onpointermove=e=>{
         if(e.pointerType==='mouse'&&!pointers.size&&(e.movementX||e.movementY))display(item);
       };
-      button.onfocus=()=>{if(button.matches(':focus-visible')&&!pointers.size) reveal(item,false)};
-      button.onclick=()=>reveal(item,false);
+      button.onpointerenter=e=>{if(e.pointerType!=='touch'&&!pointers.size)showPreview(item)};
+      button.onpointerleave=()=>{if(preview===item&&!button.matches(':focus-visible'))hidePreview()};
+      button.onfocus=()=>{
+        if(button.matches(':focus-visible')&&!pointers.size){reveal(item,false);showPreview(item)}
+      };
+      button.onblur=()=>{if(preview===item)hidePreview()};
+      button.onclick=e=>{
+        reveal(item,false);
+        if(e.pointerType==='touch')showPreview(item);
+      };
       button.onkeydown=e=>{
         const direction={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
         if(!direction)return;
@@ -209,6 +246,7 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
     }
   }
   function move(x,y,z,instant=false){
+    hidePreview();
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
     const previous=scale;
     scale=clamp(z,fit,3.6);
@@ -279,6 +317,7 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   plus.onclick=()=>adjust(1.45);
   minus.onclick=()=>adjust(1/1.45);
   reset.onclick=()=>{move(width/2,height/2,fit)};
+  on(document,'keydown',e=>{if(e.key==='Escape'&&preview)hidePreview()});
   on(viewport,'keydown',e=>{
     if(e.metaKey||e.ctrlKey)return;
     if(e.key==='Home')reset.click();
@@ -301,6 +340,7 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   }
   on(viewport,'pointerdown',e=>{
     if(e.button!==0||pointers.size>=2)return;
+    if(e.pointerType==='touch')hidePreview();
     dragged=pointers.size>0;
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     e.target.setPointerCapture(e.pointerId);

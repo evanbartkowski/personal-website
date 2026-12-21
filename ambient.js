@@ -103,7 +103,7 @@ const SCENES = {
     {name:'survey-ship',kind:'ship',x:.1,y:.53,depth:.58,size:.7,alpha:.58,radius:65,flight:{duration:36,gap:660,delay:135,direction:1,rise:-.14}},
     { name: 'sun', kind: 'sun', starTemp: 0.62, x: 0.89, y: 1, offset: 260, depth: 0.8, size: 0.66, alpha: 0.68, radius: 170 },
   ] },
-  experience: { name: 'gravity-well', seed: 3791, warm: 0.39, rocks: 6, constellations: true, colors: ['149,105,69', '90,93,139'], bodies: [
+  experience: { name: 'gravity-well', seed: 3791, warm: 0.39, rocks: 6, colors: ['149,105,69', '90,93,139'], bodies: [
     { name: 'nebula', kind: 'nebula', x: 0.89, y: 0.82, depth: 0.45, size: 1.02, alpha: 0.50, radius: 190, angle: -0.6 },
     { name: 'distant-galaxy', kind: 'galaxy', x: 0.07, y: 1, offset: 315, depth: 0.38, size: 0.56, alpha: 0.44, radius: 160, angle: 0.4 },
     { name: 'black-hole', kind: 'blackHole', x: 0.94, y: 0.24, depth: 0.81, size: 0.92, alpha: 0.92, radius: 122, angle: 0.08 },
@@ -263,19 +263,25 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       };
     });
 
-    // Subtle astronomical asterisms on Experience page only.
-    asterisms = [];
-    if (scene.constellations && stars.length > 24) {
-      const bright = stars.filter(s => s.z > 0.62).slice(0, 18);
-      for (let i = 0; i < bright.length; i++) {
-        let nearest = -1, bestDist = 210;
-        for (let j = i + 1; j < bright.length; j++) {
-          const d = Math.hypot(bright[i].x - bright[j].x, bright[i].y - bright[j].y);
-          if (d > 42 && d < bestDist) { bestDist = d; nearest = j; }
-        }
-        if (nearest >= 0) asterisms.push([bright[i], bright[nearest]]);
-      }
+    // Keep members of each small constellation on one parallax plane.
+    const pattern = seeded(scene.seed + 617);
+    const anchors = compact ? [[.19,.34],[.79,.74]] : [[.13,.27],[.47,.15],[.88,.64],[.3,.81],[.69,.42]];
+    if (backdropCfg.clusterStrength) {
+      const [x,y] = backdropCfg.clusterPos;
+      anchors.push([Math.min(.79,.5+x*height/width),.5-y]);
     }
+    asterisms = anchors.map(([x,y], index) => {
+      const count = 4 + index%3;
+      const span = Math.min(width*.32, 128 + pattern()*94);
+      const tilt = (pattern()-.5)*1.9;
+      const points = Array.from({length:count}, (_,i) => {
+        const u = (i/(count-1)-.5)*span, v = (pattern()-.5)*span*.41;
+        return {x:u*Math.cos(tilt)-v*Math.sin(tilt),y:u*Math.sin(tilt)+v*Math.cos(tilt),
+          size:3+pattern()*5,phase:pattern()*TAU};
+      });
+      return {x:width*(x+.08*(pattern()-.5)),y:height*(y+.09*(pattern()-.5)),z:.4+pattern()*.45,points,
+        color:index%3===1?'255,218,180':'172,210,255'};
+    });
 
     // Subtle orbiting binary star pairs.
     binaries = Array.from({ length: compact ? 2 : 4 }, () => ({
@@ -436,38 +442,23 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         uTime: activeTime + sharedUniverse.time * 0.2,
         uSeed: (scene.seed % 53) / 53,
         uAlpha: Math.min(1, body.alpha * 1.15),
-        uTilt: 0.21,
-        uRoll: -0.26 + body.angle,
-      }, { maxDim: compact ? 300 : 560, dprCap: glDprCap, bloom: 1.08, bloomThresh: 0.55, exposure: 1.24 });
+        uTilt: 0.115,
+        uRoll: -0.48 + body.angle,
+      }, { maxDim: compact ? 300 : 560, dprCap: glDprCap, bloom: 0.85, bloomThresh: 0.64, exposure: 1.12 });
     }
-    if (!glDrawn) drawImage(images.blackHole, body.x, body.y, body.scale, body.alpha, body.angle);
-    if (!glDrawn) {
-      drawOrbitalFlow(body, -activeTime * 0.21, images.accretionFlow, -0.29, 0.21, 1, 0.65);
-    } else {
-      ctx.save();
-      ctx.translate(body.x, body.y);
-      ctx.rotate(body.angle - 0.29);
-      ctx.beginPath();
-      ctx.rect(-180 * body.scale, -180 * body.scale, 360 * body.scale, 360 * body.scale);
-      ctx.arc(0, 0, 32 * body.scale, 0, TAU, true);
-      ctx.clip('evenodd');
-      ctx.scale(body.scale, body.scale * 0.21);
-      ctx.rotate(-activeTime * 0.21);
-      ctx.globalAlpha = body.alpha * 0.20;
-      if (images.accretionFlow) ctx.drawImage(images.accretionFlow, -images.accretionFlow.width / 2, -images.accretionFlow.height / 2);
-      ctx.restore();
-    }
+    // The ray-traced disk already includes its own lensed foreground.
+    if (glDrawn) return;
+    drawImage(images.blackHole, body.x, body.y, body.scale, body.alpha, body.angle + .65);
+    drawOrbitalFlow(body, -activeTime * 0.21, images.accretionFlow, 0.36, 0.21, 1, 0.65, true);
     ctx.save();
     ctx.translate(body.x, body.y);
-    ctx.rotate(body.angle - 0.29);
+    ctx.rotate(body.angle + 0.36);
     ctx.scale(body.scale, body.scale);
-    if (!glDrawn) {
-      for (let ring = 0; ring < 3; ring++) {
-        ctx.beginPath();
-        ctx.ellipse(0, -2, 25 + ring * 4, 29 + ring * 3, Math.sin(activeTime * 0.05) * 0.035, -Math.PI * 0.96, Math.PI * 0.03);
-        ctx.strokeStyle = `rgba(239,211,170,${body.alpha * (0.12 - ring * 0.03)})`;
-        ctx.lineWidth = 0.5; ctx.stroke();
-      }
+    for (let ring = 0; ring < 3; ring++) {
+      ctx.beginPath();
+      ctx.ellipse(0, -2, 25 + ring * 4, 29 + ring * 3, Math.sin(activeTime * 0.05) * 0.035, -Math.PI * 0.96, Math.PI * 0.03);
+      ctx.strokeStyle = `rgba(239,211,170,${body.alpha * (0.12 - ring * 0.03)})`;
+      ctx.lineWidth = 0.5; ctx.stroke();
     }
     for (let index = 0; index < 24; index++) {
       const progress = (activeTime * 0.055 + index / 24) % 1;
@@ -510,7 +501,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       cosmosGL.renderTo(ctx, 'nebula', body.x - nw / 2, body.y - nh / 2, nw, nh, {
         uTime: activeTime + sharedUniverse.time * 0.4,
         uSeed: (scene.seed % 89) / 89,
-        uAlpha: clamp(body.alpha * 0.92 * breath, 0, 0.94),
+        uAlpha: clamp(body.alpha * 0.79 * breath, 0, 0.94),
         uAspect: [1.4, 1.0],
         uColorA: palette[0],
         uColorB: palette[1],
@@ -519,10 +510,10 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         uLightColor: sceneLightColor,
       }, { maxDim: compact ? 380 : 660, dprCap: Math.min(glDprCap, 1.0), bloom: 0.62, bloomThresh: 0.58, exposure: 1.22 });
     }
-    const layerScale = cosmosGL?.available ? 0.35 : 1.0;
+    const layerScale = cosmosGL?.available ? 0.30 : 0.86;
     drawImage(images.nebula, body.x, body.y, body.scale, baseAlpha * breath * layerScale, body.angle);
     drawImage(images.nebula, body.x + Math.sin(activeTime * 0.039) * 15, body.y + Math.cos(activeTime * 0.031) * 10, body.scale * (0.87 + Math.sin(activeTime * 0.043) * 0.07), baseAlpha * 0.42 * layerScale, -body.angle * 0.7);
-    drawImage(images.nebulaFilaments, body.x + Math.cos(activeTime * 0.027) * 11, body.y + Math.sin(activeTime * 0.034) * 9, body.scale * (1.03 + Math.cos(activeTime * 0.052) * 0.04), baseAlpha * (0.64 + Math.sin(activeTime * 0.061) * 0.18) * (cosmosGL?.available ? 0.45 : 1), body.angle * 0.58 - activeTime * 0.006);
+    drawImage(images.nebulaFilaments, body.x + Math.cos(activeTime * 0.027) * 11, body.y + Math.sin(activeTime * 0.034) * 9, body.scale * (1.03 + Math.cos(activeTime * 0.052) * 0.04), baseAlpha * (0.64 + Math.sin(activeTime * 0.061) * 0.18) * (cosmosGL?.available ? 0.39 : .86), body.angle * 0.58 - activeTime * 0.006);
   }
 
   function drawGalaxy(body, activeTime) {
@@ -789,6 +780,12 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         ),
       };
       if (!['nebula', 'ship'].includes(body.kind)) {
+        if (page === 'experience' && body.kind === 'blackHole') {
+          // Center the shadow in the margin beside the certification dates.
+          body.scale *= mobile ? .78 : .72;
+          body.x = width - (mobile ? 62 : Math.max(52, width*.045)) + px*.18;
+          body.y += (mobile ? 166 : 258) - definition.y*height;
+        }
         if (page === 'about' && body.kind === 'moon') body.y += height * 0.18;
         if (requestedPage === 'lost' && body.kind === 'planet') {
           body.scale *= mobile ? 1.15 : 1.25;
@@ -822,17 +819,22 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       }
     }
 
-    // Subtle astronomical background asterisms on Experience (uses distinct color from hover spy).
-    if (scene.constellations && asterisms.length) {
+    for (const group of asterisms) {
+      const {x,y,z,points,color} = group;
+      const period = height + 280;
+      const top = ((y + 140 + py*z - documentScroll*.055*z) % period + period) % period - 140;
       ctx.save();
-      ctx.lineWidth = 0.5;
-      for (const [a, b] of asterisms) {
-        const ax = (a.x + px * a.z + width) % width, ay = ((a.y + py * a.z - documentScroll * 0.075 * a.z) % height + height) % height;
-        const bx = (b.x + px * b.z + width) % width, by = ((b.y + py * b.z - documentScroll * 0.075 * b.z) % height + height) % height;
-        if (Math.hypot(ax - bx, ay - by) > 260) continue;
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
-        ctx.strokeStyle = 'rgba(180,198,224,0.065)';
-        ctx.stroke();
+      ctx.translate(x + px*z,top);
+      ctx.globalAlpha = calmScale;
+      ctx.beginPath();
+      for (const p of points) ctx.lineTo(p.x,p.y);
+      ctx.lineWidth = .72;
+      ctx.strokeStyle = 'rgba('+color+',0.21)';
+      ctx.stroke();
+      for (const p of points) {
+        const light = .68 + .18*Math.sin(activeTime*.84+p.phase);
+        diffraction(ctx,p.x,p.y,p.size,4,color,light);
+        circle(ctx,p.x,p.y,p.size*.175,'rgba(232,242,255,'+light+')');
       }
       ctx.restore();
     }

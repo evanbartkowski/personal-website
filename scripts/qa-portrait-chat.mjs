@@ -119,6 +119,8 @@ try {
   mock.queue.push({hold: true});
   await send(page, 'What do you build?'); await state(page, 'thinking');
   await expect(page.locator('.portrait-chat-pending')).toBeVisible();
+  const wave=page.locator('.portrait-signal');
+  await expect(wave).toHaveCSS('opacity','0.72');
   await expect(page.locator('#portrait-chat-send')).toBeDisabled();
   await expect(page.locator('#portrait-chat-input')).toBeDisabled();
   await expect.poll(() => mock.pending.length).toBe(1);
@@ -129,8 +131,10 @@ try {
   await expect.poll(() => responseTexts(page).last().textContent()).not.toBe('');
   const typed = await responseTexts(page).last().textContent();
   assert.ok(typed.length < mock.reply.length, 'the reply appears character by character over the portrait');
+  await expect(wave).toHaveCSS('opacity','1');
   assertStableLayout(initialLayout,await pageLayout(page),'partial typewriter reply');
   await fullReply(page, 1, mock.reply);
+  await expect(wave).toHaveCSS('opacity','0');
   assertStableLayout(initialLayout,await pageLayout(page),'completed typewriter reply');
   assert.equal(await page.locator('.portrait-message-assistant img').count(), 0, 'model HTML is rendered as safe text');
   await expect(page.locator('.portrait-chat-pending')).toHaveCount(0);
@@ -270,8 +274,8 @@ try {
       return {width:innerWidth, overflow:document.documentElement.scrollWidth>innerWidth, copy:rect('.hero-copy'), face:rect('#portrait-launch'), dyson:rect('.reactor-panel'), title:rect('#hero-title'), textAlign:getComputedStyle(document.querySelector('.hero-copy')).textAlign};
     });
     assert.equal(layout.overflow, false, `${width}px has no page overflow`);
-    assert.equal(layout.textAlign, 'left', 'biography aligns to the opening edge');
-    assert.ok(layout.face.y > layout.copy.y + layout.copy.height, 'artwork follows the opening scene');
+    assert.equal(layout.textAlign, 'center', 'biography stays centered');
+    if(width<=760)assert.ok(layout.face.y >= layout.copy.y + layout.copy.height, 'mobile artwork follows the opening scene');
     if (width > 760) {
       assert.ok(layout.face.cx<width/2 && layout.dyson.cx>width/2, 'lab stages flank the centerline');
       assert.ok(Math.abs(layout.face.cy-layout.dyson.cy)<1, 'both stages align');

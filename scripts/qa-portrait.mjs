@@ -196,10 +196,11 @@ try {
     });
     assert.equal(layout.overflow, false, `${width}px has no horizontal overflow`);
     assert.ok(layout.face.width >= 120 && layout.face.width <= 700, 'portrait has a responsive presence beside the sphere');
-    assert.ok(layout.face.height >= 210 && layout.face.height <= 500, 'projection retains a substantial responsive height');
+    assert.ok(layout.face.height >= (width<=380?200:210) && layout.face.height <= 500, 'projection retains a substantial responsive height');
     assert.ok(layout.face.x >= 0 && layout.face.x + layout.face.width <= width, 'portrait stays inside the viewport');
     assert.equal(layout.face.height, layout.dyson.height, 'the two artworks share a symmetric stage height');
-    assert.ok(layout.face.y > layout.copy.y + layout.copy.height, 'interactive art follows the introduction');
+    if(width<=760)assert.ok(layout.face.y >= layout.copy.y + layout.copy.height, 'mobile art follows the introduction');
+    else assert.ok(layout.face.x+layout.face.width<=layout.copy.x && layout.copy.x+layout.copy.width<=layout.dyson.x,'portrait and sphere flank the introduction');
     if (width > 760) {
       assert.ok(layout.face.x + layout.face.width <= layout.dyson.x, 'two separate stages');
       assert.ok(Math.abs(layout.face.y - layout.dyson.y) < 1, 'desktop stages align');

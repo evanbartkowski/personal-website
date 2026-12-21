@@ -3,7 +3,16 @@ export function mountPortraitChat(host, {launch, portrait, beforeOpen = () => {}
   if (!host || !launch || !portrait) return null;
   const lifetime = new AbortController(), motion = matchMedia('(prefers-reduced-motion: reduce)');
   const on = (node, event, handler) => node.addEventListener(event, handler, {signal: lifetime.signal});
-  host.innerHTML = `<div class="portrait-chat-head"><span>Ask my AI</span><button id="portrait-chat-close" type="button" aria-label="Close AI conversation">&times;</button></div>
+  host.innerHTML = `<div class="portrait-chat-head"><span>Ask my AI</span>
+    <svg class="portrait-signal" viewBox="0 0 112 28" aria-hidden="true">
+      <defs><linearGradient id="voice-light"><stop stop-color="#45ebff"/><stop offset=".51" stop-color="#af9bff"/><stop offset="1" stop-color="#ff7fc7"/></linearGradient></defs>
+      <g fill="none" stroke="url(#voice-light)">
+        <path d="M0 14 Q10 14 16 10 T32 16 S43 29 53 12 S65 3 74 13 S85 21 92 16 S102 14 112 14"/>
+        <path d="M0 14 Q14 13 24 19 T43 10 S54 0 63 16 S76 25 86 14 S100 14 112 14"/>
+        <path d="M0 14 Q12 14 20 16 T39 17 S56 -9 70 14 S95 13 112 14"/>
+        <path d="M0 14 Q14 14 25 9 T42 16 S55 30 64 13 S78 6 89 13 S103 14 112 14"/>
+      </g>
+    </svg><button id="portrait-chat-close" type="button" aria-label="Close AI conversation">&times;</button></div>
     <p class="portrait-chat-disclosure">AI representative &middot; based on Evan&rsquo;s public portfolio.</p>
     <div class="portrait-chat-connection"><span id="portrait-chat-status" role="status">Ready to connect.</span><button id="portrait-chat-reconnect" type="button">Reconnect</button></div>
     <div id="portrait-chat-messages" role="log" aria-label="AI conversation" aria-live="off"><p class="portrait-chat-intro">Ask about my work, projects, or education.</p></div>

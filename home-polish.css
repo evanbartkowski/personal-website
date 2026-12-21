@@ -105,7 +105,7 @@ body[data-page="home"] .reactor-panel { align-self: center; min-height: 0; heigh
 body[data-page="home"] .reactor-stage { min-height: 0; height: 100%; margin: 0; }
 body[data-page="home"] .reactor-stage canvas { display: block; width: 100%; height: 100%; transform: translateZ(0); }
 .portrait-projection canvas, .portrait-fallback { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.portrait-fallback { background: currentColor; mask: url('/assets/portrait/evan-projection.svg') center / contain no-repeat; opacity: 0.52; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--green) 26%, transparent)); }
+.portrait-fallback { background: linear-gradient(120deg,#59f9ff,#a592ff 50%,#ff76bc); mask: url('/assets/portrait/evan-projection.svg') center / contain no-repeat; opacity: 0.52; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--green) 26%, transparent)); }
 .portrait-projection::after { content: ''; position: absolute; inset: 0; pointer-events: none; mask: url('/assets/portrait/evan-projection-eyes.svg') center / contain no-repeat; background: color-mix(in srgb, var(--green) 28%, #9bdff2); opacity: 0.58; }
 .portrait-projection[data-state="ready"] .portrait-fallback { opacity: 0; }
 .portrait-projection[data-state="ready"]::after { opacity: 0; }
@@ -115,16 +115,11 @@ body[data-page="home"] .reactor-stage canvas { display: block; width: 100%; heig
 
 body[data-page="home"] .lab-section { padding-block: 36px 92px; }
 .home-terminal-launch { display: flex; align-items: center; justify-content: center; gap: 17px; width: 100%; min-height: 78px; padding: 18px 26px; border: 1px solid color-mix(in srgb, var(--green) 24%, transparent); border-radius: 5px; color: var(--cream); background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--green) 3%, transparent), transparent); font: 500 clamp(24px, 2.4vw, 32px)/1.2 var(--display); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
-.home-terminal-symbol { display: inline-block; width: 24px; text-align: center; color: var(--green); font: 400 17px/1 var(--mono); }
-.home-terminal-arrow { display: inline-block; width: 24px; text-align: center; color: var(--green); font: 400 19px/1 var(--sans); }
 .home-terminal-launch:hover, .home-terminal-launch:focus-visible { border-color: color-mix(in srgb, var(--green) 65%, transparent); background-color: color-mix(in srgb, var(--green) 4%, transparent); box-shadow: 0 0 20px color-mix(in srgb, var(--green) 7%, transparent); }
 .home-terminal-launch:focus-visible { outline: 1px solid var(--green); outline-offset: 5px; }
 .home-hack-disclosure { margin-top: 14px; border: 1px solid color-mix(in srgb, var(--green) 20%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--green) 2%, transparent); }
 .home-hack-disclosure > summary { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 64px; list-style: none; cursor: pointer; color: var(--cream); font: 500 clamp(21px, 2vw, 27px)/1.3 var(--display); }
 .home-hack-disclosure > summary::-webkit-details-marker { display: none; }
-.hack-mark, .hack-chevron { white-space: nowrap; display: inline-block; width: 35px; text-align: center; color: var(--green); font: 12px/1 var(--mono); }
-.hack-chevron { font-size: 21px; transition: transform 0.2s; }
-.home-hack-disclosure[open] .hack-chevron { transform: rotate(180deg); }
 .home-hack-disclosure > summary:is(:hover, :focus-visible) { color: var(--ui-ink, var(--cream)); text-shadow: 0 0 14px color-mix(in srgb, var(--green) 35%, transparent); }
 .home-hack-disclosure > summary:focus-visible { outline: 1px solid var(--green); outline-offset: 4px; }
 .home-hack-content { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 30px; padding: 8px 22px 26px; }
@@ -132,7 +127,6 @@ body[data-page="home"] .lab-section { padding-block: 36px 92px; }
 .home-hack-content button { min-height: 44px; padding: 10px 17px; border: 1px solid var(--line); border-radius: 3px; background: color-mix(in srgb, var(--green) 5%, transparent); color: var(--cream); font: 500 15px/1.4 var(--display); cursor: pointer; }
 .home-hack-content button span { margin-left: 14px; color: var(--green); }
 .home-hack-content button:is(:hover, :focus-visible) { border-color: var(--green); box-shadow: 0 0 17px color-mix(in srgb, var(--green) 10%, transparent); }
-@media (prefers-reduced-motion: reduce) { .hack-chevron { transition: none; } }
 
 body[data-page="home"] .career-strip { margin-top: 12px; gap: 22px; background: transparent; }
 body[data-page="home"] .career-strip > a,

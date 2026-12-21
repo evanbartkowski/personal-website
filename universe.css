@@ -220,6 +220,20 @@ body .milestone span {font-size:13px}
 .constellation .spark::before {height:calc(3.8 * var(--dot))}
 .constellation .spark::after {height:calc(2.8 * var(--dot))}
 .constellation .sky-star[aria-pressed=true]::after {width:calc(5.2 * var(--dot));height:calc(5.2 * var(--dot))}
+.skill-popover {
+  position:absolute;z-index:8;pointer-events:none;max-width:calc(100% - 10px);
+  padding:6px 10px;white-space:nowrap;border-radius:4px;
+  font:600 14px/1.25 var(--sans);letter-spacing:.02em;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--tint) 14%,#040713),#050712ef);
+  color:color-mix(in srgb,var(--tint) 68%,white);
+  text-shadow:0 0 10px color-mix(in srgb,var(--tint) 70%,transparent);
+  box-shadow:0 3px 14px #010412a6;
+}
+.skill-popover::after {
+  content:'';position:absolute;inset:auto 0 0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--tint),transparent);
+}
+.previewing .tree-caption {visibility:hidden}
 .tree-caption {
   position:absolute;top:calc(50% + 25px);left:50%;translate:-50% -50%;
   color:#edf4ff;text-shadow:0 0 4px #000,0 0 3px #000,0 0 2px #000;pointer-events:none;
