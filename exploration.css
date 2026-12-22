@@ -1,0 +1,65 @@
+/* Shared view switcher */
+.explorer-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+body .explorer-heading h1 {font:380 clamp(42px,4.4vw,74px)/1.03 var(--serif,Newsreader);letter-spacing:-.04em;color:var(--paper,#fff);margin:0}
+.explorer-tabs {display:flex;gap:26px;border-bottom:1px solid #afc4fa33}
+.explorer-tabs button {position:relative;background:none;border:0;padding:12px 3px;color:#b3bed5;font:500 16px/1.35 Space,sans-serif}
+.explorer-tabs button[aria-selected=true],.explorer-tabs button:hover {color:#effdff;text-shadow:0 0 14px #83dfffaa}
+.explorer-tabs button::after {content:"";position:absolute;inset:auto 0 -1px;height:2px;background:#a9eaff;box-shadow:0 0 10px #76beff;transform:scaleX(0);transition:transform .24s}
+.explorer-tabs button[aria-selected=true]::after {transform:none}
+body #work [hidden],body #credentials [hidden],body #listening-post [hidden] {display:none!important}
+body .dossier-line {display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+body .dossier-line a {color:var(--ice,#bceeff);font-size:14px}
+body .dossier-line a:hover {text-decoration:underline}
+body .project-dialog-body h3.dossier-story {margin:20px 0 4px;font:400 12px Plex,monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--ice,#bceeff)}
+
+/* Galactic chart. Only the paintings drift, the hit targets stay still. */
+#project-galaxy {container-type:inline-size}
+.galactic-field {height:clamp(530px,52cqw,840px);isolation:isolate;position:relative;overflow:clip}
+.galactic-field::before,#signal-chart::before {content:"";position:absolute;pointer-events:none;z-index:-1;width:170%;height:150%;top:-13%;left:-79%;background:url('/assets/sky/spiral.webp') center/100% 100%;mask-image:radial-gradient(ellipse 34% 43% at 76% 42%,#000 2%,transparent 88%);opacity:.85}
+.star-lanes {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#b6dcff33;stroke-width:.8;stroke-dasharray:2 5}
+.galactic-field [data-world] {position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;background:none;border:0;padding:0;isolation:isolate;color:white;width:clamp(52px,var(--size),174px);aspect-ratio:1;border-radius:50%}
+[data-world] img {pointer-events:none;position:absolute;max-width:none;width:212%;height:auto;inset:-56%;transition:scale .45s}
+[data-world] span {position:absolute;top:calc(100% + 10px);left:50%;translate:-50% 0;width:max-content;max-width:19cqw;text-align:center;color:#f9faff;font:500 clamp(14px,1.27cqw,20px)/1.18 Space,sans-serif;text-shadow:0 1px 3px #030718,0 0 8px #030718,0 0 12px #000}
+[data-world]:is(:hover,:focus-visible) {z-index:2}
+[data-world]:is(:hover,:focus-visible) img {scale:1.13;animation-play-state:paused}
+[data-world]:is(:hover,:focus-visible) span {color:var(--light);text-shadow:0 0 14px var(--light),0 0 6px black}
+@keyframes drift-world {to {transform:translateY(-3%) rotate(3deg)}}
+@media (prefers-reduced-motion:no-preference) {
+  [data-world] img {animation:drift-world 6s ease-in-out var(--delay) infinite alternate}
+}
+@container (max-width:680px) {
+  .galactic-field {height:auto;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:clamp(150px,36cqw,200px);padding:28px 0 68px}
+  .galactic-field [data-world] {position:relative;inset:auto;translate:none;place-self:center;width:clamp(59px,calc(var(--size) * 2.05),102px)}
+  [data-world]:nth-of-type(even) {margin-top:54px}
+  [data-world] span {max-width:45cqw}
+  .star-lanes {display:none}
+  .galactic-field::before {width:330%;left:-201%;height:95%;top:10%}
+}
+
+/* Six illuminated plates */
+#certificate-collection {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1110px;gap:clamp(20px,2.6vw,42px);margin:38px auto 24px}
+.star-card {position:relative;display:flex;flex-direction:column;background:#080c18;isolation:isolate;border:1px solid color-mix(in srgb,var(--foil) 70%,#1e2139);border-radius:10px;box-shadow:0 18px 36px #02040c80;overflow:hidden;transition:transform .4s,box-shadow .4s}
+.star-card::before,.star-card::after {content:'';position:absolute;inset:6px;z-index:1;pointer-events:none;border-radius:5px}
+.star-card::before {border:1px solid color-mix(in srgb,var(--foil) 45%,transparent)}
+.star-card::after {inset:0;background:linear-gradient(118deg,transparent 30%,#c7ebff16 45%,#ffcefc30 50%,#e7db8112 54%,transparent 68%);translate:-115% 0}
+.star-card:hover,.star-card:focus-within {box-shadow:0 15px 40px -19px var(--foil)}
+@media (prefers-reduced-motion:no-preference) {
+  .star-card:hover {transform:translateY(-4px)}
+  .star-card:is(:hover,:focus-within)::after {translate:115% 0;transition:translate 1s}
+}
+.star-card button {background:none;border:0;padding:0;text-align:left}
+.star-card > button {position:relative;display:flex;flex-direction:column;flex:1;align-items:start;isolation:isolate;padding:0 8% 20px;color:white}
+.star-card :focus-visible {outline:2px solid var(--foil);outline-offset:-9px}
+.star-card .card-painting {width:119.05%;margin:0 -9.525% -21%;aspect-ratio:1;background:url('/assets/artwork/credential-atlas.webp') var(--tile)/300% 200%;mask-image:linear-gradient(black 54%,#0009 71%,transparent 96%);z-index:-1}
+.plate-number {position:absolute;top:16px;left:18px;width:36px;text-align:center;color:#fff4d7;font:400 17px/38px Newsreader,serif;text-shadow:0 1px 4px #000}
+.plate-number::before {content:'';position:absolute;z-index:-1;inset:4px;rotate:45deg;background:#070d20bf;border:1px solid var(--foil)}
+.plate-issuer,.signal-label {font:400 12px/1.5 Plex,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--foil,#b3e3ff);text-shadow:0 1px 4px #040715}
+.plate-name {margin:9px 0 14px;font:400 clamp(25px,2.25vw,35px)/1.06 Newsreader,serif;letter-spacing:-.025em;text-wrap:balance}
+.star-card time {font:400 14px/1.45 Space,sans-serif;color:#c0c8df;margin-top:auto}
+.plate-actions {display:flex;justify-content:space-between;align-items:center;margin:0 8% 8px;border-top:1px solid #b6c7fe36}
+.plate-actions :is(button,a) {padding:15px 0;color:var(--foil);font:500 15px/1.4 Space,sans-serif}
+.plate-actions :is(button,a):hover {color:#fff;text-decoration:underline;text-underline-offset:4px}
+.plate-actions :focus-visible {outline-offset:1px}
+@media(max-width:990px){#certificate-collection {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px){#certificate-collection {grid-template-columns:1fr;max-width:380px;margin-top:24px}.plate-name {font-size:30px}.explorer-heading {gap:8px;margin-bottom:18px}}
+

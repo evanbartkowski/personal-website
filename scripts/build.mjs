@@ -15,7 +15,7 @@ const config = JSON.parse(await readFile(resolve(root, 'firebase.json'), 'utf8')
 if (config.hosting?.site !== 'personal-website-7d04c' || config.hosting?.public !== 'dist') throw new Error('Invalid Firebase hosting target');
 await rm(output, {recursive: true, force: true});
 await mkdir(resolve(root, 'dist/vendor'), {recursive: true});
-for (const file of ['universe.css', 'atlas.js', 'skills-tree.js', 'phenomena.js', 'cosmos-gl.js', 'celestial-bodies.js', 'discovery.js', 'index.html', 'experience.html', 'credentials.html', 'projects.html', 'about.html', 'style.css', 'background.css', 'credentials.css', 'cyber.css', 'celestial.css', 'interactions.css', 'polish.css', 'settings.css', 'theme.css', 'navigation-layout.css', 'home-polish.css', 'footer.css', 'portfolio.css', 'panel-glow.css', 'palette-depth.css', 'visitor-map.css', 'visitor-map.js', 'visitor-tracking.js', 'terminal-experience.css', 'terminal-visuals.js', 'terminal-game.js', 'arcade-model.js', 'terminal-help.js', 'cyber-challenge-model.js', 'cyber-challenge.js', 'cyber-challenge.css', 'settings.js', 'music-player.js', 'navigation.js', 'page-lifecycle.js', 'app.js', 'reactor.js', 'dyson-fallback.js', 'ambient.js', 'lunar-surface.js', 'portrait.js', 'portrait-geometry.js', 'portrait-chat.js', 'portrait-chat.css', 'virtual-shell.js', 'content.js', 'credential-data.js', 'credential-archive.js', 'favicon.svg', 'favicon.ico', 'site.webmanifest', 'blog.html', 'blog.js', 'blog.css', 'study-guide.js', 'study-guide-reader.js', 'study-guide.css']) {
+for (const file of ['exploration.js', 'exploration.css', 'universe.css', 'atlas.js', 'skills-tree.js', 'phenomena.js', 'cosmos-gl.js', 'celestial-bodies.js', 'discovery.js', 'index.html', 'experience.html', 'credentials.html', 'projects.html', 'about.html', 'style.css', 'background.css', 'credentials.css', 'cyber.css', 'celestial.css', 'interactions.css', 'polish.css', 'settings.css', 'theme.css', 'navigation-layout.css', 'home-polish.css', 'footer.css', 'portfolio.css', 'panel-glow.css', 'palette-depth.css', 'visitor-map.css', 'visitor-map.js', 'visitor-tracking.js', 'terminal-experience.css', 'terminal-visuals.js', 'terminal-game.js', 'arcade-model.js', 'terminal-help.js', 'cyber-challenge-model.js', 'cyber-challenge.js', 'cyber-challenge.css', 'settings.js', 'music-player.js', 'navigation.js', 'page-lifecycle.js', 'app.js', 'reactor.js', 'dyson-fallback.js', 'ambient.js', 'lunar-surface.js', 'portrait.js', 'portrait-geometry.js', 'portrait-chat.js', 'portrait-chat.css', 'virtual-shell.js', 'content.js', 'credential-data.js', 'credential-archive.js', 'favicon.svg', 'favicon.ico', 'site.webmanifest', 'blog.html', 'blog.js', 'blog.css', 'study-guide.js', 'study-guide-reader.js', 'study-guide.css']) {
   await copyFile(resolve(root, file), resolve(root, 'dist', file));
 }
 // Keep the public skills lists and terminal/AI facts on the same source data.
@@ -72,23 +72,26 @@ for (const file of ['blog.html', studyGuidePage.file, ...articlePaths.map(path =
   await writeFile(resolve(output, file), html.replace('<!-- shared:header -->', () => blogHeader)
     .replace('<!-- shared:tools -->', () => tools));
 }
-const lost = (await readFile(resolve(root,'404.html'),'utf8'))
+const extraPages = ['404.html', 'observatory.html', 'echo.html'];
+for (const file of extraPages) {
+  const page = (await readFile(resolve(root,file),'utf8'))
   .replace('<!-- shared:styles -->',projectSource.match(/<link [^>]+href="\/[^"]+\.css"[^>]*>/g).join('\n'))
   .replace('<!-- shared:header -->',()=>blogHeader.replaceAll(' aria-current="page"',''))
   .replace('<!-- shared:tools -->',()=>tools);
-await writeFile(resolve(output,'404.html'),lost);
-for (const file of [...pages.map(p=>p.file),studyGuidePage.file,'404.html',...articlePaths.map(p=>p.slice(1))]) {
+  await writeFile(resolve(output,file),page);
+}
+for (const file of [...pages.map(p=>p.file),studyGuidePage.file,...extraPages,...articlePaths.map(p=>p.slice(1))]) {
   const path = resolve(output, file);
   const html = await readFile(path, 'utf8');
-  await writeFile(path,html.replace('</head>', '  <link rel="stylesheet" href="/universe.css" />\n</head>'));
+  await writeFile(path,html.replace('</head>', '  <link rel="stylesheet" href="/universe.css" />\n  <link rel="stylesheet" href="/exploration.css" />\n</head>'));
 }
 await exportDiscovery({output,articlePaths:[studyGuidePage.path, ...articlePaths],verification});
 // Chat status comes from the server-side function; no credentials or simulated
 // API responses belong in the static export.
-// Keep the original social-preview sources out of the public sky assets.
+// Keep unused social-preview sources out of the public sky assets.
 await cp(resolve(root, 'assets'), resolve(root, 'dist/assets'), {
   recursive: true,
-  filter: path => !/^sky\/(?:orbit|spiral|veil|drifter)\.webp$/.test(relative(resolve(root,'assets'),path).replaceAll('\\','/'))
+  filter: path => !/^sky\/(?:orbit|veil|drifter)\.webp$/.test(relative(resolve(root,'assets'),path).replaceAll('\\','/'))
 });
 const portraitData = JSON.parse(await readFile(resolve(root, 'assets/portrait/evan-face.json'), 'utf8'));
 let homeStyles = await readFile(resolve(output, 'home-polish.css'), 'utf8');

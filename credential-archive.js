@@ -43,6 +43,10 @@ export function mountCredentialArchive(section, {signal} = {}) {
     on(button, 'click',()=>openDocument(button.dataset.document));
   }
   if (!section) return;
+  on(section, 'click', event => {
+    const card = event.target.closest('[data-collectible]');
+    if (card) openDocument(card.dataset.collectible);
+  });
   const track = section.querySelector('.document-track');
   const cards = [];
   for (const record of credentialDocuments) {

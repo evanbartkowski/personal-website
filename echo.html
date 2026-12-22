@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>The receiver | Evan Bartkowski</title>
+  <link rel="icon" href="/favicon.svg">
+  <!-- shared:styles -->
+  <script src="/navigation.js" type="module"></script>
+</head>
+<body data-page="echo">
+  <a class="skip-link" href="#listening-post">Skip to content</a>
+  <!-- shared:header -->
+  <main id="listening-post" class="section-wrap">
+    <p class="signal-label">Deep space radio</p>
+    <h1>The receiver</h1>
+    <div id="echo-wave" aria-hidden="true"></div>
+    <label for="receiver" id="frequency">104.0 MHz</label>
+    <input id="receiver" type="range" min="1020" max="1080" value="1040" step="1" aria-label="Tune the radio">
+    <div aria-live="polite">
+      <p id="echo-hint">A hiss, then a sound like distant surf. Someone wrote the frequency in the margin of a blog post.</p>
+      <div id="echo-story" hidden>
+        <p>“You found my little blue world. When you cast it back, aim for the gap between the two brightest stars.”</p>
+        <p id="echo-ending" hidden>The seven notes rise together. A school of silver lights carries the planet home. On the dock, a second fishing rod waits for you.</p>
+      </div>
+    </div>
+    <a href="/observatory.html">← Return to the observatory</a>
+  </main>
+  <!-- shared:tools -->
+</body>
+</html>

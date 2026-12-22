@@ -1,4 +1,5 @@
 import { profile, projects, portfolioNotes } from './content.js';
+import { mountExploration } from './exploration.js';
 import { mountCredentialArchive } from './credential-archive.js';
 import { createVirtualShell, VIRTUAL_SHELL_COMMANDS } from './virtual-shell.js';
 import { mountDysonFallback, mountDestinations } from './dyson-fallback.js';
@@ -25,6 +26,7 @@ const portraitChat = mountPortraitChat($('#portrait-conversation'), {
 });
 lifecycle.cleanup(() => portraitChat?.dispose());
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+mountExploration(lifecycle, openProject, escapeHTML);
 lifecycle.cleanup(mountCredentialArchive($('#credentials'), {signal: lifecycle.signal}));
 lifecycle.cleanup(mountVisitorMap($('#visitor-map')));
 for (const link of $$('.college-projects-link')) on(link, 'click', () => {
@@ -66,12 +68,13 @@ function openProject(id) {
   projectDialog.dataset.projectTheme = project.id;
   $('#project-dialog-content').innerHTML = `
     <img class="project-dialog-art${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" />
-    <div class="project-dialog-body"><div class="eyebrow">${escapeHTML(project.category)}</div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p>
+    <div class="project-dialog-body"><div class="dossier-line"><div class="eyebrow">${escapeHTML(project.category)}</div><a href="${escapeHTML(project.artwork)}" target="_blank" rel="noopener">Full ${project.imageType === 'screenshot' ? 'screenshot' : 'concept art'} ↗</a></div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><h3 class="dossier-story">Backstory</h3><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p>
       <section class="project-highlights"><h3>Technical highlights</h3>
         <ul>${project.highlights.map(item => '<li>' + escapeHTML(item) + '</li>').join('')}</ul>
       </section><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" class="button button-primary">${escapeHTML(project.linkLabel)} <span aria-hidden="true">↗</span></a>` : `<p class="project-demo-note">${project.wip ? 'WORK IN PROGRESS · Currently in active prototype development.' : 'DEVELOPMENT PROJECT · Get in touch for a walkthrough.'}</p><a href="#contact" class="button button-secondary" data-close-project>Ask about this project <span aria-hidden="true">↗</span></a>`}</div>`;
   closeOtherDialogs(projectDialog);
   if (!projectDialog.open) projectDialog.showModal();
+  projectDialog.scrollTop = 0;
   on($('[data-close-project]', projectDialog), 'click', () => projectDialog.close());
 }
 on(projectGrid, 'click', event => {
@@ -98,6 +101,7 @@ for (const button of $$('[data-filter]')) {
       article.hidden = !matchesProject(project, filter);
       if (!article.hidden) {count++; article.classList.add('visible');}
     }
+    for (const planet of $$('[data-world]')) planet.hidden = $('#'+planet.dataset.world).hidden;
     if ($('#filter-status')) $('#filter-status').textContent = `${count} projects shown.`;
   });
 }

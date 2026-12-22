@@ -2,7 +2,7 @@ import './visitor-tracking.js';
 import { mountPortfolioPage } from './app.js';
 import { mountSettings } from './settings.js';
 
-const PAGES = new Set(['/', '/index.html', '/about.html', '/experience.html', '/credentials.html', '/projects.html', '/blog.html', '/blog', '/blog/', '/blog/editor', '/blog/editor/', '/blog/microsoft-information-security-administrator.html']);
+const PAGES = new Set(['/observatory.html', '/echo.html', '/', '/index.html', '/about.html', '/experience.html', '/credentials.html', '/projects.html', '/blog.html', '/blog', '/blog/', '/blog/editor', '/blog/editor/', '/blog/microsoft-information-security-administrator.html']);
 const normalizePath = path => /^\/blog(?:\/editor)?\/?$/.test(path) ? '/blog.html' : path === '/index.html' ? '/' : path;
 const settings = mountSettings();
 let activePage, pending, positionFrame;

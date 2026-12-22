@@ -203,6 +203,11 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   let frameId = 0, lastTick = 0, lastPaint = 0, pageTime = 0, scroll = scrollY, scrollTarget = scrollY;
   let renderedFrames = 0, lastActiveEvent = '';
   let previewOverride = null;
+  let flightStart = -Infinity;
+  function callFlight() {
+    if (!reduceMotion && sharedUniverse.time - flightStart >= 18) flightStart = sharedUniverse.time;
+  }
+  window.addEventListener('portfolio:starflight',callFlight);
   let pointerPresent = false;
   let mouse = { x: 0.5, y: 0.5 }, target = { x: 0.5, y: 0.5 };
   const backdropCfg = BACKDROP_CONFIGS[page] || BACKDROP_CONFIGS.home;
@@ -985,7 +990,9 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       circle(ctx, x, y, star.r * 0.85, `rgba(167,199,255,${0.12 + 0.10 * Math.sin(activeTime * 0.45 + star.phase)})`);
     }
 
-    const passage = active ? sharedUniverse.events(ctx, clockTime, width, height, compact, cosmosGL, previewOverride) : '';
+    const flight = (clockTime - flightStart) / 18;
+    const passage = active ? sharedUniverse.events(ctx, clockTime, width, height, compact, cosmosGL,
+      previewOverride ?? (flight < 1 ? {name:'starflight', progress:flight} : null)) : '';
     lastActiveEvent = previewOverride?.name || passage || (sharedUniverse.comet ? 'comet' : '') || (sharedUniverse.nova ? 'supernova' : '') || (sharedUniverse.meteor ? 'shooting-star' : '');
     if (active) drawRareEvents(clockTime, mobile);
 
@@ -1133,6 +1140,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   resume();
 
   return () => {
+    window.removeEventListener('portfolio:starflight',callFlight);
     // Snapshot the outgoing scene for a smooth 0.65s cross-page blend.
     if (!reduceMotion && canvas.width > 0 && canvas.height > 0) {
       try {

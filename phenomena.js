@@ -8,7 +8,7 @@ const timings = {
   alignment: [340, 780, 52],
 };
 
-// Full 11-phenomenon catalog for the living universe engine.
+// Full phenomenon catalog for the living universe engine.
 export const PHENOMENA_SPEC = {
   'shooting-star':   { frequency: 'common',      minWait: 10,  maxWait: 26,  duration: 1.4 },
   comet:             { frequency: 'occasional',  minWait: 42,  maxWait: 120, duration: 10 },
@@ -16,6 +16,7 @@ export const PHENOMENA_SPEC = {
   transit:           { frequency: 'uncommon',    minWait: 95,  maxWait: 210, duration: 22 },
   sunrise:           { frequency: 'uncommon',    minWait: 120, maxWait: 260, duration: 26 },
   aurora:            { frequency: 'uncommon',    minWait: 85,  maxWait: 220, duration: 28 },
+  starflight:        { frequency: 'rare',        minWait: 210, maxWait: 520, duration: 18 },
   eclipse:           { frequency: 'rare',        minWait: 175, maxWait: 420, duration: 40 },
   alignment:         { frequency: 'rare',        minWait: 300, maxWait: 680, duration: 50 },
   pulsar:            { frequency: 'very-rare',   minWait: 380, maxWait: 820, duration: 24 },
@@ -23,7 +24,7 @@ export const PHENOMENA_SPEC = {
   'black-hole-lens': { frequency: 'exceptional', minWait: 620, maxWait: 1280, duration: 30 },
 };
 
-const EXTENDED_KEYS = ['shower', 'transit', 'sunrise', 'aurora', 'eclipse', 'alignment', 'pulsar', 'black-hole-lens'];
+const EXTENDED_KEYS = ['shower', 'transit', 'sunrise', 'aurora', 'starflight', 'eclipse', 'alignment', 'pulsar', 'black-hole-lens'];
 const TAU = Math.PI * 2;
 
 function orb(c, x, y, r, color) {
@@ -112,6 +113,41 @@ export function renderPassage(c, kind, p, w, h, seed, compact, extras = null) {
   const unit = Math.min(w, h);
   const x = w * (0.16 + 0.68 * seed);
   const y = h * (0.14 + 0.16 * seed);
+
+  // A migrating school leaves two fine ribbons in each wake.
+  if (kind === 'starflight') {
+    const course = t => h * (0.25 + seed * 0.2 + 0.084 * Math.sin(t * TAU));
+    for (let i = 0; i < (compact ? 5 : 9); i++) {
+      const t = 1.54 * p - 0.11 - Math.ceil(i / 2) * 0.058;
+      const scale = unit * (i ? 0.009 : 0.016);
+      const offset = unit * ((i % 2 ? 1 : -1) * Math.ceil(i/2) * 0.033 + 0.009 * Math.sin(22*t+i));
+      const a = t * w, b = course(t) + offset;
+      const tint = i % 3 ? '143,221,255' : '255,219,150';
+      halo(c, a, b, scale * 4, tint, 0.65);
+      const trail = c.createLinearGradient(a - w*0.16, b, a, b);
+      trail.addColorStop(0, 'rgba('+tint+',0)');
+      trail.addColorStop(1, 'rgba('+tint+',0.9)');
+      c.strokeStyle = trail;
+      c.lineWidth = 1.1;
+      for (const side of [-1,1]) {
+        c.beginPath();
+        for (let k=0; k<=24; k++) {
+          const u = t - k/150;
+          c.lineTo(w*u,course(u)+offset+scale*side*Math.sin(k*0.42+p*42)*k/19);
+        }
+        c.stroke();
+        const fin = side*scale*(1.1+0.6*Math.sin(54*p+i));
+        c.beginPath();
+        c.moveTo(a+scale,b);
+        c.quadraticCurveTo(a,b,a-scale, b+fin);
+        c.quadraticCurveTo(a-scale*0.4,b,a-scale,b);
+        c.fillStyle = 'rgba('+tint+',0.84)';
+        c.fill();
+      }
+      orb(c,a,b,scale*0.22,'white');
+    }
+    return;
+  }
 
   if (kind === 'shower') {
     const count = compact ? 8 : 16;
@@ -407,7 +443,7 @@ export function createPassages(random) {
   };
 }
 
-// Extended 11-event scheduler for the living universe engine.
+// Extended event scheduler for the living universe engine.
 // Includes randomized quiet cooldowns between major events and preview override for QA inspection.
 export function createUniverseEvents(random) {
   let current = null;
