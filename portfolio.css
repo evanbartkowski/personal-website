@@ -67,7 +67,7 @@ body :is(.section-wrap:not(.site-footer,#about,.visitor-section,#work,#explore,.
 }
 body > .site-header, body > .blog-header, body > .blog-header.has-site-settings {
   width:100%; height:var(--mast); min-height:0; max-width:none; margin:0;
-  padding:0 var(--edge); border:0; gap:14px; z-index:20;
+  padding:0 clamp(22px, 2.6vw, 44px); border:0; gap:14px; z-index:20;
 }
 body .site-header .brand, body .blog-header .blog-brand {
   display:block; width:72px; height:55px; overflow:hidden; text-indent:-999px;

@@ -136,8 +136,17 @@ export function mountSecrets() {
   let buffer = [];
   window.addEventListener('keydown', event => {
     const tag = event.target?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target?.isContentEditable) return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
     const key = String(event.key || '').toLowerCase();
+    // Global fullscreen toggle on F (ignored while holding modifiers or inside the arcade canvas).
+    if (key === 'f' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      if (!(event.target instanceof Element && event.target.closest('.terminal-game-canvas'))) {
+        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+        else if (document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
+      }
+    }
     buffer.push(key);
     if (buffer.length > KONAMI.length) buffer.shift();
     if (buffer.length === KONAMI.length && buffer.every((val, idx) => val === KONAMI[idx])) {

@@ -214,6 +214,9 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   window.addEventListener('portfolio:starflight',callFlight);
   let pointerPresent = false;
   let pointerOverSkillTree = false;
+  let pointerOverPortrait = false;
+  let constellationFade = new Map();
+  let lastConstellationAt = 0;
   let mouse = { x: 0.5, y: 0.5 }, target = { x: 0.5, y: 0.5 };
   const backdropCfg = BACKDROP_CONFIGS[page] || BACKDROP_CONFIGS.home;
   const backdropShader = `skyBackdrop_${backdropCfg.style ?? 0}`;
@@ -1205,41 +1208,60 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     }
 
     let links = 0;
-    if (nearby.length > 1 && !pointerOverSkillTree) {
+    const nowMs = performance.now();
+    const fadeDt = lastConstellationAt ? Math.min(0.1, (nowMs - lastConstellationAt) / 1000) : 0.016;
+    lastConstellationAt = nowMs;
+    const activeEdges = new Set();
+    const blocked = pointerOverSkillTree || pointerOverPortrait;
+    if (nearby.length > 1 && !blocked && pointerPresent) {
       const points = nearby.sort((a, b) => a.distance - b.distance).slice(0, 9);
       points.sort((a, b) => Math.atan2(a.y - pointerY, a.x - pointerX) - Math.atan2(b.y - pointerY, b.x - pointerX));
       // Keep exact rgba(155,191,226, prefix for qa-motion.mjs constellation verification.
       const maxEdge = mobile ? 165 : 225;
-      for (let index = 0; index < points.length; index++) {
-        const first = points[index], second = points[(index + 1) % points.length];
+      const drawEdge = (first, second, baseAlpha, scaleAlpha, widthPx) => {
         const distance = Math.hypot(first.x - second.x, first.y - second.y);
-        if (distance > maxEdge || index === 1 && points.length === 2) continue;
+        if (distance > maxEdge) return false;
+        const key = `${Math.round(first.x / 6)},${Math.round(first.y / 6)}:${Math.round(second.x / 6)},${Math.round(second.y / 6)}`;
+        activeEdges.add(key);
+        const cur = Math.min(1, (constellationFade.get(key) || 0) + fadeDt / 0.55);
+        constellationFade.set(key, cur);
+        const ease = cur * cur * (3 - 2 * cur);
         const strength = (1 - Math.max(first.distance, second.distance) / influence);
         ctx.beginPath(); ctx.moveTo(first.x, first.y); ctx.lineTo(second.x, second.y);
-        ctx.strokeStyle = `rgba(155,191,226,${(0.12 + strength * 0.42).toFixed(3)})`;
-        ctx.lineWidth = 0.95; ctx.stroke();
-        links++;
+        ctx.strokeStyle = `rgba(155,191,226,${((baseAlpha + strength * scaleAlpha) * ease).toFixed(3)})`;
+        ctx.lineWidth = widthPx; ctx.stroke();
+        return true;
+      };
+      for (let index = 0; index < points.length; index++) {
+        if (index === 1 && points.length === 2) continue;
+        if (drawEdge(points[index], points[(index + 1) % points.length], 0.12, 0.42, 0.95)) links++;
       }
       // Subtle secondary chord links create a crisp star-chart constellation web.
       if (points.length >= 4) {
         for (let index = 0; index < points.length; index += 2) {
-          const first = points[index], second = points[(index + 2) % points.length];
-          const distance = Math.hypot(first.x - second.x, first.y - second.y);
-          if (distance > maxEdge * 0.85) continue;
-          const strength = (1 - Math.max(first.distance, second.distance) / influence);
-          ctx.beginPath(); ctx.moveTo(first.x, first.y); ctx.lineTo(second.x, second.y);
-          ctx.strokeStyle = `rgba(155,191,226,${(0.06 + strength * 0.22).toFixed(3)})`;
-          ctx.lineWidth = 0.65; ctx.stroke();
+          drawEdge(points[index], points[(index + 2) % points.length], 0.06, 0.22, 0.65);
         }
       }
-      // Soft illuminated vertex glints on connected constellation stars.
+      // Soft illuminated vertex glints fading in smoothly with the constellation.
       for (const p of points) {
-        const glowAlpha = 0.14 + (1 - p.distance / influence) * 0.40;
+        const pk = `p:${Math.round(p.x / 6)},${Math.round(p.y / 6)}`;
+        activeEdges.add(pk);
+        const cur = Math.min(1, (constellationFade.get(pk) || 0) + fadeDt / 0.50);
+        constellationFade.set(pk, cur);
+        const ease = cur * cur * (3 - 2 * cur);
+        const glowAlpha = (0.14 + (1 - p.distance / influence) * 0.40) * ease;
         const nodeGlow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 5.2);
         nodeGlow.addColorStop(0, `rgba(198,228,255,${glowAlpha.toFixed(3)})`);
         nodeGlow.addColorStop(1, 'rgba(155,191,226,0)');
         circle(ctx, p.x, p.y, 5.2, nodeGlow);
-        circle(ctx, p.x, p.y, 1.35, `rgba(228,244,255,${Math.min(0.92, glowAlpha + 0.32).toFixed(3)})`);
+        circle(ctx, p.x, p.y, 1.35, `rgba(228,244,255,${Math.min(0.92, glowAlpha + 0.30 * ease).toFixed(3)})`);
+      }
+    }
+    for (const [k, v] of constellationFade) {
+      if (!activeEdges.has(k)) {
+        const next = v - fadeDt / 0.35;
+        if (next <= 0.01) constellationFade.delete(k);
+        else constellationFade.set(k, next);
       }
     }
 
@@ -1372,6 +1394,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   function pointer(event) {
     if (event.pointerType === 'touch' || reduceMotion || !width || !height) return;
     pointerOverSkillTree = Boolean(event.target instanceof Element && event.target.closest('#skill-map .tree-window'));
+    pointerOverPortrait = Boolean(event.target instanceof Element && event.target.closest('.portrait-launch, #portrait'));
     if (!pointerPresent) {
       pointerPresent = true;
       field.dataset.pointerActive = 'true';

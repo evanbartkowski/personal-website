@@ -108,6 +108,8 @@ export function mountTerminalArcade(panel, {dialog, onExit = () => {}} = {}) {
     $('[data-arcade-action="flap"]').hidden = !flappy;
     for (const button of panel.querySelectorAll('[data-arcade-hold]')) button.hidden = flappy;
     const pause = $('[data-arcade-action="pause"]'); pause.textContent = state.status === 'paused' ? 'Resume' : 'Pause'; pause.disabled = !['running', 'paused'].includes(state.status);
+    pause.hidden = flappy;
+    const restart = $('[data-arcade-action="restart"]'); if (restart) restart.hidden = flappy;
     overlay.hidden = state.status === 'running';
     const title = state.status === 'ready' ? (flappy ? 'A little flight. A long way home.' : 'You. A paddle. Deep space.') : state.status === 'paused' ? (flappy ? 'Flight on hold' : 'Match on hold') : state.status === 'quit' ? 'Back among the stars' : flappy ? 'One more orbit?' : state.winner === 'you' ? 'The galaxy is yours.' : 'The rematch is calling.';
     overlay.querySelector('strong').textContent = title;
