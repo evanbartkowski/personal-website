@@ -294,5 +294,23 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   cleanup(()=>observer.disconnect());
   resize();
   display(stars[0]);
+  // Illuminate the nearest skill-tree constellation on pointer proximity instead of global ambient lines.
+  let nearGroup;
+  on(viewport,'pointermove',e=>{
+    if(e.pointerType==='touch'||!w||!h)return;
+    const rect=viewport.getBoundingClientRect();
+    const px=e.clientX-rect.left,py=e.clientY-rect.top;
+    let best=118,match;
+    for(const s of stars){
+      const dist=Math.hypot(screenX(s.u)-px,screenY(s.v)-py);
+      if(dist<best){best=dist;match=s.group;}
+    }
+    if(match!==nearGroup){
+      nearGroup?.field.classList.remove('is-glow');
+      nearGroup=match;
+      nearGroup?.field.classList.add('is-glow');
+    }
+  });
+  on(viewport,'pointerleave',()=>{nearGroup?.field.classList.remove('is-glow');nearGroup=undefined;});
   on(document,'keydown',e=>{if(e.key==='Escape'&&preview)hidePreview()});
 }

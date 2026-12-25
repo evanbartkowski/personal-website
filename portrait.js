@@ -175,43 +175,41 @@ export function mountPortrait(host) {
     const shimmer=.92+.08*Math.max(0,breath);
     context.save();
     context.fillStyle=light;
-    // Whisper-soft translucent fill clipped cleanly inside upper and lower lip bands.
+    // Whisper-soft translucent shimmer integrated into the starlight lattice (never a painted/solid fill).
     context.save();
     traceBand(upper,upperIn);
     context.clip();
-    context.globalAlpha=(.085+.04*speech)*dim*shimmer;
+    context.globalAlpha=(.032+.02*speech)*dim*shimmer;
     context.fillRect(0,0,width,height);
-    // Subtle soft bow sheen strictly inside the upper lip contour.
     const uPeakL=projected[upper[mid-3]],uPeakR=projected[upper[mid+3]];
     const uMidX=(uPeakL.x+uPeakR.x)*.5,uMidY=(uPeakL.y+uPeakR.y)*.5;
     context.save();
-    context.translate(uMidX,uMidY+scale*.012);
-    context.scale(2.1,.68);
-    const uSheen=context.createRadialGradient(0,0,0,0,0,scale*.055);
-    uSheen.addColorStop(0,ink(colors.light,(.18+.06*speech)*dim*shimmer));
+    context.translate(uMidX,uMidY+scale*.011);
+    context.scale(1.9,.55);
+    const uSheen=context.createRadialGradient(0,0,0,0,0,scale*.048);
+    uSheen.addColorStop(0,ink(colors.light,(.09+.04*speech)*dim*shimmer));
     uSheen.addColorStop(1,ink(colors.light,0));
     context.globalAlpha=1;context.fillStyle=uSheen;
-    context.beginPath();context.arc(0,0,scale*.055,0,Math.PI*2);context.fill();
+    context.beginPath();context.arc(0,0,scale*.048,0,Math.PI*2);context.fill();
     context.restore();
     context.restore();
 
     context.save();
     traceBand(lowerIn,lower);
     context.clip();
-    context.globalAlpha=(.095+.05*speech)*dim*shimmer;
+    context.globalAlpha=(.035+.025*speech)*dim*shimmer;
     context.fillStyle=light;
     context.fillRect(0,0,width,height);
-    // Soft elongated horizontal light catch strictly inside the lower lip cushion.
     const lMidP=projected[contours.lowerMid[mid]];
     context.save();
     context.translate(lMidP.x,lMidP.y);
-    context.scale(2.2,.62);
-    const lSheen=context.createRadialGradient(0,0,0,0,0,scale*.064);
-    lSheen.addColorStop(0,ink(colors.light,(.24+.10*speech)*dim*shimmer));
-    lSheen.addColorStop(.55,ink(colors.energy,.06*dim));
+    context.scale(2.0,.48);
+    const lSheen=context.createRadialGradient(0,0,0,0,0,scale*.052);
+    lSheen.addColorStop(0,ink(colors.light,(.11+.06*speech)*dim*shimmer));
+    lSheen.addColorStop(.6,ink(colors.energy,.035*dim));
     lSheen.addColorStop(1,ink(colors.light,0));
     context.globalAlpha=1;context.fillStyle=lSheen;
-    context.beginPath();context.arc(0,0,scale*.064,0,Math.PI*2);context.fill();
+    context.beginPath();context.arc(0,0,scale*.052,0,Math.PI*2);context.fill();
     context.restore();
     context.restore();
 
@@ -302,13 +300,12 @@ export function mountPortrait(host) {
     const breath=staticMotion?0:Math.pow(.5+.5*Math.sin(breathPhase),1.32)*2-1;
     const breathLag=staticMotion?0:Math.pow(.5+.5*Math.sin(breathPhase-.38),1.32)*2-1;
 
-    // Idle head drift breathes visibly when passive, and yields smoothly to the cursor.
+    // Idle head turn/tilt drifts gently; avoid rigid vertical bouncing so the facial mesh itself flows.
     const driftWeight=staticMotion?0:lerp(1,.05,pointerPresence);
-    const turn=staticMotion?-.075:yaw+(Math.sin(t*.46)*.068+Math.sin(t*.21+1.4)*.044+Math.sin(t*.83+2.8)*.012)*driftWeight;
-    const tilt=staticMotion?-.018:pitch+(Math.sin(t*.59+.6)*.032+Math.sin(t*.25+2.1)*.020+breath*.014)*driftWeight;
-    const bank=staticMotion?0:roll+(Math.sin(t*.34+2.3)*.030+Math.sin(t*.15+.4)*.016)*driftWeight;
+    const turn=staticMotion?-.075:yaw+(Math.sin(t*.42)*.074+Math.sin(t*.19+1.4)*.048+Math.sin(t*.79+2.8)*.012)*driftWeight;
+    const tilt=staticMotion?-.018:pitch+(Math.sin(t*.51+.6)*.022+Math.sin(t*.23+2.1)*.014)*driftWeight;
+    const bank=staticMotion?0:roll+(Math.sin(t*.31+2.3)*.032+Math.sin(t*.14+.4)*.018)*driftWeight;
     const sy=Math.sin(turn),cy=Math.cos(turn),sx=Math.sin(tilt),cx=Math.cos(tilt),sr=Math.sin(bank),cr=Math.cos(bank);
-    const headBreath=staticMotion?0:breathLag*.022;
     const browWave=staticMotion?0:Math.sin(t*.49+.8)*.5+.5;
 
     // Subtle resting mouth poise & breath-coupled whisper parting.
@@ -328,18 +325,23 @@ export function mountPortrait(host) {
         x+=.11*Math.sin(4*rawY+t*.82+rawX*3);
       }
       if(!staticMotion){
-        // Cursor gravity gently bends the nearby lattice, independently of the
-        // head's inertial rotation. Subtle multi-harmonic waves avoid a rigid mask feel.
-        const distance=(rawX-cursorX)**2+(rawY-cursorY)**2,influence=Math.exp(-distance*2.2),wave=Math.sin(t*1.65+rawY*3.8+rawX*2.1);
-        x+=(cursorX-rawX)*influence*.020;
+        // Organic liquid-constellation flow sweeps continuously across the facial lattice
+        // (cheekbones, brow, jaw, and nose ridge drift independently instead of bouncing up/down).
+        const distance=(rawX-cursorX)**2+(rawY-cursorY)**2,influence=Math.exp(-distance*2.2);
+        const flowPhase=rawY*3.4+rawX*2.3-t*1.15;
+        const flowX=Math.sin(flowPhase)*.016+Math.cos(rawY*2.1+t*.74+rawX*1.7)*.010;
+        const flowY=Math.cos(rawX*3.1-rawY*2.6+t*.92)*.013+Math.sin(rawY*4.2+t*1.28)*.007;
+        const flowZ=Math.sin(t*1.05+rawY*3.1-rawX*1.9)*.018+Math.cos(rawX*2.5+rawY*1.8-t*.78)*.012;
+        const anchorSoft=(kind==='optic'||kind==='iris'||kind==='mouth')?.26:kind==='skull'?.85:1;
+        x+=(cursorX-rawX)*influence*.020+flowX*anchorSoft;
         if(kind==='shoulder'){
           const chest=clamp((rawY-geometry.minY)/1.0,0,1);
-          x*=1+breath*.028*chest;
-          y+=(cursorY-rawY)*influence*.010+breath*.024*chest;
+          x*=1+breath*.022*chest;
+          y+=(cursorY-rawY)*influence*.010+flowY*.7*chest;
         }else{
-          y+=(cursorY-rawY)*influence*.012+headBreath;
+          y+=(cursorY-rawY)*influence*.012+flowY*anchorSoft;
         }
-        z+=influence*(.012+wave*.009)+Math.sin(t*.92+rawY*2.9+rawX*1.3)*.0065;
+        z+=influence*(.012+Math.sin(t*1.5+rawY*3.4)*.009)+flowZ*anchorSoft;
         if(kind==='fragment'){
           const phase=index*.37;
           x+=Math.sin(t*.72+index)*.024+Math.cos(t*.29+phase)*.012;
@@ -403,12 +405,37 @@ export function mountPortrait(host) {
     }
     const light=spectrumAt(width*.5,height*.5-scale*.17);
     context.globalCompositeOperation='lighter';
-    // The first two circles are always the projected optical centers (468 and
-    // 473). Soft radial light stays inside the filaments, never a solid eye.
+    // Soft halo + radiant four-pointed star inside both eyes (replaces plain circular dots).
     for(const center of [468,473]){
-      const p=projected[center],radius=scale*.18,glow=context.createRadialGradient(p.x,p.y,0,p.x,p.y,radius);
-      glow.addColorStop(0,ink(colors.iris,.75*eyePulse*dim));glow.addColorStop(.30,ink(colors.optic,.24*eyePulse*dim));glow.addColorStop(1,ink(colors.iris,0));
+      const p=projected[center],radius=scale*.17,glow=context.createRadialGradient(p.x,p.y,0,p.x,p.y,radius);
+      glow.addColorStop(0,ink(colors.iris,.68*eyePulse*dim));glow.addColorStop(.32,ink(colors.optic,.20*eyePulse*dim));glow.addColorStop(1,ink(colors.iris,0));
       context.fillStyle=glow;context.beginPath();context.arc(p.x,p.y,radius,0,Math.PI*2);context.fill();
+      if(eyeOpenness>.18){
+        const starR=scale*(.078+.016*Math.sin(t*1.7+center)+thinkingBlend*.016+responseBlend*.012)*eyeOpenness;
+        const innerR=starR*.21;
+        const starTilt=(center===468?1:-1)*Math.sin(t*.42)*.08;
+        context.save();
+        context.translate(p.x+gazeX*scale*.010,p.y-gazeY*scale*.006);
+        context.rotate(starTilt);
+        context.scale(1,Math.max(.26,eyeOpenness));
+        const starGrad=context.createRadialGradient(0,0,0,0,0,starR);
+        starGrad.addColorStop(0,`rgba(255,255,255,${clamp(.98*eyePulse*dim,0,1)})`);
+        starGrad.addColorStop(.38,ink(colors.iris,clamp(.86*eyePulse*dim,0,1)));
+        starGrad.addColorStop(1,ink(colors.optic,0));
+        context.fillStyle=starGrad;
+        context.beginPath();
+        for(let k=0;k<8;k++){
+          const a=k*Math.PI/4;
+          const r=k%2===0?(k===2||k===6?starR*1.08:starR*.92):innerR;
+          if(k===0)context.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+          else context.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+        }
+        context.closePath();
+        context.fill();
+        context.fillStyle=`rgba(255,255,255,${clamp(.92*eyePulse*dim,0,1)})`;
+        context.beginPath();context.arc(0,0,starR*.14,0,Math.PI*2);context.fill();
+        context.restore();
+      }
     }
     paintNeuralField(scale,spectrumAt(0,0),t,activity,breath,dim);
     // Tapered sweeps extend the two eyelids and flex cleanly during blinks.
@@ -436,10 +463,10 @@ export function mountPortrait(host) {
       else if(optic){alpha=.57*eyePulse*lerp(1,.88,blinkAmt);widthBucket=1;lineWidthFactor=1.16;}
       else if(mouth){
         const w=edge.weight??1;
-        if(edge.lipBand==='seam'){alpha=.72*w;widthBucket=3;lineWidthFactor=.74;}
-        else if(edge.lipBand==='outer'){alpha=.58*w;widthBucket=4;lineWidthFactor=.62;}
-        else if(edge.lipBand==='mid'){alpha=.32*w;widthBucket=5;lineWidthFactor=.42;}
-        else{alpha=.26*w;widthBucket=6;lineWidthFactor=.34;}
+        if(edge.lipBand==='seam'){alpha=.54*w;widthBucket=3;lineWidthFactor=.58;}
+        else if(edge.lipBand==='outer'){alpha=.32*w;widthBucket=4;lineWidthFactor=.44;}
+        else if(edge.lipBand==='mid'){alpha=.22*w;widthBucket=5;lineWidthFactor=.34;}
+        else{alpha=.16*w;widthBucket=6;lineWidthFactor=.28;}
       }else if(edge.kind==='feature'){alpha=.46;widthBucket=1;lineWidthFactor=.80;}
       else if(edge.kind==='silhouette'){alpha=.52;widthBucket=1;lineWidthFactor=.80;}
       else if(edge.kind==='fragment'){alpha=.35;}

@@ -35,7 +35,7 @@ export function mountReactor(container, { onStatus } = {}) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
-  camera.position.set(0, .22, 9.5);
+  camera.position.set(0, .24, 11.8);
   camera.lookAt(0, 0, 0);
   scene.add(new THREE.AmbientLight(0x778398, .7));
   const key = new THREE.DirectionalLight(0xe4edff, 3.1);
@@ -351,7 +351,7 @@ export function mountReactor(container, { onStatus } = {}) {
         float dust=.34+.13*sin(8.*a+t+d*5.)+.1*sin(16.*theta-t);
         vec3 haze=mix(vec3(.09,.37,.78),vec3(.40,.26,.84),.5+.5*sin(a*3.-t*.34));
         plasma+=haze*dust*exp(-2.8*pow(abs(r-1.91),2.));
-        plasma*=1.-smoothstep(2.16,2.94,r);
+        plasma*=1.-smoothstep(1.88,2.68,r);
         gl_FragColor=vec4(plasma*(1.+uGlow*.52),1.);
       }`,
   }), scene);

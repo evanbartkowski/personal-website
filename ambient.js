@@ -93,7 +93,6 @@ const SCENES = {
   home: { name: 'orbital-frontier', seed: 481, warm: 0.3, rocks: 7, colors: ['79,109,153', '107,84,143', '65,135,156'], bodies: [
     { name: 'nebula', kind: 'nebula', x: 0.07, y: 0.95, offset: 10, depth: 0.46, size: 0.88, alpha: 0.54, radius: 190, angle: -0.3 },
     { name: 'distant-galaxy', kind: 'galaxy', x: 0.90, y: 1, offset: -65, depth: 0.38, size: 0.92, alpha: 0.82, radius: 190, angle: 0.0 },
-    { name: 'planet', kind: 'planet', variant: 'gas', x: 0.09, y: 0.81, mobileX: 0.84, mobileY: 1.16, depth: 0.78, size: 0.87, alpha: 0.86, radius: 130, angle: 0.06 },
     {name:'outbound-ship',kind:'ship',x:.8,y:.2,depth:.56,size:.61,alpha:.55,radius:65,flight:{duration:38,gap:720,delay:150,direction:-1,rise:.14}},
     { name: 'sun', kind: 'sun', starTemp: 0.52, x: 0.035, y: 1, offset: 145, depth: 0.75, size: 0.81, alpha: 0.78, radius: 170 },
     { name: 'moon', kind: 'moon', x: 0.12, y: 1, offset: 360, depth: 0.57, size: 0.84, alpha: 0.72, radius: 57, angle: -0.25 },
@@ -111,7 +110,7 @@ const SCENES = {
     { name: 'hover-cloud-east', kind: 'hoverCloud', x: 0.86, y: 0.62, mobileX: 0.82, mobileY: 0.72, depth: 0.44, size: 1.08, alpha: 0.80, radius: 210, angle: 0.26 },
     { name: 'nebula', kind: 'nebula', x: 0.89, y: 0.82, depth: 0.45, size: 0.96, alpha: 0.46, radius: 190, angle: -0.6 },
     { name: 'distant-galaxy', kind: 'galaxy', x: 0.07, y: 1, offset: 315, depth: 0.38, size: 0.56, alpha: 0.44, radius: 160, angle: 0.4 },
-    { name: 'black-hole', kind: 'blackHole', x: 0.94, y: 0.24, depth: 0.81, size: 0.92, alpha: 0.92, radius: 122, angle: 0.08 },
+    { name: 'black-hole', kind: 'blackHole', x: 0.955, y: 0.21, depth: 0.81, size: 0.70, alpha: 0.95, radius: 112, angle: 0.08 },
     {name:'courier',kind:'ship',x:.04,y:.7,depth:.59,size:.64,alpha:.55,radius:65,flight:{duration:32,gap:780,delay:170,direction:1,rise:.16}},
     { name: 'experience-quasar', kind: 'quasar', x: 0.085, y: 0.88, offset: 110, depth: 0.72, size: 1.18, alpha: 0.94, radius: 145, angle: 0.58 },
     { name: 'plasma-moon', kind: 'plasmaMoon', x: 0.90, y: 1, offset: 485, depth: 0.68, size: 1.12, alpha: 0.94, radius: 128, angle: -0.26 },
@@ -214,6 +213,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   }
   window.addEventListener('portfolio:starflight',callFlight);
   let pointerPresent = false;
+  let pointerOverSkillTree = false;
   let mouse = { x: 0.5, y: 0.5 }, target = { x: 0.5, y: 0.5 };
   const backdropCfg = BACKDROP_CONFIGS[page] || BACKDROP_CONFIGS.home;
   const backdropShader = `skyBackdrop_${backdropCfg.style ?? 0}`;
@@ -1065,8 +1065,8 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       };
       if (!['nebula', 'ship'].includes(body.kind)) {
         if (page === 'experience' && body.kind === 'blackHole') {
-          // Center the shadow in the margin beside the certification dates.
-          body.scale *= mobile ? .78 : .72;
+          // Keep the black hole compact in the clear right margin so cards never cover it.
+          body.scale *= mobile ? .58 : .56;
           body.x = width - (mobile ? 62 : Math.max(52, width*.045)) + px*.18;
           body.y += (mobile ? 166 : 258) - definition.y*height;
         }
@@ -1205,7 +1205,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     }
 
     let links = 0;
-    if (nearby.length > 1) {
+    if (nearby.length > 1 && !pointerOverSkillTree) {
       const points = nearby.sort((a, b) => a.distance - b.distance).slice(0, 9);
       points.sort((a, b) => Math.atan2(a.y - pointerY, a.x - pointerX) - Math.atan2(b.y - pointerY, b.x - pointerX));
       // Keep exact rgba(155,191,226, prefix for qa-motion.mjs constellation verification.
@@ -1371,6 +1371,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
 
   function pointer(event) {
     if (event.pointerType === 'touch' || reduceMotion || !width || !height) return;
+    pointerOverSkillTree = Boolean(event.target instanceof Element && event.target.closest('#skill-map .tree-window'));
     if (!pointerPresent) {
       pointerPresent = true;
       field.dataset.pointerActive = 'true';

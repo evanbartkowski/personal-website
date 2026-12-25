@@ -41,13 +41,14 @@ const milestones = [
  ['Aug 2024','Work','UMBC events','After working as a technician, I became lighting student manager for Events & Conference Services.',work+'#earlier'],
  ['Sep 2024','Study','AI4ALL','I completed the AI4ALL Ignite program.',documents],
  ['Jan 2025','Project','Seven Seas','I created the public repository for my Python underwater RPG on January 25.',projects+'#seas'],
- ['Mar 2025','Credential','Security+','I earned CompTIA Security+ on March 22, followed by CySA+ and CSAP in June.',documents],
+ ['Mar 2025','Credential','Security+','I earned CompTIA Security+ (SY0-701) on March 22, 2025.',documents],
  ['2025','Study','UMBC degree','I completed my B.S. in Computer Science, focusing on artificial intelligence and machine learning.',education],
- ['Jul 2025','Credential','Cloud Architect',proof.cloud[0],documents],
+ ['Jun 2025','Credential','CySA+','I earned CompTIA CySA+ (CS0-003) on June 7, 2025, alongside the stackable CSAP pathway.',documents],
+ ['Jul 2025','Credential','GCP PCA',proof.cloud[0],documents],
  ['Aug 2025','Work','CyberMaxx','I joined CyberMaxx as a Cybersecurity Operations Implementation Engineer.','#background'],
- ['Oct 2025','Credential','Network+','I earned my CompTIA Network+ certification.',documents],
+ ['Oct 2025','Credential','Network+','I earned my CompTIA Network+ (N10-009) certification.',documents],
  ['Sep 2026','Project','Starlight Fishing','I created the public repository for my browser fishing game on September 25.',projects+'#starlight'],
- ['Dec 2026','Credential','Microsoft','I earned the Information Security Administrator Associate credential on December 20.',documents],
+ ['Dec 2026','Credential','Microsoft SC-401','I earned Microsoft Certified: Information Security Administrator Associate (SC-401) on December 20, 2026.',documents],
  ['In progress','Study','Georgia Tech','I’m working toward an M.S. in Cybersecurity with a specialization in Information Security. Expected December 2028.',education],
 ];
 

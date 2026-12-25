@@ -498,20 +498,20 @@ vec3 diskSample(vec3 hit, vec3 dir) {
   float gravRedshift = sqrt(max(1.0 - 1.0 / r, 0.04));
   float shift = dop * gravRedshift;
 
-  // Cinematic Gargantua thermal palette: ivory-gold core → molten amber → rich copper → smoky slate-blue edge.
-  vec3 cCore = vec3(1.0, 0.95, 0.82);
-  vec3 cAmber = vec3(1.0, 0.54, 0.20);
-  vec3 cCopper = vec3(0.82, 0.22, 0.09);
-  vec3 cEdge = vec3(0.36, 0.48, 0.66);
-  vec3 col = mix(cCore, cAmber, smoothstep(0.0, 0.28, u));
-  col = mix(col, cCopper, smoothstep(0.24, 0.66, u));
-  col = mix(col, cEdge, smoothstep(0.58, 0.98, u) * 0.42 * (1.0 - filaments * 0.45));
-  // Subtle hot blueshift right on approaching inner crest.
-  col = mix(col, vec3(1.0, 0.98, 0.94), clamp((shift - 1.12) * 0.65, 0.0, 0.55));
+  // Ominous abyssal thermal palette: razor white-gold photon crest -> dark ember -> blood crimson -> phantom indigo outer halo.
+  vec3 cCore = vec3(1.0, 0.96, 0.86);
+  vec3 cAmber = vec3(1.0, 0.44, 0.12);
+  vec3 cCopper = vec3(0.58, 0.10, 0.08);
+  vec3 cEdge = vec3(0.18, 0.14, 0.34);
+  vec3 col = mix(cCore, cAmber, smoothstep(0.0, 0.24, u));
+  col = mix(col, cCopper, smoothstep(0.20, 0.62, u));
+  col = mix(col, cEdge, smoothstep(0.55, 0.98, u) * 0.62 * (1.0 - filaments * 0.42));
+  // Sharper approaching Doppler glare.
+  col = mix(col, vec3(1.0, 0.98, 0.95), clamp((shift - 1.06) * 0.78, 0.0, 0.68));
 
-  float radialProfile = pow(max(1.0 - sqrt(rIn * 0.90 / r), 0.0), 0.38) * pow(rIn / r, 1.12);
-  float beam = pow(clamp(shift, 0.52, 1.72), 1.65);
-  float intensity = radialProfile * filaments * beam * 5.8 * fade;
+  float radialProfile = pow(max(1.0 - sqrt(rIn * 0.90 / r), 0.0), 0.36) * pow(rIn / r, 1.18);
+  float beam = pow(clamp(shift, 0.42, 1.85), 1.85);
+  float intensity = radialProfile * filaments * beam * 6.4 * fade;
   return col * intensity;
 }
 
@@ -576,13 +576,14 @@ void main() {
     vel = nextVel;
   }
 
-  // Razor-thin shimmering Einstein photon sphere ring right around the pitch-black shadow.
-  float ringShimmer = 0.90 + 0.14 * sin(uTime * 1.4 + atan(vel.y, vel.x) * 3.0);
-  // Resolve the critical impact parameter in screen space even at small sizes.
+  // Ominous crisp Einstein photon sphere + subtle indigo gravitational lensing aura.
+  float ringShimmer = 0.92 + 0.16 * sin(uTime * 1.4 + atan(vel.y, vel.x) * 3.0);
   float boundary = abs(sqrt(h2) - 2.598);
-  float photon = exp(-boundary * 10.0) * 0.88 * ringShimmer;
-  float subRing = captured ? 0.0 : exp(-abs(minR - 1.85) * 6.5) * 0.42;
-  accum += mix(vec3(1.0, 0.96, 0.88), vec3(0.95, 0.68, 0.36), clamp((minR - 1.5) * 0.7, 0.0, 1.0)) * (photon + subRing) * trans;
+  float photon = exp(-boundary * 13.5) * 1.18 * ringShimmer;
+  float subRing = captured ? 0.0 : exp(-abs(minR - 1.85) * 7.2) * 0.56;
+  float dreadHalo = captured ? 0.0 : exp(-boundary * 1.9) * 0.14;
+  accum += mix(vec3(1.0, 0.95, 0.85), vec3(0.92, 0.34, 0.14), clamp((minR - 1.35) * 0.85, 0.0, 1.0)) * (photon + subRing) * trans;
+  accum += vec3(0.24, 0.14, 0.44) * dreadHalo * trans;
 
   // Faint background micro-stars sheared tangentially near the Einstein ring.
   if (!captured && minR < 5.5) {
@@ -1179,51 +1180,56 @@ void main() {
   float clouds = fbm2(swirlP * 6.4 + vec2(uSeed * 2.1, -uTime * 0.05));
   float wisps = ridged2(swirlP * 9.5 + (warp - 0.5) * 1.4 - vec2(uTime * 0.04, 0.0));
 
-  // Crisp dark cosmic rifts separating sweeping purple ribbons.
-  float rift = smoothstep(0.36, 0.88, 0.5 + 0.5 * sin(spiral + 1.25)) * smoothstep(0.14, 0.34, r) * wisps;
-  float ext = exp(-rift * 2.6);
+  // Deep ominous dark dust wisps curling through and obscuring parts of the violet vortex.
+  float darkTendril = fbm2(swirlP * 4.4 - vec2(uTime * 0.06, -uSeed * 3.1));
+  float darkCurl = ridged2(swirlP * 6.2 + vec2(darkTendril * 1.8, -uTime * 0.04));
+  float rift = smoothstep(0.30, 0.86, 0.5 + 0.5 * sin(spiral + 1.15)) * smoothstep(0.10, 0.32, r) * wisps;
+  float darkVeil = smoothstep(0.46, 0.88, darkTendril * darkCurl) * smoothstep(0.08, 0.48, r) * (1.0 - smoothstep(0.76, 1.0, r));
+  float ext = exp(-rift * 3.6 - darkVeil * 2.8);
 
   float radial = smoothstep(0.98, 0.16, r);
-  float armMask = (mainArm * (0.38 + 0.82 * clouds * wisps) + spurArm * clouds) * radial * smoothstep(0.05, 0.20, r);
+  float armMask = (mainArm * (0.36 + 0.84 * clouds * wisps) + spurArm * clouds) * radial * smoothstep(0.04, 0.18, r);
 
   // Turbulent inner lilac outflow clouds billowing left & right of the blazing vertical spindle.
   float wingShape = exp(-p.x * p.x * 5.8 - p.y * p.y * 20.0);
-  float wings = wingShape * (0.38 + 0.95 * wisps * clouds) * (0.9 + 0.1 * sin(uTime * 1.0));
+  float wings = wingShape * (0.34 + 0.92 * wisps * clouds) * (0.9 + 0.1 * sin(uTime * 1.0)) * (1.0 - darkVeil * 0.55);
 
   // Sharp blazing vertical white-lavender core slash (upright while spiral arms rotate!).
   float pulse = 0.94 + 0.08 * sin(uTime * 1.35 + uSeed * 5.0);
   float cx = abs(raw.x), cy = abs(raw.y);
-  float spindleCore = exp(-cx * cx * 720.0 - cy * cy * 12.5) * 3.8 * pulse;
-  float verticalSpike = exp(-cx * 28.0 - cy * 3.1) * 1.85 * pulse;
-  float violetSheath = exp(-cx * 11.5 - cy * 2.1) * 0.72 * pulse;
-  float softGlow = exp(-r * 3.4) * 0.36;
+  float spindleCore = exp(-cx * cx * 720.0 - cy * cy * 12.5) * 3.4 * pulse;
+  float verticalSpike = exp(-cx * 28.0 - cy * 3.1) * 1.65 * pulse;
+  float violetSheath = exp(-cx * 11.5 - cy * 2.1) * 0.68 * pulse;
+  float softGlow = exp(-r * 3.6) * 0.30;
 
   // Crisp un-stretched circular pinpoint stars spiraling softly along the arms.
   vec2 sg = rotRaw * 24.0;
   vec3 sh = hash33(vec3(floor(sg), uSeed * 23.0 + 5.0));
   float tw = 0.70 + 0.30 * sin(uTime * (1.4 + sh.z * 2.8) + sh.z * 43.0);
   vec2 sd = fract(sg) - (0.15 + 0.70 * sh.xy);
-  float pinpoint = step(0.68, sh.z) * exp(-dot(sd, sd) * 165.0) * (armMask * 2.1 + softGlow * 0.95 + wings * 0.75) * tw;
+  float pinpoint = step(0.68, sh.z) * exp(-dot(sd, sd) * 165.0) * (armMask * 2.0 + softGlow * 0.9 + wings * 0.7) * tw * (1.0 - darkVeil * 0.7);
 
-  vec3 deepIndigo = vec3(0.20, 0.07, 0.48);
-  vec3 royalViolet = vec3(0.54, 0.18, 0.98);
-  vec3 magentaPink = vec3(0.82, 0.26, 0.84);
-  vec3 lilacGlow = vec3(0.86, 0.72, 1.0);
+  vec3 deepAbyss = vec3(0.06, 0.02, 0.16);
+  vec3 deepIndigo = vec3(0.16, 0.05, 0.42);
+  vec3 royalViolet = vec3(0.48, 0.14, 0.92);
+  vec3 magentaPink = vec3(0.74, 0.20, 0.78);
+  vec3 lilacGlow = vec3(0.84, 0.68, 1.0);
   vec3 pureWhite = vec3(1.0, 0.98, 1.0);
 
   vec3 armCol = mix(deepIndigo, royalViolet, smoothstep(0.12, 0.68, mainArm * clouds));
-  armCol = mix(armCol, magentaPink, smoothstep(0.58, 0.94, clouds) * (0.45 + 0.35 * r));
-  armCol = mix(armCol, lilacGlow, smoothstep(0.55, 0.96, wisps * (1.0 - r * 0.75)) * 0.52);
+  armCol = mix(armCol, magentaPink, smoothstep(0.58, 0.94, clouds) * (0.42 + 0.32 * r));
+  armCol = mix(armCol, lilacGlow, smoothstep(0.55, 0.96, wisps * (1.0 - r * 0.75)) * 0.48);
 
-  vec3 col = armCol * armMask * ext * 1.95;
-  col += royalViolet * (softGlow + violetSheath);
-  col += mix(lilacGlow, pureWhite, 0.52) * (wings * 1.15 + pinpoint * 1.8);
+  vec3 col = mix(armCol * armMask * ext * 1.95, deepAbyss * 0.35, darkVeil * 0.58 * radial);
+  col += royalViolet * (softGlow + violetSheath) * (1.0 - darkVeil * 0.35);
+  col += mix(lilacGlow, pureWhite, 0.50) * (wings * 1.05 + pinpoint * 1.75);
   col += mix(royalViolet, lilacGlow, 0.58) * verticalSpike;
   col += pureWhite * spindleCore;
 
   col *= edge;
   float lum = max(col.r, max(col.g, col.b));
-  float alpha = clamp(smoothstep(0.015, 0.24, lum) * edge * uAlpha * 1.24, 0.0, 1.0);
+  float darkAlpha = darkVeil * radial * 0.46;
+  float alpha = clamp(max(darkAlpha, smoothstep(0.015, 0.24, lum) * 1.24) * edge * uAlpha, 0.0, 1.0);
   gl_FragColor = vec4(col * uAlpha, alpha);
 }
 `;

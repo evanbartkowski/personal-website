@@ -167,10 +167,10 @@ body .milestone span {font-size:13px}
 }
 .constellation {position:absolute;width:410px;height:270px;pointer-events:none}
 .constellation svg {position:absolute;width:100%;height:100%;pointer-events:none;overflow:visible}
-.constellation polyline {fill:none;stroke:var(--tint);stroke-width:1.15;opacity:.56;pointer-events:stroke;transition:opacity .38s,filter .38s}
-.constellation:is(:hover,:focus-within,.lit) polyline {opacity:.96;filter:drop-shadow(0 0 7px var(--tint))}
+.constellation polyline {fill:none;stroke:var(--tint);stroke-width:1.15;opacity:.56;pointer-events:stroke;transition:opacity .38s,filter .38s,stroke-width .32s}
+.constellation:is(:hover,:focus-within,.lit,.is-glow) polyline {opacity:1;stroke-width:1.75;filter:drop-shadow(0 0 10px var(--tint)) drop-shadow(0 0 4px #fff)}
 .constellation polyline.trace {stroke:white;stroke-width:1.4;opacity:0}
-.constellation.lit .trace {animation:starlight 1s ease-out}
+.constellation:is(.lit,.is-glow) .trace {animation:starlight 1s ease-out}
 @keyframes starlight {0%{stroke-dasharray:0 100;opacity:.2}65%{opacity:.92}100%{stroke-dasharray:100 100;opacity:0}}
 .constellation .formation-name,.constellation .sky-star {
   position:absolute;translate:-50% -50%;transform:scale(var(--inverse));padding:0;
@@ -192,10 +192,10 @@ body .milestone span {font-size:13px}
   content:'';width:5px;height:5px;flex-shrink:0;transform:rotate(45deg);
   background:var(--tint);box-shadow:0 0 7px var(--tint);
 }
-.constellation:is(:hover,:focus-within,.lit) .formation-name {
+.constellation:is(:hover,:focus-within,.lit,.is-glow) .formation-name {
   opacity:1;color:#ffffff;
-  border-color:color-mix(in srgb,var(--tint) 80%,#ffffff);
-  box-shadow:0 0 22px color-mix(in srgb,var(--tint) 42%,transparent),0 4px 14px rgba(0,0,0,.7);
+  border-color:color-mix(in srgb,var(--tint) 88%,#ffffff);
+  box-shadow:0 0 26px color-mix(in srgb,var(--tint) 56%,transparent),0 4px 14px rgba(0,0,0,.7);
 }
 .formation-name:focus-visible {outline:1px solid var(--tint);outline-offset:3px}
 .constellation .sky-star {width:var(--hit);height:var(--hit)}
@@ -204,7 +204,7 @@ body .milestone span {font-size:13px}
   box-shadow:0 0 5px 1.5px var(--tint),0 0 14px 2px color-mix(in srgb,var(--tint) 75%,transparent),0 0 26px color-mix(in srgb,var(--tint) 35%,transparent);
 }
 .constellation .sky-star:nth-child(3n) .spark {rotate:22deg;scale:1.18}
-.constellation.lit .sky-star .spark {box-shadow:0 0 6px 2px #fff,0 0 16px 3px var(--tint),0 0 32px var(--tint);transition-delay:var(--delay)}
+.constellation:is(.lit,.is-glow) .sky-star .spark {box-shadow:0 0 7px 2.5px #fff,0 0 18px 4px var(--tint),0 0 36px var(--tint);transition-delay:var(--delay)}
 @media (prefers-reduced-motion: no-preference) {
   .constellation .sky-star .spark {
     animation: skill-star-pulse var(--pulse-dur, 3.6s) var(--pulse-delay, 0s) ease-in-out infinite alternate;

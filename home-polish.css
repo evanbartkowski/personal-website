@@ -265,7 +265,7 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
 }
 #home .reactor-stage {
   position: absolute;
-  inset: -22%;
+  inset: -28%;
   display: grid;
   place-items: center;
   overflow: visible;

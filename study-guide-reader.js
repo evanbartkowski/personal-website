@@ -165,37 +165,19 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
     mainPane.append(topicsGrid);
 
     if (Array.isArray(chapter.docs) && chapter.docs.length) {
-      const docsCard = el('section', 'sg-docs-card');
-      docsCard.append(el('h4', '', 'Official Microsoft Learn'));
-      const docLinks = el('div', 'sg-doc-links-grid');
+      const docsStrip = el('footer', 'sg-docs-inline');
+      docsStrip.append(el('span', 'sg-docs-inline-label', 'OFFICIAL DOCS'));
+      const docLinks = el('div', 'sg-docs-inline-links');
       for (const doc of chapter.docs) {
-        const a = el('a', 'sg-doc-pill', doc.label);
+        const a = el('a', 'sg-doc-chip', doc.label);
         a.href = doc.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         a.append(el('span', '', ' ↗'));
         docLinks.append(a);
       }
-      docsCard.append(docLinks);
-      mainPane.append(docsCard);
-    }
-
-    const practiceSet = {
-      'purview-fundamentals': 'Roles & Case Study',
-      'information-protection': 'Information Protection',
-      'data-loss-prevention': 'DLP',
-      'data-lifecycle-retention': 'Retention',
-      'insider-risk-management': 'Insider Risk & AI',
-      'auditing-investigations': 'Auditing & eDiscovery',
-      'ai-security-copilot': 'Insider Risk & AI',
-      'related-security-services': 'Roles & Case Study',
-    }[chapter.id];
-    if (practiceSet && onPractice) {
-      const bridge = el('button', 'sg-practice-link');
-      bridge.type = 'button';
-      bridge.append(el('span', '', 'Practice this topic →'), el('small', '', practiceSet));
-      on(bridge, 'click', () => onPractice(practiceSet));
-      mainPane.append(bridge);
+      docsStrip.append(docLinks);
+      mainPane.append(docsStrip);
     }
 
     const pager = el('nav', 'sg-chapter-pager');

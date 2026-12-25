@@ -22,10 +22,10 @@ body .project-dialog-body h3.dossier-story {margin:20px 0 4px;font:400 12px Plex
 }
 .galaxy-bg-canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .galaxy-core-glow {
-  position:absolute;left:50%;top:49%;width:120px;height:120px;translate:-50% -50%;border-radius:50%;
+  position:absolute;left:50%;top:49%;width:138px;height:138px;translate:-50% -50%;border-radius:50%;
   pointer-events:none;z-index:1;
-  background:radial-gradient(circle,rgba(196,220,255,.32) 0%,rgba(116,136,224,.12) 34%,rgba(44,52,118,.04) 64%,transparent 100%);
-  filter:blur(4px);
+  background:radial-gradient(circle,rgba(255,244,218,.78) 0%,rgba(196,220,255,.38) 26%,rgba(104,132,224,.16) 54%,transparent 100%);
+  filter:blur(3px);
 }
 .galaxy-orbits {position:absolute;inset:0;z-index:2}
 .galaxy-planet {
@@ -59,10 +59,6 @@ body .project-dialog-body h3.dossier-story {margin:20px 0 4px;font:400 12px Plex
 }
 .galaxy-planet.is-locked {cursor:not-allowed;filter:grayscale(1) brightness(.68)}
 .galaxy-planet.is-locked:hover .planet-label {color:#b8bec8}
-.galaxy-hint {
-  position:absolute;left:16px;right:16px;bottom:14px;margin:0;text-align:center;z-index:5;
-  font:500 9.5px/1.4 var(--mono);letter-spacing:.12em;color:rgba(168,188,224,.62);pointer-events:none;
-}
 .galaxy-inspector {
   position:relative;margin:18px auto 0;z-index:20;
   width:min(760px,100%);padding:20px 24px 18px;
