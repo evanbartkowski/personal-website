@@ -145,7 +145,7 @@ export async function exportBlog({root, output, posts, renderHead}) {
 `;
     await writeFile(resolve(outputRoot, `.${path}`), html, 'utf8');
     articlePaths.push(path);
-    cards.push(`<article class="blog-card"><div class="blog-card-body"><h2><a href="${path}">${escapeHTML(post.title)}</a></h2><p>${escapeHTML(description)}</p></div><div class="blog-card-side"><span class="blog-card-meta-line"><time datetime="${escapeHTML(date)}">${escapeHTML(dateLabel(date))}</time> · ${readingMinutes(post.body)} min read</span><span class="blog-card-arrow" aria-hidden="true">&#8599;</span></div></article>`);
+    cards.push(`<article class="blog-card"><div class="blog-card-body"><h2><a href="${path}">${escapeHTML(post.title)}</a></h2><p>${escapeHTML(description)}</p></div><div class="blog-card-side"><span class="blog-card-meta-line"><time datetime="${escapeHTML(date)}">${escapeHTML(dateLabel(date))}</time> · ${readingMinutes(post.body)} min read</span><a class="blog-card-arrow" href="${path}" aria-label="Read ${escapeHTML(post.title)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg></a></div></article>`);
   }
   return {articlePaths, postsMarkup: cards.join('\n')};
 }

@@ -312,6 +312,7 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
 }
 .light-globe.jinx { left: 22%; top: 12.3%; --light: #ff75bb; --deep: #9e2879; --phase: -4s; --flare-spin: 9s; --flare-dir: normal; }
 .light-globe.linkedin { left: 78%; top: 12.3%; --light: #67bdff; --deep: #293bc3; --phase: -10s; --flare-spin: 12s; --flare-dir: reverse; }
+.light-globe.mma { left: 88%; top: 68%; --light: #ff9a4f; --deep: #8f2a14; --phase: -6s; --flare-spin: 11s; --flare-dir: reverse; }
 .light-globe.fishing { left: 50%; top: 97%; --light: #53f9d8; --deep: #007e92; --phase: -17s; --flare-spin: 10.5s; --flare-dir: normal; }
 .light-globe i,.light-globe::before,.light-globe::after {
   content: "";

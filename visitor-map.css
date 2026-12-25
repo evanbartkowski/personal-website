@@ -110,7 +110,7 @@
 }
 .visitor-tooltip[hidden],.visitor-tooltip [hidden] { display: none; }
 .visitor-tooltip strong { font: 600 11px/1.35 var(--mono); letter-spacing: .04em; color: #f0ffff; text-transform: uppercase; }
-.visitor-tooltip code { font: 11px/1.4 var(--mono); color: #9de8ff; overflow-wrap: anywhere; }
+.visitor-tooltip code { font: 11px/1.45 var(--mono); color: #9de8ff; overflow-wrap: anywhere; white-space: pre-line; max-height: 110px; overflow-y: auto; }
 .visitor-tooltip > span { font: 9px/1.55 var(--mono); color: #83bcc4; }
 .visitor-empty { position: absolute; left: 16px; right: 16px; bottom: 12px; margin: 0; font: 9px/1.7 var(--mono); color: var(--muted); pointer-events: none; }
 .visitor-map-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 12px; font: 9px/1.5 var(--mono); letter-spacing: .06em; color: #7cb6be; text-transform: uppercase; }

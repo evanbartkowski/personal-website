@@ -657,11 +657,14 @@ body .blog-card-side {
 }
 body .blog-card-side .blog-card-meta-line {color:var(--faint); letter-spacing:.01em}
 body .blog-card-arrow {
-  display:grid; place-items:center; width:32px; height:32px; border-radius:50%;
-  border:1px solid var(--rule); color:var(--ice); font-size:15px;
+  position:relative; z-index:1; display:grid; place-items:center; width:36px; height:36px; border-radius:50%;
+  border:1px solid var(--rule); color:var(--ice); text-decoration:none; flex-shrink:0;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
   transition:transform .22s ease, background .22s ease, color .22s ease, border-color .22s ease;
 }
-body .blog-posts .blog-card:hover .blog-card-arrow {
+body .blog-card-arrow svg {display:block; width:17px; height:17px}
+body .blog-posts .blog-card:hover .blog-card-arrow,
+body .blog-card-arrow:is(:hover,:focus-visible,:active) {
   transform:translate(2px,-2px); color:var(--ink); background:var(--ice); border-color:var(--ice);
 }
 body .blog-empty {background:none;border:0}
@@ -692,7 +695,7 @@ body .study-section :is(.quiz-card,.sg-reader,.study-topic-group) {background:#0
 @media(max-width:760px) {
   body .blog-posts .blog-card {grid-template-columns:1fr; gap:10px; padding:16px 16px}
   body .blog-card-side {justify-content:space-between; width:100%; white-space:normal; gap:10px}
-  body .blog-card-arrow {width:28px; height:28px; font-size:14px; flex-shrink:0}
+  body .blog-card-arrow {width:36px; height:36px; flex-shrink:0}
   body .study-guide-main {width:100%;padding:16px 4vw 64px!important}
   body .study-hero .blog-kicker {letter-spacing:.04em}
   body .study-hero h1 {font-size:clamp(28px,8vw,42px)}

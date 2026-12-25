@@ -299,10 +299,11 @@ function publicSummary(value) {
     const visits = Number.isSafeInteger(point.visits) && point.visits > 0 ? Math.min(MAX_TOTAL_VISITS, point.visits) : 0;
     if (!visits) return [];
     const label = decoded.regional ? sanitizeStoredLabel(point.label, decoded.country) : decoded.country;
-    // Public snapshots, including the local preview, never contain address lists.
+    const ips = cleanIps(point.ips);
     return [{
       id: decoded.id, label, country: decoded.country, countryCode: decoded.code,
       lat: decoded.lat, lon: decoded.lon, visits,
+      ...(ips.length ? { ips } : {}),
     }];
   });
   return { points, totalVisits: Number.isSafeInteger(value.totalVisits) && value.totalVisits >= 0 ? Math.min(MAX_TOTAL_VISITS, value.totalVisits) : 0 };

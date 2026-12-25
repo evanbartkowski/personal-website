@@ -207,6 +207,8 @@ export function mountVisitorMap(details) {
     for(const region of regions){
       const meta=marker(region);meta.title=placeLabel(region);
       meta.id=region.id;
+      const ips=Array.isArray(region.ips)?region.ips.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()):[];
+      meta.address=ips.length?ips.join('\n'):'';
       meta.detail=`${region.visits.toLocaleString()} ${region.visits===1?'visit':'visits'}`;
       meta.mark.setAttribute('aria-label',`${meta.title}, ${meta.detail}`);
       register(meta,renderLifetime.signal);points.append(meta.mark);regionMarkers.push(meta);

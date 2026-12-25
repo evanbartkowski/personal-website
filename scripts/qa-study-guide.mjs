@@ -17,7 +17,7 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.navigationState === 'idle');
   assert.equal(await page.locator('.blog-filters, #post-count, .blog-hero').count(), 0);
   assert.equal(await page.locator('#blog-posts .blog-card').count(), 1);
-  assert.equal(await page.locator('#blog-posts h2 a').textContent(), 'Microsoft Certified: Information Security Administrator Associate');
+  assert.equal(await page.locator('#blog-posts h2 a').textContent(), 'How to Pass SC-401 (Microsoft Certified: Information Security Administrator Associate) in One Day');
   const cardHeight = await page.locator('#blog-posts .blog-card').evaluate(el => el.getBoundingClientRect().height);
   assert.ok(cardHeight <= 140, `Expected compact blog card <=140px tall, got ${cardHeight}`);
   await page.screenshot({ path: '.artifacts/blog-compact-desktop.png' });

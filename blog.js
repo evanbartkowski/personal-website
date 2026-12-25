@@ -80,8 +80,28 @@ function make(tag, className, content) {
   if (content !== undefined) node.textContent = content;
   return node;
 }
+function makeArrowLink(href, label) {
+  const arrow = make('a','blog-card-arrow');
+  arrow.href = href;
+  arrow.setAttribute('aria-label',label);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('width','18');
+  svg.setAttribute('height','18');
+  svg.setAttribute('fill','none');
+  svg.setAttribute('stroke','currentColor');
+  svg.setAttribute('stroke-width','1.8');
+  svg.setAttribute('stroke-linecap','round');
+  svg.setAttribute('stroke-linejoin','round');
+  svg.setAttribute('aria-hidden','true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d','M5 19 19 5M9 5h10v10');
+  svg.append(path);
+  arrow.append(svg);
+  return arrow;
+}
 const featuredGuide = {
-  title: 'Microsoft Certified: Information Security Administrator Associate',
+  title: 'How to Pass SC-401 (Microsoft Certified: Information Security Administrator Associate) in One Day',
   date: '2026-12-21',
   dateLabel: 'Dec 21, 2026',
   excerpt: 'Practical SC-401 overview, Microsoft Purview study guide, and 100 original practice questions.',
@@ -109,8 +129,7 @@ function renderPosts() {
     const time = make('time','',featuredGuide.dateLabel);
     time.dateTime = featuredGuide.date;
     metaLine.append(time,document.createTextNode(` · ${featuredGuide.meta}`));
-    const arrow = make('span','blog-card-arrow','↗');
-    arrow.setAttribute('aria-hidden','true');
+    const arrow = makeArrowLink(featuredGuide.href,'Read How to Pass SC-401 in One Day');
     side.append(metaLine,arrow);
     card.append(body,side);
     grid.append(card);
@@ -130,8 +149,7 @@ function renderPosts() {
     const time = make('time','',dateLabel(post.publishedAt || post.createdAt));
     time.dateTime = post.publishedAt || post.createdAt;
     metaLine.append(time,document.createTextNode(` · ${minutes(post.body)} min read`));
-    const arrow = make('span','blog-card-arrow','↗');
-    arrow.setAttribute('aria-hidden','true');
+    const arrow = makeArrowLink(localHost ? `#post=${encodeURIComponent(post.slug)}` : `/blog/posts/${encodeURIComponent(post.slug)}.html`,`Read ${post.title}`);
     side.append(metaLine,arrow);
     card.append(body,side);
     grid.append(card);

@@ -41,7 +41,7 @@ const projectSource = (await readFile(resolve(output,'projects.html'),'utf8')).r
 if (!projectSource.includes('<!-- projects:start -->')) throw new Error('Missing static project template');
 await writeFile(resolve(output,'projects.html'),projectSource.replace(/<!-- projects:start -->[\s\S]*?<!-- projects:end -->/,`<!-- projects:start -->\n${projectMarkup}\n<!-- projects:end -->`));
 const {articlePaths, postsMarkup} = await exportBlog({root, output, posts:publishedPosts, renderHead:page=>renderHead(page,verification)});
-const featuredBlogCard = '<article class="blog-card"><div class="blog-card-body"><h2><a href="/blog/microsoft-information-security-administrator.html">Microsoft Certified: Information Security Administrator Associate</a></h2><p>Practical SC-401 overview, Microsoft Purview study guide, and 100 original practice questions.</p></div><div class="blog-card-side"><span class="blog-card-meta-line"><time datetime="2026-12-21">Dec 21, 2026</time> · 100 questions</span><span class="blog-card-arrow" aria-hidden="true">&#8599;</span></div></article>';
+const featuredBlogCard = '<article class="blog-card"><div class="blog-card-body"><h2><a href="/blog/microsoft-information-security-administrator.html">How to Pass SC-401 (Microsoft Certified: Information Security Administrator Associate) in One Day</a></h2><p>Practical SC-401 overview, Microsoft Purview study guide, and 100 original practice questions.</p></div><div class="blog-card-side"><span class="blog-card-meta-line"><time datetime="2026-12-21">Dec 21, 2026</time> · 100 questions</span><a class="blog-card-arrow" href="/blog/microsoft-information-security-administrator.html" aria-label="Read How to Pass SC-401 in One Day"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg></a></div></article>';
 const totalBlogEntries = 1 + publishedPosts.length;
 let blogSource = await readFile(resolve(output,'blog.html'),'utf8');
 blogSource = blogSource.replace(/<!-- blog:posts:start -->[\s\S]*?<!-- blog:posts:end -->/,`<!-- blog:posts:start -->${featuredBlogCard}${postsMarkup ? `\n${postsMarkup}` : ''}<!-- blog:posts:end -->`);
@@ -55,8 +55,8 @@ await copyFile(resolve(root, 'data/sc401-study-guide.json'), resolve(output, 'da
 const studyGuidePage = {
   file: 'blog/microsoft-information-security-administrator.html',
   path: '/blog/microsoft-information-security-administrator.html',
-  title: 'Microsoft Certified: Information Security Administrator Associate | SC-401 Guide | Evan Bartkowski',
-  description: 'Practical SC-401 overview, Microsoft Purview study guide, and 100 original practice questions for Microsoft Certified: Information Security Administrator Associate.',
+  title: 'How to Pass SC-401 (Microsoft Certified: Information Security Administrator Associate) in One Day | Evan Bartkowski',
+  description: 'Practical SC-401 overview, Microsoft Purview study guide, and 100 original practice questions to pass Microsoft Certified: Information Security Administrator Associate.',
 };
 const studyHtml = await readFile(resolve(root, studyGuidePage.file), 'utf8');
 await writeFile(resolve(output, studyGuidePage.file), applyMetadata(studyHtml, studyGuidePage, verification));

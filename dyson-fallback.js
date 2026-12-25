@@ -170,8 +170,9 @@ export function mountDestinations(orbit, motion, lifecycle) {
   let visible = false, frame = 0, last = 0, angle = 0;
   let radius = 0, vertical = 0, width = 0, dimensions = [];
   const paint = () => {
+    const step = (Math.PI * 2) / Math.max(1, links.length);
     links.forEach((link, index) => {
-      const phase = angle + (index - 1) * Math.PI * 2 / 3 - Math.PI / 6;
+      const phase = angle + (index - 1) * step - Math.PI / 6;
       const x = Math.cos(phase) * radius, y = Math.sin(phase) * vertical;
       const {label, half, gap} = dimensions[index];
       // Keep each title upright and inside the panel at both limbs.
