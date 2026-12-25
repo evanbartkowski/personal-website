@@ -1,3 +1,4 @@
+import { createArrow } from './arrows.js';
 // Streamlined single-column SC-401 Study Guide reader.
 // Focused purely on high-signal exam notes, comparison tables, and quick review.
 
@@ -173,7 +174,7 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
         a.href = doc.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.append(el('span', '', ' ↗'));
+        a.append(' ', createArrow('ne'));
         docLinks.append(a);
       }
       docsStrip.append(docLinks);
@@ -188,7 +189,9 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
     if (prevCh) {
       const prevBtn = el('button', 'sg-pager-btn is-prev');
       prevBtn.type = 'button';
-      prevBtn.append(el('small', '', '← PREVIOUS'), el('span', '', `${prevCh.number}. ${prevCh.title}`));
+      const prevLabel = el('small', '');
+      prevLabel.append(createArrow('l'), ' PREVIOUS');
+      prevBtn.append(prevLabel, el('span', '', `${prevCh.number}. ${prevCh.title}`));
       on(prevBtn, 'click', () => {
         activeChapterId = prevCh.id;
         renderAll();
@@ -202,7 +205,9 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
     if (nextCh) {
       const nextBtn = el('button', 'sg-pager-btn is-next');
       nextBtn.type = 'button';
-      nextBtn.append(el('small', '', 'NEXT →'), el('span', '', `${nextCh.number}. ${nextCh.title}`));
+      const nextLabel = el('small', '', 'NEXT ');
+      nextLabel.append(createArrow('r'));
+      nextBtn.append(nextLabel, el('span', '', `${nextCh.number}. ${nextCh.title}`));
       on(nextBtn, 'click', () => {
         activeChapterId = nextCh.id;
         renderAll();

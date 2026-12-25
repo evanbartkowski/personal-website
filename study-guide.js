@@ -1,5 +1,6 @@
 import { createPageLifecycle } from './page-lifecycle.js';
 import { mountStudyGuideReader } from './study-guide-reader.js';
+import { createArrow } from './arrows.js';
 
 const TOPIC_ORDER = [
   'Information Protection',
@@ -344,7 +345,8 @@ export function mountStudyGuidePage() {
     resultsEl.append(breakdown);
 
     const actions = createNode('div', 'quiz-results-actions');
-    const reviewBtn = createNode('button', 'quiz-btn quiz-btn-secondary', '← Review Questions');
+    const reviewBtn = createNode('button', 'quiz-btn quiz-btn-secondary');
+    reviewBtn.append(createArrow('l'), ' Review Questions');
     reviewBtn.type = 'button';
     on(reviewBtn, 'click', () => {
       showFinalScore = false;
@@ -574,7 +576,8 @@ export function mountStudyGuidePage() {
     const leftGroup = createNode('div', 'quiz-actions-left');
     const rightGroup = createNode('div', 'quiz-actions-right');
 
-    const prevBtn = createNode('button', 'quiz-btn quiz-btn-secondary', '← Previous');
+    const prevBtn = createNode('button', 'quiz-btn quiz-btn-secondary');
+    prevBtn.append(createArrow('l'), ' Previous');
     prevBtn.type = 'button';
     prevBtn.disabled = currentIndex === 0;
     on(prevBtn, 'click', () => {
@@ -605,8 +608,8 @@ export function mountStudyGuidePage() {
     const nextBtn = createNode(
       'button',
       `quiz-btn ${isLast ? 'quiz-btn-accent' : 'quiz-btn-secondary'}`,
-      isLast ? 'View Final Score →' : 'Next →',
     );
+    nextBtn.append(isLast ? 'View Final Score ' : 'Next ', createArrow('r'));
     nextBtn.type = 'button';
     on(nextBtn, 'click', () => {
       if (!isLast) {

@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, relative, sep, isAbsolute } from 'node:path';
 import { profile } from '../content.js';
+import { arrowSVG } from '../arrows.js';
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]));
 const validSlug = value => typeof value === 'string' && value.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
@@ -121,7 +122,7 @@ export async function exportBlog({root, output, posts, renderHead}) {
   <!-- shared:header -->
   <main id="article-main">
     <article class="blog-article" aria-labelledby="article-title">
-      <a class="blog-article-back" href="/blog.html">&#8592; All notes</a>
+      <a class="blog-article-back" href="/blog.html">${arrowSVG('l')} All notes</a>
       <header class="blog-article-header">
         <p class="blog-kicker">${escapeHTML(post.category.toUpperCase())} <span aria-hidden="true">/</span> <time datetime="${escapeHTML(date)}">${escapeHTML(dateLabel(date))}</time> <span aria-hidden="true">/</span> ${readingMinutes(post.body)} MIN READ</p>
         <h1 id="article-title">${escapeHTML(post.title)}</h1>
@@ -136,7 +137,7 @@ export async function exportBlog({root, output, posts, renderHead}) {
       <div class="studio-credit"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 25V9l13 11L30 9v16M4 9l13-5 13 5M17 20v10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span><strong>${escapeHTML(profile.studio.name).toUpperCase()}</strong><small>GAME STUDIO</small></span></div>
       <div class="footer-identity"><a href="/" class="footer-brand">${escapeHTML(profile.name)}</a></div>
       
-      <nav class="footer-socials" aria-label="Social profiles"><!--email_off--><a data-profile="email" class="footer-email-link" href="mailto:${escapeHTML(profile.email)}">Email &#8599;</a><!--/email_off--><a data-profile="github" target="_blank" rel="noopener noreferrer" href="${escapeHTML(profile.github)}">GitHub &#8599;</a><a data-profile="linkedin" target="_blank" rel="noopener noreferrer" href="${escapeHTML(profile.linkedin)}">LinkedIn &#8599;</a><a data-profile="resume" href="${escapeHTML(profile.resume)}" download="Evan-Bartkowski-Resume.pdf">R&eacute;sum&eacute; &#8595;</a></nav>
+      <nav class="footer-socials" aria-label="Social profiles"><!--email_off--><a data-profile="email" class="footer-email-link" href="mailto:${escapeHTML(profile.email)}">Email ${arrowSVG('ne')}</a><!--/email_off--><a data-profile="github" target="_blank" rel="noopener noreferrer" href="${escapeHTML(profile.github)}">GitHub ${arrowSVG('ne')}</a><a data-profile="linkedin" target="_blank" rel="noopener noreferrer" href="${escapeHTML(profile.linkedin)}">LinkedIn ${arrowSVG('ne')}</a><a data-profile="resume" href="${escapeHTML(profile.resume)}" download="Evan-Bartkowski-Resume.pdf">R&eacute;sum&eacute; ${arrowSVG('d')}</a></nav>
     </div>
   </footer>
   <!-- shared:tools -->

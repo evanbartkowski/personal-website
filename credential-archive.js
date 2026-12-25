@@ -1,4 +1,5 @@
 import { credentialDocuments } from './credential-data.js';
+import { createArrow } from './arrows.js';
 
 function node(tag, className, text) {
   const item = document.createElement(tag);
@@ -6,8 +7,9 @@ function node(tag, className, text) {
   if (text) item.textContent = text;
   return item;
 }
-function resource(label, href, download, className = 'text-link') {
+function resource(label, href, download, className = 'text-link', arrowDir = '') {
   const link = node('a', className, label);
+  if (arrowDir) link.append(' ', createArrow(arrowDir));
   link.href = href;
   if (download) link.download = download;
   else {link.target = '_blank'; link.rel = 'noopener noreferrer';}
@@ -32,11 +34,11 @@ export function mountCredentialArchive(section, {signal} = {}) {
     image.width = 1100; image.height = record.id === 'nscs' ? 852 : 850;
     const actions = dialog.querySelector('.certificate-dialog-actions');
     actions.replaceChildren(
-      resource('Download original PDF ↓',record.pdf,record.downloadName,'button button-primary'),
-      resource('Open PDF ↗',record.pdf,null,'button button-secondary'),
+      resource('Download original PDF',record.pdf,record.downloadName,'button button-primary','d'),
+      resource('Open PDF',record.pdf,null,'button button-secondary','ne'),
     );
-    if (record.verification) actions.append(resource('Issuer verification ↗',record.verification));
-    if (record.originalImage) actions.append(resource(record.originalImageLabel || (record.id === 'nscs' ? 'Original JPG ↓' : 'Download Badge ↓'),record.originalImage,record.originalImageDownloadName || (record.id === 'nscs' ? 'Evan-Bartkowski-NSCS-Membership.jpg' : 'Evan-Bartkowski-CompTIA-CSAP-Badge.png')));
+    if (record.verification) actions.append(resource('Issuer verification',record.verification,null,'text-link','ne'));
+    if (record.originalImage) actions.append(resource(record.originalImageLabel || (record.id === 'nscs' ? 'Original JPG' : 'Download Badge'),record.originalImage,record.originalImageDownloadName || (record.id === 'nscs' ? 'Evan-Bartkowski-NSCS-Membership.jpg' : 'Evan-Bartkowski-CompTIA-CSAP-Badge.png'),'text-link','d'));
     dialog.showModal();
   }
   for (const button of document.querySelectorAll('.credential-proof[data-document]')) {
@@ -64,7 +66,8 @@ export function mountCredentialArchive(section, {signal} = {}) {
     image.alt = `Original ${record.title} document supplied by Evan Bartkowski`;
     image.width = 1100; image.height = record.id === 'nscs' ? 852 : 850;
     image.loading = 'lazy'; image.decoding = 'async';
-    const hint = node('span', 'document-preview-hint', 'Inspect document ↗');
+    const hint = node('span', 'document-preview-hint', 'Inspect document');
+    hint.append(' ', createArrow('ne'));
     hint.setAttribute('aria-hidden','true');
     preview.append(image,hint);
     const caption = node('div', 'document-caption');
@@ -72,10 +75,11 @@ export function mountCredentialArchive(section, {signal} = {}) {
     const date = node('time','document-date mono',record.dateLabel);
     date.dateTime = record.date; caption.append(date);
     const actions = node('div','document-actions');
-    const inspect = node('button','','Preview ↗');
+    const inspect = node('button','','Preview');
+    inspect.append(' ', createArrow('ne'));
     inspect.type = 'button'; inspect.dataset.document = record.id;
     inspect.setAttribute('aria-label', `Preview ${record.title}`);
-    const download = resource('Download PDF ↓',record.pdf,record.downloadName);
+    const download = resource('Download PDF',record.pdf,record.downloadName,'text-link','d');
     download.setAttribute('aria-label', `Download ${record.title} PDF`);
     actions.append(inspect,download); caption.append(actions);
     card.append(meta,preview,caption); cards.push(card); track.append(card);

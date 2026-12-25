@@ -10,6 +10,7 @@ import { toggleSecretTheme } from './secrets.js';
 import { mountTerminalArcade } from './terminal-game.js';
 import { terminalHelp } from './terminal-help.js';
 import { mountCyberChallenge } from './cyber-challenge.js';
+import { arrowSVG, createArrow } from './arrows.js';
 
 import { countVisit, mountCode } from './discovery.js';
 import { createPageLifecycle } from './page-lifecycle.js';
@@ -58,7 +59,7 @@ for (const project of projectGrid && !projectGrid.querySelector('.project-card')
   article.innerHTML = `
     <button class="project-art-button${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" data-project="${project.id}" aria-label="Read the ${escapeHTML(project.title)} project dossier">
       <img src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" loading="lazy" />${wipTape}
-      <span class="project-art-meta" aria-hidden="true"><span>PROJECT ${project.number}</span>${project.wip ? '<span class="project-wip-pill">WORK IN PROGRESS</span>' : ''}</span><span class="project-open" aria-hidden="true">↗</span>
+      <span class="project-art-meta" aria-hidden="true"><span>PROJECT ${project.number}</span>${project.wip ? '<span class="project-wip-pill">WORK IN PROGRESS</span>' : ''}</span>
     </button>
     <div class="project-content"><div class="project-title-row"><h3><button data-project="${project.id}">${escapeHTML(project.title)}</button></h3><span class="project-category">${escapeHTML(project.category)}</span></div><p>${escapeHTML(project.description)}</p><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div></div>`;
   projectGrid.append(article);
@@ -73,10 +74,10 @@ function openProject(id) {
   else delete projectDialog.dataset.wip;
   $('#project-dialog-content').innerHTML = `
     <div class="project-dialog-art-wrap"><img class="project-dialog-art${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" />${project.wip ? '<span class="wip-tape wip-tape-a" aria-hidden="true"><span>WORK IN PROGRESS &middot; WORK IN PROGRESS &middot; WORK IN PROGRESS</span></span>' : ''}</div>
-    <div class="project-dialog-body"><div class="dossier-line"><div class="eyebrow">${escapeHTML(project.category)}</div><a href="${escapeHTML(project.artwork)}" target="_blank" rel="noopener noreferrer">Full ${project.imageType === 'screenshot' ? 'screenshot' : 'concept art'} ↗</a></div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><h3 class="dossier-story">Backstory</h3><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p>
+    <div class="project-dialog-body"><div class="dossier-line"><div class="eyebrow">${escapeHTML(project.category)}</div><a href="${escapeHTML(project.artwork)}" target="_blank" rel="noopener noreferrer">Full ${project.imageType === 'screenshot' ? 'screenshot' : 'concept art'} ${arrowSVG('ne')}</a></div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><h3 class="dossier-story">Backstory</h3><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p>
       <section class="project-highlights"><h3>Technical highlights</h3>
         <ul>${project.highlights.map(item => '<li>' + escapeHTML(item) + '</li>').join('')}</ul>
-      </section><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" class="button button-primary">${escapeHTML(project.linkLabel)} <span aria-hidden="true">↗</span></a>` : `<p class="project-demo-note">${project.wip ? 'WORK IN PROGRESS · Currently in active prototype development.' : 'DEVELOPMENT PROJECT · Get in touch for a walkthrough.'}</p><a href="#contact" class="button button-secondary" data-close-project>Ask about this project <span aria-hidden="true">↗</span></a>`}</div>`;
+      </section><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" class="button button-primary">${escapeHTML(project.linkLabel)} ${arrowSVG('ne')}</a>` : `<p class="project-demo-note">${project.wip ? 'WORK IN PROGRESS · Currently in active prototype development.' : 'DEVELOPMENT PROJECT · Get in touch for a walkthrough.'}</p><a href="#contact" class="button button-secondary" data-close-project>Ask about this project ${arrowSVG('ne')}</a>`}</div>`;
   closeOtherDialogs(projectDialog);
   if (!projectDialog.open) projectDialog.showModal();
   projectDialog.scrollTop = 0;
@@ -235,7 +236,7 @@ chatDialog.innerHTML = `<div class="chat-head"><div><span class="eyebrow">PORTFO
   <div class="chat-connection"><span id="chat-status" role="status">Checking availability…</span><button id="chat-reconnect" type="button">Check connection</button></div>
   <div id="chat-messages" class="chat-messages" role="log" aria-label="Portfolio conversation" aria-live="polite" aria-relevant="additions text"><p class="chat-intro">What would you like to know? Ask about my security work, projects, education, or approach to building things.</p></div>
   <div class="chat-suggestions" aria-label="Suggested questions"><button type="button">What do you do at CyberMaxx?</button><button type="button">Which project should I explore first?</button><button type="button">How do security and AI connect in your work?</button></div>
-  <form id="chat-form"><label for="chat-input">Your question</label><div class="chat-composer"><textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about my work…" required></textarea><button class="button button-primary" type="submit">Send <span aria-hidden="true">↗</span></button></div><p class="chat-form-note">Enter to send · Shift + Enter for a new line. <a href="mailto:${escapeHTML(profile.email)}">Contact Evan directly ↗</a></p></form>`;
+  <form id="chat-form"><label for="chat-input">Your question</label><div class="chat-composer"><textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about my work…" required></textarea><button class="button button-primary" type="submit">Send ${arrowSVG('ne')}</button></div><p class="chat-form-note">Enter to send · Shift + Enter for a new line. <a href="mailto:${escapeHTML(profile.email)}">Contact Evan directly ${arrowSVG('ne')}</a></p></form>`;
 own(chatDialog);
 wireDialog(chatDialog);
 const intelligenceVisual = document.createElement('div');
@@ -392,7 +393,7 @@ async function sendChat(question, existingEntry) {
     description.textContent = error.code === 'billing_required' ? error.message : error.status === 503 ? 'AI chat is currently unavailable. Your question has not received a response.' : error.status === 429 ? 'The conversation is busy. Give it a moment, then retry your question.' : error.name === 'AbortError' ? 'The response took too long. You can retry this question.' : 'The response could not be loaded. You can retry this question.';
     const retry = document.createElement('button');
     retry.type = 'button';
-    retry.textContent = 'Retry question ↗';
+    retry.append('Retry question ', createArrow('ne'));
     on(retry, 'click', () => sendChat(question, userEntry));
     notice.append(description, retry);
     userEntry.append(notice);
@@ -483,7 +484,7 @@ function terminalResume() {
   link.className = 'text-link';
   link.href = profile.resume;
   link.download = 'Evan-Bartkowski-Resume.pdf';
-  link.textContent = 'Download Evan’s résumé (PDF) ↓';
+  link.append('Download Evan’s résumé (PDF) ', createArrow('d'));
   row.append(link);
   terminalOutput.append(row);
   terminalOutput.scrollTop = terminalOutput.scrollHeight;
@@ -492,7 +493,13 @@ function terminalAction(label, action, href) {
   const row = document.createElement('div');
   const link = document.createElement(href ? 'a' : 'button');
   link.className = 'terminal-action';
-  link.textContent = label;
+  const match = /\s*([↗↓→←])$/.exec(label);
+  if (match) {
+    const dir = {'↗':'ne','↓':'d','→':'r','←':'l'}[match[1]];
+    link.append(label.slice(0, match.index), ' ', createArrow(dir));
+  } else {
+    link.textContent = label;
+  }
   if (href) {
     link.href = href;
     if (href.startsWith('https:')) {link.target = '_blank'; link.rel = 'noopener noreferrer';}
@@ -583,7 +590,7 @@ for (const [command, name, controls] of [['flappy', 'Flappy Orbit', 'Space / cli
   button.type = 'button';
   button.dataset.terminalGame = command;
   button.setAttribute('aria-label', `Play ${name}`);
-  button.innerHTML = `${gameIcons[command]}<code>${command}</code><strong>${name}</strong><small>${controls}</small><span class="terminal-game-play" aria-hidden="true">Play ↗</span>`;
+  button.innerHTML = `${gameIcons[command]}<code>${command}</code><strong>${name}</strong><small>${controls}</small><span class="terminal-game-play" aria-hidden="true">Play ${arrowSVG('ne')}</span>`;
   on(button, 'click', () => submitTerminalCommand(command));
   gameHint.append(button);
 }

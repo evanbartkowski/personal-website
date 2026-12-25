@@ -108,6 +108,13 @@ body[data-page="home"] .reactor-stage { min-height: 0; height: auto; margin: 0; 
 body[data-page="home"] .reactor-stage canvas { display: block; width: 100%; height: 100%; transform: translateZ(0); }
 .portrait-projection canvas, .portrait-fallback { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .portrait-fallback { background: linear-gradient(120deg,#59f9ff,#a592ff 50%,#ff76bc); mask: url('/assets/portrait/evan-projection.svg') center / contain no-repeat; opacity: 0.52; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--green) 26%, transparent)); }
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-fallback { animation: portrait-fallback-shift 36s linear infinite; }
+  @keyframes portrait-fallback-shift {
+    from { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--green) 26%, transparent)) hue-rotate(0deg); }
+    to { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--green) 26%, transparent)) hue-rotate(360deg); }
+  }
+}
 .portrait-projection::after { content: ''; position: absolute; inset: 0; pointer-events: none; mask: url('/assets/portrait/evan-projection-eyes.svg') center / contain no-repeat; background: color-mix(in srgb, var(--green) 28%, #9bdff2); opacity: 0.58; }
 .portrait-projection[data-state="ready"] .portrait-fallback { display: none; }
 .portrait-projection[data-state="ready"]::after { display: none; }
@@ -361,7 +368,7 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
   text-shadow: 0 1px 4px #000, 0 0 10px black;
   transition: color .25s;
 }
-.light-globe b {color:var(--light);font-weight:400}
+.light-globe b {color:var(--light);font-weight:400;display:inline-flex;align-items:center}
 .dyson-orbit[data-live] .light-globe {left:50%;top:50%;will-change:transform}
 .dyson-orbit[data-live] .light-globe span {
   bottom:auto;top:50%;translate:var(--label-x) calc(-50% + var(--label-y));

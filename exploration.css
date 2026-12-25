@@ -117,7 +117,7 @@ body .project-dialog-body h3.dossier-story {margin:20px 0 4px;font:400 12px Plex
 .star-card > button {position:relative;display:flex;flex-direction:column;flex:1;align-items:start;isolation:isolate;padding:0 7.5% 18px;color:white;cursor:pointer}
 .star-card :focus-visible {outline:2px solid var(--foil);outline-offset:-9px}
 .star-card .card-painting {
-  position:relative;display:block;width:117.65%;margin:0 -8.825% -18%;aspect-ratio:1.24;
+  position:relative;display:block;width:117.65%;margin:0 -8.825% -12%;aspect-ratio:1.24;
   overflow:hidden;z-index:-1;background:#04060f;
 }
 .star-card .cosmic-plate-canvas {display:block;width:100%;height:100%;object-fit:cover}

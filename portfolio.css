@@ -885,3 +885,108 @@ body[data-page=about] .visitor-disclosure > summary h2 {
   #about .about-dot {animation:none}
   #about .about-story a {transition:none}
 }
+
+/* Crisp inline SVG arrow artwork (prevents emoji arrow substitution on phones) */
+.ui-arrow {
+  display: inline-block;
+  width: 0.92em;
+  height: 0.92em;
+  flex-shrink: 0;
+  vertical-align: -0.11em;
+  stroke: currentColor;
+  fill: none;
+  pointer-events: none;
+  transition: transform .2s ease;
+}
+:is(.text-link, .button, .sky-source, .footer-socials a, .credential-proof, .work-end a, .plate-actions a, .blog-article-back, .study-inline-link, .proof-heading, .latest-guide, .light-globe, .terminal-action, .document-actions button, .document-actions a, .document-preview-hint, .galaxy-action-primary, .galaxy-action):hover .ui-arrow-ne,
+:is(.text-link, .button, .sky-source, .footer-socials a, .credential-proof, .work-end a, .plate-actions a, .blog-article-back, .study-inline-link, .proof-heading, .latest-guide, .light-globe, .terminal-action, .document-actions button, .document-actions a, .document-preview-hint, .galaxy-action-primary, .galaxy-action):focus-visible .ui-arrow-ne {
+  transform: translate(1.6px, -1.6px);
+}
+:is(a, button):hover .ui-arrow-r { transform: translateX(2px); }
+:is(a, button):hover .ui-arrow-l { transform: translateX(-2px); }
+:is(a, button):hover .ui-arrow-d { transform: translateY(2px); }
+:is(a, button):hover .ui-arrow-se { transform: translate(1.5px, 1.5px); }
+.document-navigation button .ui-arrow,
+.orbit-prev .ui-arrow,
+.orbit-next .ui-arrow { width: 17px; height: 17px; vertical-align: 0; }
+.document-endnote .ui-arrow { margin-left: 4px; }
+.research-link > .mono .ui-arrow { margin-left: 5px; }
+.terminal-action .ui-arrow { margin-left: 3px; vertical-align: -0.12em; }
+.light-globe span { display: inline-flex; align-items: center; gap: 3px; }
+.light-globe b .ui-arrow { width: 0.78em; height: 0.78em; vertical-align: 0; }
+.project-open { display: none !important; }
+@media(prefers-reduced-motion:reduce) {
+  .ui-arrow { transition: none; }
+}
+
+/* Custom cosmic scrollbars on the Projects page & per-project themed dossier modals */
+@supports not selector(::-webkit-scrollbar) {
+  html:has(body[data-page="projects"]),
+  body[data-page="projects"] {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(126, 212, 255, 0.78) rgba(8, 12, 26, 0.72);
+  }
+  #project-dialog,
+  .project-dialog {
+    scrollbar-width: thin;
+    scrollbar-color: var(--card-glow, #7ce6ff) rgba(6, 10, 22, 0.85);
+  }
+}
+html:has(body[data-page="projects"])::-webkit-scrollbar,
+body[data-page="projects"]::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html:has(body[data-page="projects"])::-webkit-scrollbar-track,
+body[data-page="projects"]::-webkit-scrollbar-track {
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.94), rgba(10, 14, 30, 0.96));
+  border-left: 1px solid rgba(132, 186, 255, 0.16);
+}
+html:has(body[data-page="projects"])::-webkit-scrollbar-thumb,
+body[data-page="projects"]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  background-image: linear-gradient(180deg, #5eeeff 0%, #8b7cff 52%, #e879f9 100%);
+  box-shadow: 0 0 12px rgba(94, 238, 255, 0.45);
+}
+html:has(body[data-page="projects"])::-webkit-scrollbar-thumb:hover,
+body[data-page="projects"]::-webkit-scrollbar-thumb:hover {
+  background-image: linear-gradient(180deg, #9af6ff 0%, #b4aaff 52%, #f5abff 100%);
+}
+html:has(body[data-page="projects"])::-webkit-scrollbar-button,
+body[data-page="projects"]::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+#project-dialog::-webkit-scrollbar,
+.project-dialog::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+#project-dialog::-webkit-scrollbar-track,
+.project-dialog::-webkit-scrollbar-track {
+  background: rgba(5, 8, 18, 0.94);
+  border-left: 1px solid color-mix(in srgb, var(--card-glow, #7ce6ff) 28%, transparent);
+  border-radius: 0 6px 6px 0;
+}
+#project-dialog::-webkit-scrollbar-thumb,
+.project-dialog::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  background-image: linear-gradient(180deg, var(--card-glow, #5eeeff) 0%, var(--card-glow-alt, #a88cff) 100%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--card-glow, #5eeeff) 58%, transparent);
+}
+#project-dialog::-webkit-scrollbar-thumb:hover,
+.project-dialog::-webkit-scrollbar-thumb:hover {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--card-glow, #5eeeff) 75%, white) 0%, color-mix(in srgb, var(--card-glow-alt, #a88cff) 75%, white) 100%);
+}
+#project-dialog::-webkit-scrollbar-button,
+.project-dialog::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}

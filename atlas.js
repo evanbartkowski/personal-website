@@ -1,4 +1,5 @@
 import { mountSkills } from './skills-tree.js';
+import { createArrow } from './arrows.js';
 // Positions are authored in chart coordinates. The marks are native buttons,
 // so keyboard, touch and pointer users all get the same evidence and links.
 function showSelection(container,event) {
@@ -44,7 +45,7 @@ const milestones = [
  ['Mar 2025','Credential','Security+','I earned CompTIA Security+ (SY0-701) on March 22, 2025.',documents],
  ['2025','Study','UMBC degree','I completed my B.S. in Computer Science, focusing on artificial intelligence and machine learning.',education],
  ['Jun 2025','Credential','CySA+','I earned CompTIA CySA+ (CS0-003) on June 7, 2025, alongside the stackable CSAP pathway.',documents],
- ['Jul 2025','Credential','GCP PCA',proof.cloud[0],documents],
+ ['Jul 2025','Credential','GCP-PCA',proof.cloud[0],documents],
  ['Aug 2025','Work','CyberMaxx','I joined CyberMaxx as a Cybersecurity Operations Implementation Engineer.','#background'],
  ['Oct 2025','Credential','Network+','I earned my CompTIA Network+ (N10-009) certification.',documents],
  ['Sep 2026','Project','Starlight Fishing','I created the public repository for my browser fishing game on September 25.',projects+'#starlight'],
@@ -77,7 +78,8 @@ function describe(host, label, title, [description,href,link], icon) {
     copy.prepend(img);
   }
   if(link && href) {
-    const a = node('a','sky-source',link+' ↗');
+    const a = node('a','sky-source',link);
+    a.append(' ', createArrow('ne'));
     a.href = href;
     copy.append(a);
   }
@@ -147,7 +149,7 @@ function journey(host,lifecycle) {
   const detail = node('div','orbit-detail');
   detail.setAttribute('aria-live','polite');
   const types=['Work','Study','Credential','Project'];
-  const y=[43,29,44,66,57,34,24,39,63,70,54,32];
+  const y=[43,29,44,66,57,34,24,39,63,70,54,32,48];
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 '+(milestones.length-1)*100+' 100'); svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('aria-hidden','true');
@@ -194,7 +196,9 @@ function journey(host,lifecycle) {
   const arc=node('div','orbit-arc');
   arc.style.setProperty('--stops',milestones.length);
   arc.append(svg,track);
-  const prev=node('button','orbit-prev','←'),next=node('button','orbit-next','→');
+  const prev=node('button','orbit-prev'),next=node('button','orbit-next');
+  prev.append(createArrow('l'));
+  next.append(createArrow('r'));
   for(const [control,direction] of [[prev,-1],[next,1]]) {
     control.setAttribute('aria-label',direction<0?'Previous milestone':'Next milestone');
     control.onclick=()=>{

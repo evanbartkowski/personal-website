@@ -8,6 +8,9 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t)));
 const ink=(color,alpha)=>`rgba(${color},${clamp(alpha,0,1)})`;
 const phosphor=hue=>{const a=.76*Math.min(.66,1-.66);return [0,8,4].map(n=>{const k=(n+hue*12)%12;return Math.round(255*(.66-a*Math.max(-1,Math.min(k-3,9-k,1))));});};
+const rgbToHsl=(r,g,b)=>{r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2;let h=0,s=0;if(max!==min){const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);h=max===r?((g-b)/d+(g<b?6:0))/6:max===g?((b-r)/d+2)/6:((r-g)/d+4)/6;}return [h,s,l];};
+const hslToRgb=(h,s,l)=>{h=((h%1)+1)%1;if(!s){const v=Math.round(l*255);return [v,v,v];}const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const c=t=>{t=((t%1)+1)%1;return Math.round(255*(t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p));};return [c(h+1/3),c(h),c(h-1/3)];};
+const shiftHue=(rgb,turns)=>{if(!turns)return rgb;const [h,s,l]=rgbToHsl(rgb[0],rgb[1],rgb[2]);return hslToRgb(h+turns,s,l);};
 
 export function mountPortrait(host) {
   if(!host)return()=>{};
@@ -28,12 +31,9 @@ export function mountPortrait(host) {
   let palette={line:[132,155,171],light:[184,206,219],cool:[136,184,208],energy:[119,175,199],iris:[181,200,244]};
   const activityState=()=>{const state=['thinking','responding','error'].includes(host.dataset.aiState)?host.dataset.aiState:'idle';host.dataset.activityState=state;return state;};
   function readPalette(){
-    const style=getComputedStyle(host),swatch=document.createElement('span');swatch.style.color=style.getPropertyValue('--green').trim()||'#849bab';host.append(swatch);
-    const raw=getComputedStyle(swatch).color.match(/[\d.]+/g)?.slice(0,3).map(Number)||[132,155,171];swatch.remove();
-    // Let explicit accent settings tint the full spectrum.
-    const tint=Math.max(...raw)-Math.min(...raw)>60 ? .72 : .08;
-    spectrumStops=[[41,245,255],[59,137,255],[169,107,255],[255,78,188],[255,151,105]].map(rgb=>mix(rgb,raw,tint));
-    palette={line:mix(raw,[138,181,208],.26),light:mix(raw,[215,233,247],.53),cool:mix(raw,[117,175,235],.51),energy:mix(raw,[131,197,242],.60),iris:mix(raw,[190,195,255],.80)};
+    // Keep the full multicolored spectrum on both desktop and mobile browsers regardless of UI accent theme.
+    spectrumStops=[[41,245,255],[59,137,255],[169,107,255],[255,78,188],[255,151,105]];
+    palette={line:[138,181,208],light:[215,233,247],cool:[117,175,235],energy:[131,197,242],iris:[190,195,255]};
   }
   let hostRect=null;
   function resize(){
@@ -281,8 +281,13 @@ export function mountPortrait(host) {
     const aiState=activityState(),thinking=aiState==='thinking',responding=aiState==='responding',staticMotion=reduceMotion,chatOpen=host.dataset.chatOpen==='true';
     if(staticMotion){thinkingBlend=thinking?1:0;responseBlend=responding?1:0;}
     const dim=chatOpen?.30:1,colors={};
-    for(const [name,rgb]of Object.entries(palette))colors[name]=(chatOpen?mix(rgb,name==='iris'?[190,150,247]:name==='energy'?[128,161,249]:[133,147,222],name==='iris'?.48:.44):rgb).join(',');
     const t=staticMotion?0:elapsed;
+    // Slowly rotate the multicolored spectrum over time (~36s full cycle).
+    const hueDrift=staticMotion?0:(t*.028)%1;
+    for(const [name,rgb]of Object.entries(palette)){
+      const drifted=shiftHue(rgb,hueDrift);
+      colors[name]=(chatOpen?mix(drifted,name==='iris'?[190,150,247]:name==='energy'?[128,161,249]:[133,147,222],name==='iris'?.48:.44):drifted).join(',');
+    }
     const spectrum=phosphor(staticMotion?.56:(t*.105)%1);
     colors.iris=mix(colors.iris.split(',').map(Number),spectrum,responseBlend*.94).join(',');
     colors.optic=mix(colors.energy.split(',').map(Number),phosphor(staticMotion?.60:(t*.105+.085)%1),responseBlend*.91).join(',');
@@ -396,7 +401,8 @@ export function mountPortrait(host) {
 
     const activity=clamp(thinkingBlend+responseBlend,0,1);
     const angle=.62+.39*Math.sin(t*.47);
-    const activeStops=chatOpen?spectrumStops.map(rgb=>mix(rgb,[118,126,238],.44)):spectrumStops;
+    const driftedStops=spectrumStops.map(rgb=>shiftHue(rgb,hueDrift));
+    const activeStops=chatOpen?driftedStops.map(rgb=>mix(rgb,[118,126,238],.44)):driftedStops;
     function spectrumAt(x,y){
       const dx=Math.cos(angle)*scale*1.3,dy=Math.sin(angle)*scale*1.3;
       const gradient=context.createLinearGradient(x-dx,y-dy,x+dx,y+dy);

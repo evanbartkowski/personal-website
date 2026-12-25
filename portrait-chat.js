@@ -1,3 +1,4 @@
+import { arrowSVG } from './arrows.js';
 // An in-page conversation owned by the current home-page lifetime.
 export function mountPortraitChat(host, {launch, portrait, beforeOpen = () => {}} = {}) {
   if (!host || !launch || !portrait) return null;
@@ -16,7 +17,7 @@ export function mountPortraitChat(host, {launch, portrait, beforeOpen = () => {}
     <p class="portrait-chat-disclosure">AI representative &middot; based on Evan&rsquo;s public portfolio.</p>
     <div class="portrait-chat-connection"><span id="portrait-chat-status" role="status">Ready to connect.</span><button id="portrait-chat-reconnect" type="button">Reconnect</button></div>
     <div id="portrait-chat-messages" role="log" aria-label="AI conversation" aria-live="off"><p class="portrait-chat-intro">Ask about my work, projects, or education.</p></div>
-    <form id="portrait-chat-form"><label for="portrait-chat-input">Your question</label><div class="portrait-chat-composer"><textarea id="portrait-chat-input" rows="2" maxlength="2000" placeholder="Ask me something…" required></textarea><button id="portrait-chat-send" type="submit" aria-label="Send question">Send <span aria-hidden="true">↗</span></button></div></form>
+    <form id="portrait-chat-form"><label for="portrait-chat-input">Your question</label><div class="portrait-chat-composer"><textarea id="portrait-chat-input" rows="2" maxlength="2000" placeholder="Ask me something…" required></textarea><button id="portrait-chat-send" type="submit" aria-label="Send question">Send ${arrowSVG('ne')}</button></div></form>
     <p class="sr-only" id="portrait-chat-announcement" role="status" aria-live="polite"></p>`;
   const one = selector => host.querySelector(selector);
   const input = one('#portrait-chat-input'), form = one('#portrait-chat-form'), messages = one('#portrait-chat-messages');

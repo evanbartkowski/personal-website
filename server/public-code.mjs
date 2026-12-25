@@ -23,12 +23,12 @@ export async function readPublicCode(request=fetch) {
   for(const [name] of featured){
     const item=repos.find(r=>r.private===false&&r.visibility==='public'&&r.full_name===owner+'/'+name);
     if(!item)continue;
-    selected.push({name,language:item.language?.slice(0,48)||null,updated:item.pushed_at?.slice(0,10)});
+    selected.push({name,language:typeof item.language==='string'?item.language.slice(0,48):null,updated:typeof item.pushed_at==='string'?item.pushed_at.slice(0,10):undefined});
   }
   const activity={};
   for (const event of events) {
     if(event.public!==true||event.actor?.login!==owner||!['PushEvent','PullRequestEvent','PullRequestReviewEvent','IssuesEvent','ReleaseEvent'].includes(event.type))continue;
-    if(!/^\d{4}-\d{2}-\d{2}T/.test(event.created_at))continue;
+    if(typeof event.created_at!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(event.created_at))continue;
     const day=event.created_at.slice(0,10);
     activity[day]=(activity[day]||0)+1;
   }

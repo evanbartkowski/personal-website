@@ -17,7 +17,7 @@ export const credentialDocuments = [
     detail: 'Microsoft Certified: Information Security Administrator Associate (Exam SC-401). Credential ID: BCDDDA1038657C18. Certification number: 516300-7E7466. Earned on December 20, 2026; expires on December 21, 2027 at 6:59 PM (UTC -05:00).',
     pdf: `${base}microsoft-information-security-administrator.pdf`, preview: `${base}microsoft-information-security-administrator.png`,
     originalImage: `${base}microsoft-information-security-administrator-original.jpg`,
-    originalImageLabel: 'Original JPG ↓',
+    originalImageLabel: 'Original JPG',
     originalImageDownloadName: 'Evan-Bartkowski-Microsoft-Information-Security-Administrator.jpg',
     downloadName: 'Evan-Bartkowski-Microsoft-Information-Security-Administrator.pdf',
     verification: 'https://learn.microsoft.com/api/credentials/share/en-us/evanbartkowski-7881/BCDDDA1038657C18?sharingId=F5D96E13F7DAC399',

@@ -1,4 +1,5 @@
 import {createCyberChallengeState,cyberChallengeCommand,completeCyberChallenge,challengeStages} from './cyber-challenge-model.js';
+import {arrowSVG} from './arrows.js';
 
 export function mountCyberChallenge({beforeOpen=()=>{},onComplete=()=>{}}={}){
   const lifetime=new AbortController(),motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,8 +13,8 @@ export function mountCyberChallenge({beforeOpen=()=>{},onComplete=()=>{}}={}){
       <div id="cyber-challenge-output" class="ctf-output" role="log" aria-label="Challenge terminal output" aria-live="polite" aria-relevant="additions text" tabindex="0"></div>
       <div class="ctf-reset-sequence" hidden><span class="ctf-reset-orbit" aria-hidden="true"></span><strong>CONTAINMENT RESET</strong><span>Simulated thread limit reached</span><div class="ctf-reset-meter" aria-hidden="true"><i></i></div></div>
     </div>
-    <div class="ctf-objective"><div><span>Current objective</span><strong id="cyber-challenge-objective"></strong></div><button type="button" class="ctf-hint">Hint <span aria-hidden="true">↗</span></button></div>
-    <form id="cyber-challenge-form" autocomplete="off"><label class="ctf-prompt" for="cyber-challenge-input">gate <span aria-hidden="true">$</span></label><input id="cyber-challenge-input" name="challenge-command" maxlength="512" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Sandbox command" placeholder="query &lt;expression&gt;"/><button type="submit" aria-label="Run sandbox command">Enter <span aria-hidden="true">↵</span></button></form>
+    <div class="ctf-objective"><div><span>Current objective</span><strong id="cyber-challenge-objective"></strong></div><button type="button" class="ctf-hint">Hint ${arrowSVG('ne')}</button></div>
+    <form id="cyber-challenge-form" autocomplete="off"><label class="ctf-prompt" for="cyber-challenge-input">gate <span aria-hidden="true">$</span></label><input id="cyber-challenge-input" name="challenge-command" maxlength="512" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Sandbox command" placeholder="query &lt;expression&gt;"/><button type="submit" aria-label="Run sandbox command">Enter ${arrowSVG('enter')}</button></form>
     <div class="ctf-foot"><span>Browser simulation <span aria-hidden="true">·</span> no network or system commands</span><button type="button" class="ctf-help">help</button><button type="button" class="ctf-restart">reset</button></div><span class="sr-only" id="cyber-challenge-announcement" role="status" aria-live="polite"></span>`;
   document.body.append(dialog);
   const one=selector=>dialog.querySelector(selector),output=one('#cyber-challenge-output'),input=one('#cyber-challenge-input');

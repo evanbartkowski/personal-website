@@ -57,6 +57,10 @@
             "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
           },
           {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin"
+          },
+          {
             "key": "Cache-Control",
             "value": "public, max-age=0, must-revalidate"
           }
@@ -95,6 +99,19 @@
           {
             "key": "Cache-Control",
             "value": "no-store"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "/api/public-code",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=1800, s-maxage=14400"
           },
           {
             "key": "X-Robots-Tag",

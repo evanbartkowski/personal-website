@@ -51,10 +51,15 @@ body .milestone {position:absolute;top:var(--altitude);left:0;translate:0 -50%;w
 .milestone span {top:calc(50% + 29px)}
 .orbit-detail {min-height:92px;padding-right:116px;display:flex;flex-direction:column;justify-content:center}
 .orbit-placeholder {margin:0;color:var(--faint);font:400 15px/1.6 var(--sans)}
-.orbit-prev,.orbit-next {position:absolute;top:370px;right:54px;border-radius:50%;width:44px;height:44px;font:24px var(--sans);color:var(--ice);background:#0009;border:1px solid var(--rule)}
+.orbit-prev,.orbit-next {position:absolute;top:370px;right:54px;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;padding:0;font:20px var(--sans);color:var(--ice);background:#0009;border:1px solid var(--rule)}
 .orbit-next {right:0}
 .orbit-prev:hover,.orbit-next:hover {border-color:currentColor}
 .orbit-window {overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--ice) transparent}
+@media(min-width:761px){
+  .orbit-window {scrollbar-width:none;-ms-overflow-style:none}
+  .orbit-window::-webkit-scrollbar {display:none}
+  .orbit-arc {min-width:0;width:100%}
+}
 @media(max-width:1000px){
   #personal-chart {grid-template-columns:1fr}
   .sky-index {margin-top:0;border-top:none}
@@ -241,7 +246,7 @@ body .milestone span {font-size:13px}
 #skill-chart .sky-note {
   max-width: 720px;
   width: 100%;
-  margin: 22px auto 0;
+  margin: 16px auto 0;
   text-align: center;
   min-width: 0;
 }
@@ -249,9 +254,12 @@ body .milestone span {font-size:13px}
 #skill-chart .sky-copy p { font-size: 15.5px; max-width: 62ch; }
 #skill-chart .technology-mark { float: none; margin: 0 0 10px; }
 #skill-chart .sky-title { font-size: clamp(28px, 2.5vw, 40px); overflow-wrap: anywhere; margin: 4px 0 10px; }
+body.interior-page[data-page="experience"] main > .toolkit-section { padding-top: 8px; padding-bottom: 18px; }
+body.interior-page[data-page="experience"] #skill-map.atlas-section { padding-top: clamp(24px, 3vw, 44px); padding-bottom: 6px; }
+body.interior-page[data-page="experience"] #skill-chart .sky-source { padding-block: 6px 2px; }
 @media(max-width:1000px){
   .tree-window {height:clamp(540px,108vw,760px)}
-  #skill-chart .sky-note {padding-block:14px 10px;min-height:165px}
+  #skill-chart .sky-note {padding-block:8px 0;min-height:0}
 }
 @media(max-width:760px){
   .tree-window {height:clamp(560px,132vw,760px)}
