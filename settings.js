@@ -17,7 +17,7 @@ const PALETTES = [
 ];
 const DEFAULT_PALETTE = PALETTES.find(palette => palette.id === 'silver');
 const validColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
-const defaults = () => ({version: 1, palette: DEFAULT_PALETTE.id, color: DEFAULT_PALETTE.text, musicEnabled: true, volume: .1, muted: false, track: TRACKS[0].file, positions: {}});
+const defaults = () => ({version: 1, palette: DEFAULT_PALETTE.id, color: DEFAULT_PALETTE.text, musicEnabled: false, volume: .1, muted: true, track: TRACKS[0].file, positions: {}});
 function normalizePreferences(value) {
   const result = defaults();
   if (!value || value.version !== 1) return result;
@@ -54,6 +54,9 @@ export function mountSettings() {
     const saved = storage.getItem(STORAGE_KEY);
     if (saved && saved.length <= 16000) preferences = normalizePreferences(JSON.parse(saved));
   } catch {storageFailed = true;}
+  // Never autoplay sound on page load; require turning sound on explicitly in the corner control.
+  preferences.musicEnabled = false;
+  preferences.muted = true;
 
   const launch = document.createElement('button');
   launch.type = 'button';
@@ -198,10 +201,7 @@ export function mountSettings() {
     playMusic();
   }
   function armGestures() {
-    if (gesturesArmed || !preferences.musicEnabled) return;
-    document.addEventListener('pointerdown', onFirstGesture, true);
-    document.addEventListener('keydown', onFirstGesture, true);
-    gesturesArmed = true;
+    // Sound stays strictly off until explicitly enabled via the corner button or Settings Play button.
   }
   function open() {if (!dialog.open) dialog.showModal();}
   listen(launch, 'click', open);
@@ -226,7 +226,12 @@ export function mountSettings() {
   listen(colorHex, 'change', () => customColor(colorHex.value.trim()));
   listen($('#settings-reset-color'), 'click', () => {preferences.palette = DEFAULT_PALETTE.id; preferences.color = DEFAULT_PALETTE.text; applyPalette(); persist();});
   listen(playButton, 'click', () => {if (preferences.musicEnabled && (playRequested || ['starting','playing','buffering','crossfading'].includes(player.state))) pauseMusic(); else playMusic();});
-  function toggleMute() {preferences.muted = !preferences.muted; player.setMuted(preferences.muted); persist(); renderMusic();}
+  function toggleMute() {
+    preferences.muted = !preferences.muted;
+    player.setMuted(preferences.muted);
+    if (preferences.muted) pauseMusic();
+    else playMusic();
+  }
   listen(muteButton, 'click', toggleMute);
   listen(headerMute, 'click', toggleMute);
   listen(volumeInput, 'input', () => {preferences.volume = Math.max(0, Math.min(1, Number(volumeInput.value) / 100)); player.setVolume(preferences.volume); persist(); renderMusic();});
@@ -261,7 +266,6 @@ export function mountSettings() {
   applyPalette();
   storageStatus();
   renderMusic();
-  if (preferences.musicEnabled) playMusic();
   attachHeader();
   instance = {open, attachHeader, reapplyPalette: applyPalette, close: () => dialog.close(), get audio() {return player.audio;}, player, getPreferences: () => JSON.parse(JSON.stringify(preferences)), dispose() {disarmGestures(); for (const remove of listeners) remove(); player.dispose(); dialog.remove(); headerMute.remove(); launch.remove(); instance = undefined;}};
   return instance;

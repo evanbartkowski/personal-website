@@ -92,7 +92,6 @@ const SCENE_LIGHT_COLORS = {
 const SCENES = {
   home: { name: 'orbital-frontier', seed: 481, warm: 0.3, rocks: 7, colors: ['79,109,153', '107,84,143', '65,135,156'], bodies: [
     { name: 'nebula', kind: 'nebula', x: 0.07, y: 0.95, offset: 10, depth: 0.46, size: 0.88, alpha: 0.54, radius: 190, angle: -0.3 },
-    { name: 'distant-galaxy', kind: 'galaxy', x: 0.90, y: 1, offset: -65, depth: 0.38, size: 0.92, alpha: 0.82, radius: 190, angle: 0.0 },
     {name:'outbound-ship',kind:'ship',x:.8,y:.2,depth:.56,size:.61,alpha:.55,radius:65,flight:{duration:38,gap:720,delay:150,direction:-1,rise:.14}},
     { name: 'sun', kind: 'sun', starTemp: 0.52, x: 0.035, y: 1, offset: 145, depth: 0.75, size: 0.81, alpha: 0.78, radius: 170 },
     { name: 'moon', kind: 'moon', x: 0.12, y: 1, offset: 360, depth: 0.57, size: 0.84, alpha: 0.72, radius: 57, angle: -0.25 },

@@ -4,10 +4,10 @@ import { credentialDocuments } from './credential-data.js';
 // Serene concentric planetary orbits around a luminous central star.
 // Active worlds are larger, richer 256px procedural globes; WIP worlds are darkened & non-interactive.
 const orbitSpecs = {
-  starlight:      { rx: 0.17, ry: 0.14, tilt: 0, speed: 0.052, phase: 0.18, size: 84, light: '#5eeeff', c1: [24, 178, 245],  c2: [8, 36, 108],    ring: false, style: 'ocean' },
-  seas:           { rx: 0.24, ry: 0.19, tilt: 0, speed: 0.045, phase: 2.75, size: 76, light: '#5cf2c2', c1: [56, 212, 168],  c2: [10, 62, 88],    ring: false, style: 'archipelago' },
-  mma:            { rx: 0.30, ry: 0.24, tilt: 0, speed: 0.039, phase: 4.15, size: 80, light: '#ff964d', c1: [255, 134, 48],  c2: [110, 22, 12],   ring: true,  style: 'magma' },
-  jinx:           { rx: 0.36, ry: 0.28, tilt: 0, speed: 0.033, phase: 1.55, size: 86, light: '#ff70cc', c1: [255, 108, 198], c2: [86, 26, 136],   ring: true,  style: 'neon' },
+  starlight:      { rx: 0.17, ry: 0.14, tilt: 0, speed: 0.052, phase: 0.18, size: 100, light: '#5eeeff', c1: [24, 178, 245],  c2: [8, 36, 108],    ring: false, style: 'ocean' },
+  seas:           { rx: 0.24, ry: 0.19, tilt: 0, speed: 0.045, phase: 2.75, size: 58,  light: '#5cf2c2', c1: [56, 212, 168],  c2: [10, 62, 88],    ring: false, style: 'archipelago' },
+  mma:            { rx: 0.30, ry: 0.24, tilt: 0, speed: 0.039, phase: 4.15, size: 96,  light: '#ff964d', c1: [255, 134, 48],  c2: [110, 22, 12],   ring: true,  style: 'magma' },
+  jinx:           { rx: 0.36, ry: 0.28, tilt: 0, speed: 0.033, phase: 1.55, size: 104, light: '#ff70cc', c1: [255, 108, 198], c2: [86, 26, 136],   ring: true,  style: 'neon' },
   hours:          { rx: 0.39, ry: 0.30, tilt: 0, speed: 0.031, phase: 3.45, size: 54, light: '#6b7280', c1: [78, 82, 90],    c2: [20, 22, 26],    ring: false, style: 'locked' },
   rail:           { rx: 0.41, ry: 0.32, tilt: 0, speed: 0.028, phase: 5.55, size: 50, light: '#6b7280', c1: [74, 76, 82],    c2: [18, 20, 24],    ring: false, style: 'locked' },
   cops:           { rx: 0.43, ry: 0.33, tilt: 0, speed: 0.026, phase: 0.15, size: 48, light: '#6b7280', c1: [72, 76, 84],    c2: [16, 18, 22],    ring: false, style: 'locked' },
@@ -120,57 +120,75 @@ function mountProjectGalaxy(container, { on, cleanup }, openProject, escape) {
     }
   }
 
-  function drawPlanet(wObj, t) {
-    const { ctx, canvas, spec, locked } = wObj;
-    if (!ctx) return;
+  // Pre-bake static atmosphere, base sphere, specular glint, terminator shadow, rim & ring layers
+  // onto offscreen canvases once per planet for silky 60fps animation at full 256px resolution.
+  const planetLayers = new WeakMap();
+  function getPlanetLayers(wObj) {
+    let layers = planetLayers.get(wObj);
+    if (layers) return layers;
+    const { canvas, spec, locked } = wObj;
     const S = canvas.width, C = S / 2, R = S * 0.285;
-    ctx.clearRect(0, 0, S, S);
     const [r1, g1, b1] = spec.c1, [r2, g2, b2] = spec.c2;
-
-    // Multi-layer Fresnel atmospheric corona on active planets.
-    if (!locked) {
-      const outer = ctx.createRadialGradient(C, C, R * 0.88, C, C, R * 1.56);
-      outer.addColorStop(0, `rgba(${r1},${g1},${b1},0.56)`);
-      outer.addColorStop(0.38, `rgba(${r1},${g1},${b1},0.22)`);
-      outer.addColorStop(0.72, `rgba(${r2},${g2},${b2},0.08)`);
-      outer.addColorStop(1, `rgba(${r1},${g1},${b1},0)`);
-      ctx.fillStyle = outer; ctx.beginPath(); ctx.arc(C, C, R * 1.56, 0, TAU); ctx.fill();
-    }
-
-    const drawRing = front => {
+    const makeCanvas = () => { const c = document.createElement('canvas'); c.width = S; c.height = S; return c; };
+    const back = makeCanvas(), bctx = back.getContext('2d');
+    const front = makeCanvas(), fctx = front.getContext('2d');
+    const drawRingOn = (cctx, isFront) => {
       if (!spec.ring) return;
-      ctx.save(); ctx.translate(C, C); ctx.rotate(-0.31);
-      // Multi-band concentric planetary ring with Cassini gap.
+      cctx.save(); cctx.translate(C, C); cctx.rotate(-0.31);
       const bands = locked
         ? [[1.68, 0.44, 5.5, 'rgba(84,88,94,0.28)'], [1.44, 0.37, 3.0, 'rgba(60,62,68,0.22)']]
         : [[1.74, 0.46, 8.5, `rgba(${r1},${g1},${b1},0.62)`], [1.52, 0.40, 3.5, 'rgba(255,246,232,0.44)'], [1.34, 0.35, 5.5, `rgba(${r2},${g2},${b2},0.50)`]];
       for (const [rxm, rym, lw, col] of bands) {
-        ctx.beginPath(); ctx.ellipse(0, 0, R * rxm, R * rym, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
-        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+        cctx.beginPath(); cctx.ellipse(0, 0, R * rxm, R * rym, 0, isFront ? 0 : Math.PI, isFront ? Math.PI : TAU);
+        cctx.strokeStyle = col; cctx.lineWidth = lw; cctx.stroke();
       }
-      ctx.restore();
+      cctx.restore();
     };
-    drawRing(false);
+    if (!locked) {
+      const outer = bctx.createRadialGradient(C, C, R * 0.88, C, C, R * 1.56);
+      outer.addColorStop(0, `rgba(${r1},${g1},${b1},0.56)`);
+      outer.addColorStop(0.38, `rgba(${r1},${g1},${b1},0.22)`);
+      outer.addColorStop(0.72, `rgba(${r2},${g2},${b2},0.08)`);
+      outer.addColorStop(1, `rgba(${r1},${g1},${b1},0)`);
+      bctx.fillStyle = outer; bctx.beginPath(); bctx.arc(C, C, R * 1.56, 0, TAU); bctx.fill();
+    }
+    drawRingOn(bctx, false);
+    bctx.save(); bctx.beginPath(); bctx.arc(C, C, R, 0, TAU); bctx.clip();
+    const base = bctx.createRadialGradient(C - R * 0.36, C - R * 0.36, R * 0.08, C + R * 0.08, C + R * 0.08, R * 1.24);
+    if (locked) { base.addColorStop(0, '#464a52'); base.addColorStop(0.48, '#1e2026'); base.addColorStop(1, '#08090d'); }
+    else { base.addColorStop(0, `rgb(${Math.min(255, r1 + 88)},${Math.min(255, g1 + 88)},${Math.min(255, b1 + 88)})`); base.addColorStop(0.38, `rgb(${r1},${g1},${b1})`); base.addColorStop(0.80, `rgb(${r2},${g2},${b2})`); base.addColorStop(1, '#050712'); }
+    bctx.fillStyle = base; bctx.fillRect(C - R, C - R, R * 2, R * 2); bctx.restore();
 
-    // Clipped high-resolution rotating globe.
+    fctx.save(); fctx.beginPath(); fctx.arc(C, C, R, 0, TAU); fctx.clip();
+    if (!locked) {
+      const glint = fctx.createRadialGradient(C - R * 0.34, C - R * 0.34, 0, C - R * 0.34, C - R * 0.34, R * 0.56);
+      glint.addColorStop(0, 'rgba(255,255,255,0.42)'); glint.addColorStop(1, 'rgba(255,255,255,0)');
+      fctx.fillStyle = glint; fctx.fillRect(C - R, C - R, R * 2, R * 2);
+    }
+    const shade = fctx.createRadialGradient(C - R * 0.48, C - R * 0.40, R * 0.24, C + R * 0.18, C + R * 0.14, R * 1.18);
+    shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(0.60, 'rgba(0,0,0,0.28)'); shade.addColorStop(1, locked ? 'rgba(0,0,0,0.92)' : 'rgba(2,4,12,0.80)');
+    fctx.fillStyle = shade; fctx.fillRect(C - R, C - R, R * 2, R * 2); fctx.restore();
+    drawRingOn(fctx, true);
+    fctx.beginPath(); fctx.arc(C, C, R - 0.5, 0, TAU);
+    fctx.strokeStyle = locked ? 'rgba(130,134,142,0.26)' : `rgba(${Math.min(255, r1 + 110)},${Math.min(255, g1 + 110)},${Math.min(255, b1 + 110)},0.82)`;
+    fctx.lineWidth = locked ? 1.1 : 2.1; fctx.stroke();
+
+    layers = { back, front, S, C, R };
+    planetLayers.set(wObj, layers);
+    return layers;
+  }
+
+  function drawPlanet(wObj, t) {
+    const { ctx, spec, locked } = wObj;
+    if (!ctx) return;
+    const { back, front, S, C, R } = getPlanetLayers(wObj);
+    ctx.clearRect(0, 0, S, S);
+    ctx.drawImage(back, 0, 0);
+
     ctx.save();
     ctx.beginPath(); ctx.arc(C, C, R, 0, TAU); ctx.clip();
-    const base = ctx.createRadialGradient(C - R * 0.36, C - R * 0.36, R * 0.08, C + R * 0.08, C + R * 0.08, R * 1.24);
-    if (locked) {
-      base.addColorStop(0, '#464a52');
-      base.addColorStop(0.48, '#1e2026');
-      base.addColorStop(1, '#08090d');
-    } else {
-      base.addColorStop(0, `rgb(${Math.min(255, r1 + 88)},${Math.min(255, g1 + 88)},${Math.min(255, b1 + 88)})`);
-      base.addColorStop(0.38, `rgb(${r1},${g1},${b1})`);
-      base.addColorStop(0.80, `rgb(${r2},${g2},${b2})`);
-      base.addColorStop(1, '#050712');
-    }
-    ctx.fillStyle = base; ctx.fillRect(C - R, C - R, R * 2, R * 2);
-
     const rot = t * (locked ? 0.04 : 0.14) + wObj.spin;
     if (locked) {
-      // Matte cratered silhouette texture for sealed WIP worlds.
       for (let k = 0; k < 7; k++) {
         const cx = C + Math.sin(k * 2.1 + rot * 0.6) * R * 0.62;
         const cy = C + Math.cos(k * 1.7) * R * 0.56;
@@ -178,7 +196,6 @@ function mountProjectGalaxy(container, { on, cleanup }, openProject, escape) {
         ctx.beginPath(); ctx.ellipse(cx, cy, R * (0.09 + (k % 3) * 0.05), R * (0.07 + (k % 2) * 0.04), 0.3, 0, TAU); ctx.fill();
       }
     } else if (spec.style === 'ocean' || spec.style === 'archipelago') {
-      // Glowing starlight flecks (ocean) or emerald island chains (archipelago) + cyclone clouds.
       const landColor = spec.style === 'ocean' ? 'rgba(92, 214, 255, 0.30)' : 'rgba(96, 242, 152, 0.46)';
       ctx.fillStyle = landColor;
       for (let k = 0; k < 7; k++) {
@@ -194,71 +211,40 @@ function mountProjectGalaxy(container, { on, cleanup }, openProject, escape) {
           ctx.beginPath(); ctx.arc(sx, sy, 1.5 + (k % 3) * 0.8, 0, TAU); ctx.fill();
         }
       }
-      ctx.globalAlpha = 0.52;
-      ctx.fillStyle = '#f2fdff';
+      ctx.globalAlpha = 0.52; ctx.fillStyle = '#f2fdff';
       for (let k = 0; k < 8; k++) {
         const cx = C - R * 1.2 + (((rot * 64 + k * 37) % (R * 2.6)));
         const cy = C - R * 0.72 + k * R * 0.21;
         ctx.beginPath(); ctx.ellipse(cx, cy, R * (0.36 + (k % 3) * 0.14), R * 0.055, 0.08, 0, TAU); ctx.fill();
       }
-      // Subtle polar ice caps.
-      ctx.globalAlpha = 0.55;
-      ctx.fillStyle = '#e8fbff';
+      ctx.globalAlpha = 0.55; ctx.fillStyle = '#e8fbff';
       ctx.beginPath(); ctx.ellipse(C, C - R * 0.88, R * 0.46, R * 0.16, 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
     } else if (spec.style === 'magma') {
-      // Dark volcanic crust overlaid with glowing molten lava fissures and ash belts.
-      ctx.strokeStyle = 'rgba(255, 206, 86, 0.78)';
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = 'rgba(255, 206, 86, 0.78)'; ctx.lineWidth = 2.6;
       for (let k = 0; k < 6; k++) {
         const fx = C - R * 0.9 + (((rot * 38 + k * 48) % (R * 2.1)));
         const fy = C - R * 0.62 + k * R * 0.24;
         ctx.beginPath(); ctx.moveTo(fx - R * 0.35, fy - 4); ctx.quadraticCurveTo(fx, fy + (k % 2 ? 12 : -12), fx + R * 0.38, fy + 3); ctx.stroke();
       }
-      ctx.globalAlpha = 0.38;
-      ctx.fillStyle = '#240c08';
+      ctx.globalAlpha = 0.38; ctx.fillStyle = '#240c08';
       for (let k = 0; k < 6; k++) {
         const bx = C - R + (((rot * 28 + k * 54) % (R * 2.2)));
         ctx.beginPath(); ctx.ellipse(bx, C - R * 0.6 + k * R * 0.24, R * 0.44, R * 0.12, -0.1, 0, TAU); ctx.fill();
       }
       ctx.globalAlpha = 1;
     } else {
-      // Iridescent neon-violet banded gas giant with Great Storm oval.
       for (let k = -3; k <= 3; k++) {
         const y = C + k * R * 0.24;
-        const g = ctx.createLinearGradient(C - R, y, C + R, y);
-        g.addColorStop(0, k % 2 ? 'rgba(255,152,226,0.38)' : 'rgba(134,82,255,0.42)');
-        g.addColorStop(0.5, k % 2 ? 'rgba(255,222,248,0.52)' : 'rgba(196,102,255,0.38)');
-        g.addColorStop(1, 'rgba(72,22,118,0.4)');
-        ctx.fillStyle = g;
+        ctx.fillStyle = k % 2 ? 'rgba(255,172,232,0.44)' : 'rgba(156,92,255,0.40)';
         ctx.fillRect(C - R, y - R * 0.08, R * 2, R * 0.16);
       }
       const stormX = C - R * 0.7 + ((rot * 52) % (R * 1.6));
       ctx.fillStyle = 'rgba(255, 224, 246, 0.72)';
       ctx.beginPath(); ctx.ellipse(stormX, C + R * 0.16, R * 0.22, R * 0.11, -0.12, 0, TAU); ctx.fill();
     }
-
-    // Specular solar glint + crisp 3D terminator shadow.
-    if (!locked) {
-      const glint = ctx.createRadialGradient(C - R * 0.34, C - R * 0.34, 0, C - R * 0.34, C - R * 0.34, R * 0.56);
-      glint.addColorStop(0, 'rgba(255,255,255,0.42)');
-      glint.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = glint; ctx.fillRect(C - R, C - R, R * 2, R * 2);
-    }
-    const shade = ctx.createRadialGradient(C - R * 0.48, C - R * 0.40, R * 0.24, C + R * 0.18, C + R * 0.14, R * 1.18);
-    shade.addColorStop(0, 'rgba(0,0,0,0)');
-    shade.addColorStop(0.60, 'rgba(0,0,0,0.28)');
-    shade.addColorStop(1, locked ? 'rgba(0,0,0,0.92)' : 'rgba(2,4,12,0.80)');
-    ctx.fillStyle = shade; ctx.fillRect(C - R, C - R, R * 2, R * 2);
     ctx.restore();
-
-    drawRing(true);
-
-    // Bright atmospheric limb rim.
-    ctx.beginPath(); ctx.arc(C, C, R - 0.5, 0, TAU);
-    ctx.strokeStyle = locked ? 'rgba(130,134,142,0.26)' : `rgba(${Math.min(255, r1 + 110)},${Math.min(255, g1 + 110)},${Math.min(255, b1 + 110)},0.82)`;
-    ctx.lineWidth = locked ? 1.1 : 2.1;
-    ctx.stroke();
+    ctx.drawImage(front, 0, 0);
   }
 
   let paused = false, selectedId = null, time = 0, raf = 0, last = 0, visible = false, active = true;

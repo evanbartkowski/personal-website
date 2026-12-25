@@ -234,8 +234,31 @@ export function mountReactor(container, { onStatus } = {}) {
   container.dataset.ringStyle = 'flush-panel';
   container.dataset.hullInlays = String(inlayCount);
 
-  // A contained procedural photosphere, with flowing surface granulation.
-  const sunUniforms = { uTime: { value: 0 }, uGlow: { value: 0 } };
+  // Pre-baked seamless 2D noise texture replaces expensive 3D hash/noise calls per pixel.
+  const nSize = 128;
+  const nData = new Uint8Array(nSize * nSize * 4);
+  const hash2 = (x, y) => { const s = Math.sin(((x % nSize + nSize) % nSize) * 127.1 + ((y % nSize + nSize) % nSize) * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const sampleSmooth = (u, v, freq) => {
+    const x = u * freq, y = v * freq, ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+    return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
+  };
+  for (let y = 0; y < nSize; y++) for (let x = 0; x < nSize; x++) {
+    const u = x / nSize, v = y / nSize;
+    const r = Math.round(sampleSmooth(u, v, 8) * 255);
+    const g = Math.round(sampleSmooth(u + 0.37, v + 0.19, 16) * 255);
+    const b = Math.round(sampleSmooth(u + 0.71, v + 0.53, 32) * 255);
+    const idx = (y * nSize + x) * 4;
+    nData[idx] = r; nData[idx + 1] = g; nData[idx + 2] = b; nData[idx + 3] = 255;
+  }
+  const sunNoise = new THREE.DataTexture(nData, nSize, nSize, THREE.RGBAFormat);
+  sunNoise.wrapS = sunNoise.wrapT = THREE.RepeatWrapping;
+  sunNoise.minFilter = sunNoise.magFilter = THREE.LinearFilter;
+  sunNoise.needsUpdate = true;
+
+  // A contained procedural photosphere using fast seamless texture lookups.
+  const sunUniforms = { uTime: { value: 0 }, uGlow: { value: 0 }, uNoise: { value: sunNoise } };
   const sun = mesh(new THREE.SphereGeometry(.68, 48, 32), new THREE.ShaderMaterial({
     uniforms: sunUniforms,
     vertexShader: `varying vec3 vPosition; varying vec3 vNormal; void main(){vPosition=position;vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
@@ -244,18 +267,17 @@ export function mountReactor(container, { onStatus } = {}) {
       #else
       precision mediump float;
       #endif
-      uniform float uTime; uniform float uGlow; varying vec3 vPosition; varying vec3 vNormal;
-      float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-      float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      uniform float uTime; uniform float uGlow; uniform sampler2D uNoise; varying vec3 vPosition; varying vec3 vNormal;
       void main(){
-        float t=uTime*.09;
-        vec3 p=vPosition*4.6;
-        vec3 flow=vec3(noise(p+t),noise(p.yzx-t),noise(p.zxy+t*.7));
-        vec3 q=p+1.45*flow;
-        float swirls=noise(q*1.8+t)*.54 + noise(q*4.7-t)*.27 + noise(q*11.+flow)*.19;
-        float veins=pow(1.-abs(2.*swirls-1.),6.);
+        float t=uTime*.042;
+        vec2 uv1=vPosition.xy*.62 + vec2(vPosition.z*.38, 0.);
+        vec2 uv2=vPosition.yz*.68 - vec2(0., vPosition.x*.34);
+        vec3 n1=texture2D(uNoise, uv1 + vec2(t, -t*.6)).rgb;
+        vec3 n2=texture2D(uNoise, uv2 + vec2(-t*.7, t*.5) + n1.rg*.22).rgb;
+        float swirls=n1.r*.36 + n2.r*.34 + n2.g*.19 + n1.b*.11;
+        float veins=pow(1.-abs(2.*swirls-1.),5.5);
         float face=clamp(normalize(vNormal).z,0.,1.);
-        float heat=clamp(face*.54 + swirls*.8 + veins*.14 + uGlow*.16,0.,1.);
+        float heat=clamp(face*.56 + swirls*.78 + veins*.16 + uGlow*.16,0.,1.);
         vec3 col=mix(vec3(1.,.27,.08),vec3(1.,.75,.33),smoothstep(.22,.73,heat));
         col=mix(col, vec3(1.,.995,.93),smoothstep(.67,1.,heat));
         col+=vec3(.21,.46,.56)*pow(1.-face,3.);
@@ -628,6 +650,7 @@ export function mountReactor(container, { onStatus } = {}) {
     });
     for (const geometry of geometries) geometry.dispose();
     for (const texture of textures) texture.dispose();
+    sunNoise.dispose();
     for (const surface of materials) surface.dispose();
     renderer.dispose();
   }

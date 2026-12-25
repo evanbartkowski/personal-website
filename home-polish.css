@@ -1,7 +1,7 @@
 /* Unified Home stage directly over the living deep-space background. */
 html:has(body[data-page="home"]), body[data-page="home"] { overflow-x: clip; }
 body[data-page="home"] #home.hero {
-  overflow-x: clip;
+  overflow: visible;
   min-height: 0;
   padding-top: clamp(28px, 4.5vh, 56px);
   padding-bottom: clamp(20px, 3vh, 36px);
@@ -100,16 +100,6 @@ body #home .hero-ctas .text-link {
 /* AI Portrait & Dyson Sphere flanking the main hero introduction */
 .hero-portrait-column { min-width: 0; position: relative; z-index: 2; height: var(--hero-stage-height); }
 .portrait-launch { position: relative; display: block; width: 100%; height: var(--hero-stage-height); padding: 0; border: 0; background: transparent; color: var(--green); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.portrait-launch::before {
-  content: ''; position: absolute; inset: -10%; border-radius: 50%; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle at 50% 48%, rgba(110, 232, 255, 0.28) 0%, rgba(146, 114, 255, 0.20) 38%, rgba(255, 110, 198, 0.08) 64%, transparent 78%);
-  transition: opacity 0.45s ease;
-}
-.portrait-launch:is(:hover, :focus-visible)::before { opacity: 1; }
-.portrait-launch .portrait-projection { transition: filter 0.45s ease; }
-.portrait-launch:is(:hover, :focus-visible) .portrait-projection {
-  filter: drop-shadow(0 0 18px rgba(102, 224, 255, 0.45)) drop-shadow(0 0 38px rgba(164, 112, 255, 0.28)) brightness(1.12);
-}
 .portrait-launch:focus-visible { outline: 1px solid color-mix(in srgb, var(--green) 65%, transparent); outline-offset: 5px; border-radius: 8px; }
 .portrait-projection { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--green); pointer-events: none; isolation: isolate; mask-image: linear-gradient(180deg, transparent, #000 9%, #000 82%, transparent); }
 .portrait-conversation[hidden] { display: none; }
@@ -119,8 +109,8 @@ body[data-page="home"] .reactor-stage canvas { display: block; width: 100%; heig
 .portrait-projection canvas, .portrait-fallback { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .portrait-fallback { background: linear-gradient(120deg,#59f9ff,#a592ff 50%,#ff76bc); mask: url('/assets/portrait/evan-projection.svg') center / contain no-repeat; opacity: 0.52; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--green) 26%, transparent)); }
 .portrait-projection::after { content: ''; position: absolute; inset: 0; pointer-events: none; mask: url('/assets/portrait/evan-projection-eyes.svg') center / contain no-repeat; background: color-mix(in srgb, var(--green) 28%, #9bdff2); opacity: 0.58; }
-.portrait-projection[data-state="ready"] .portrait-fallback { opacity: 0; }
-.portrait-projection[data-state="ready"]::after { opacity: 0; }
+.portrait-projection[data-state="ready"] .portrait-fallback { display: none; }
+.portrait-projection[data-state="ready"]::after { display: none; }
 .portrait-projection:not([data-state="ready"])[data-chat-open="true"] .portrait-fallback { opacity: 0.32; background: color-mix(in srgb, var(--green) 42%, #a9b9eb); }
 .portrait-projection:not([data-state="ready"])[data-chat-open="true"]::after { background: #aaa0ef; opacity: 0.36; }
 
@@ -167,24 +157,24 @@ body[data-page="home"] .career-strip > a::after {
   pointer-events: none;
   padding: 0;
   border-radius: inherit;
-  --trace-horizontal: linear-gradient(90deg, transparent 12%, var(--green) 26%, color-mix(in srgb, var(--green) 80%, white) 39%, var(--green) 47%, transparent 62%);
-  --trace-vertical: linear-gradient(0deg, transparent 16%, var(--green) 30%, color-mix(in srgb, var(--green) 80%, white) 42%, var(--green) 50%, transparent 65%);
+  --trace-horizontal: linear-gradient(90deg, transparent 10%, color-mix(in srgb, var(--green) 42%, transparent) 22%, var(--green) 30%, #eaffff 39%, var(--green) 48%, color-mix(in srgb, var(--green) 38%, transparent) 56%, transparent 66%);
+  --trace-vertical: linear-gradient(0deg, transparent 14%, color-mix(in srgb, var(--green) 42%, transparent) 26%, var(--green) 34%, #eaffff 42%, var(--green) 50%, color-mix(in srgb, var(--green) 38%, transparent) 58%, transparent 68%);
   background-image: var(--trace-horizontal), var(--trace-vertical), var(--trace-horizontal), var(--trace-vertical);
-  background-size: 220% 1px, 1px 220%, 220% 1px, 1px 220%;
+  background-size: 220% 2px, 2px 220%, 220% 2px, 2px 220%;
   background-repeat: no-repeat;
-  opacity: 0.94;
+  opacity: 0.92;
+  will-change: background-position;
   animation: neon-edge-travel 15s ease-in-out infinite alternate;
 }
 body[data-page="home"] .career-strip > a::before {
-  filter: saturate(1.45) brightness(1.35) drop-shadow(0 0 3px var(--green)) drop-shadow(0 0 7px color-mix(in srgb, var(--green) 64%, transparent));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--green) 16%, transparent);
 }
 body[data-page="home"] .career-strip > a::after {
-  --trace-horizontal: linear-gradient(90deg, transparent 25%, var(--green) 40%, color-mix(in srgb, var(--green) 88%, white) 48%, var(--green) 53%, transparent 72%);
-  --trace-vertical: linear-gradient(0deg, transparent 25%, var(--green) 38%, color-mix(in srgb, var(--green) 88%, white) 45%, var(--green) 52%, transparent 72%);
-  filter: hue-rotate(135deg) saturate(1.45) brightness(1.35) drop-shadow(0 0 3px var(--green)) drop-shadow(0 0 8px color-mix(in srgb, var(--green) 65%, transparent));
+  --trace-horizontal: linear-gradient(90deg, transparent 22%, rgba(114, 168, 255, 0.45) 36%, #94d2ff 45%, #f0f8ff 49%, #94d2ff 54%, rgba(114, 168, 255, 0.35) 64%, transparent 74%);
+  --trace-vertical: linear-gradient(0deg, transparent 22%, rgba(114, 168, 255, 0.45) 36%, #94d2ff 43%, #f0f8ff 47%, #94d2ff 52%, rgba(114, 168, 255, 0.35) 62%, transparent 74%);
   animation-name: neon-edge-return;
   animation-duration: 19s;
-  opacity: 0.8;
+  opacity: 0.78;
 }
 body[data-page="home"] .career-strip > a:nth-child(2)::before { animation-delay: -7s; animation-duration: 18s; }
 body[data-page="home"] .career-strip > a:nth-child(3)::before { animation-delay: -11s; animation-duration: 16s; }

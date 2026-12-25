@@ -508,11 +508,17 @@ export function mountPortrait(host) {
     paintSignal(scale,light,t,activity,chatOpen?.58:1);
     context.globalCompositeOperation='source-over';
   }
+  let lastPaintAt=0;
   function tick(now){
     frame=0;if(!active||!visible||document.hidden||reduceMotion||!geometry)return;
-    const dt=last?Math.min((now-last)/1000,.040):0;last=now;elapsed+=dt;
+    const aiState=activityState();
+    const busy=aiState==='thinking'||aiState==='responding'||host.dataset.chatOpen==='true'||pointerIdle<.9;
+    // Softly throttle passive idle flow (~36fps) while keeping full 60fps during interaction/chat.
+    if(!busy&&lastPaintAt&&now-lastPaintAt<27){frame=requestAnimationFrame(tick);return;}
+    lastPaintAt=now;
+    const dt=last?Math.min((now-last)/1000,.045):0;last=now;elapsed+=dt;
     updateAutonomy(dt);
-    const aiState=activityState(),attack=1-Math.exp(-dt*5.8),decay=1-Math.exp(-dt*3.5);
+    const attack=1-Math.exp(-dt*5.8),decay=1-Math.exp(-dt*3.5);
     thinkingBlend=lerp(thinkingBlend,aiState==='thinking'?1:0,aiState==='thinking'?attack:decay);
     responseBlend=lerp(responseBlend,aiState==='responding'?1:0,aiState==='responding'?attack:decay);
     // Critically damped springs give acceleration, a tiny follow-through and a

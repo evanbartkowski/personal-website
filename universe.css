@@ -181,7 +181,7 @@ body .milestone span {font-size:13px}
   font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:color-mix(in srgb,var(--tint) 82%,#ffffff);
   min-height:24px;padding:6px 12px;border-radius:999px;
-  background:linear-gradient(180deg,rgba(6,13,22,.82),rgba(2,6,12,.88));
+  background:linear-gradient(180deg,rgba(6,13,22,.90),rgba(2,6,12,.94));
   border:1px solid color-mix(in srgb,var(--tint) 36%,transparent);
   box-shadow:0 0 18px color-mix(in srgb,var(--tint) 18%,transparent),0 4px 12px rgba(0,0,0,.6);
   text-shadow:0 0 10px color-mix(in srgb,var(--tint) 65%,transparent);
