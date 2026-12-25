@@ -387,41 +387,6 @@
       ],
       "tables": [
         {
-          "title": "Retention Policies vs. Retention Labels",
-          "headers": [
-            "Feature",
-            "Retention Policy",
-            "Retention Label"
-          ],
-          "rows": [
-            [
-              "Granularity",
-              "Container / Workload level (entire mailbox or site)",
-              "Individual item / document / email level"
-            ],
-            [
-              "Start Triggers",
-              "Created or Last Modified",
-              "Created, Last Modified, When Labeled, or Event-Based"
-            ],
-            [
-              "Record Declaration",
-              "No",
-              "Yes (Standard Record or Regulatory Record)"
-            ],
-            [
-              "Disposition Review",
-              "No",
-              "Yes (single or multi-stage human approval before deletion)"
-            ],
-            [
-              "Moves With Item?",
-              "No (governed by destination container)",
-              "Yes (label stays attached across moves within M365)"
-            ]
-          ]
-        },
-        {
           "title": "Sensitivity Labels vs. Retention Labels",
           "headers": [
             "Dimension",

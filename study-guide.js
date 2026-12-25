@@ -19,6 +19,36 @@ function createNode(tag, className, text) {
   return el;
 }
 
+// Formats inline classification lists (e.g. "ordered as Public (0), General (1), Confidential (2), and Highly Confidential (3).")
+// and case-study headers into crisp scannable bullets inside question cards.
+function formatQuestionText(raw) {
+  const wrap = createNode('div', 'quiz-question-text');
+  const text = String(raw || '').trim();
+  const caseMatch = /^(Case Study\s*[—–-]\s*[^\n:]+):\s*([\s\S]+)$/.exec(text);
+  let body = text;
+  if (caseMatch) {
+    wrap.append(createNode('div', 'quiz-case-banner', caseMatch[1]));
+    body = caseMatch[2].trim();
+  }
+  const orderedMatch = /^([\s\S]*?(?:ordered as|labeled as|defined as|classified as|levels?:|tiers?:))\s+((?:[^,.()]+\(\d+\),\s*){2,}(?:and\s+)?[^,.()]+\(\d+\))\.\s*([\s\S]*)$/i.exec(body);
+  if (orderedMatch) {
+    wrap.append(createNode('p', 'quiz-q-lead', orderedMatch[1].trim()));
+    const list = createNode('ul', 'quiz-q-bullets');
+    const items = orderedMatch[2].split(/,\s*(?:and\s+)?|\s+and\s+/).map(s => s.trim()).filter(Boolean);
+    for (const item of items) list.append(createNode('li', '', item));
+    wrap.append(list);
+    if (orderedMatch[3].trim()) wrap.append(createNode('p', 'quiz-q-prompt', orderedMatch[3].trim()));
+    return wrap;
+  }
+  const parts = body.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (parts.length > 1) {
+    parts.forEach((p, idx) => wrap.append(createNode('p', idx === parts.length - 1 ? 'quiz-q-prompt' : 'quiz-q-lead', p)));
+  } else {
+    wrap.append(createNode('p', 'quiz-q-prompt', body));
+  }
+  return wrap;
+}
+
 function getChoiceList(question) {
   if (!Array.isArray(question.options)) return [];
   const options = [...question.options];
@@ -411,7 +441,7 @@ export function mountStudyGuidePage() {
     if (q.partial) badges.append(createNode('span', 'quiz-badge-partial', 'Partial Reconstruction'));
     cardEl.append(badges);
 
-    cardEl.append(createNode('div', 'quiz-question-text', q.question));
+    cardEl.append(formatQuestionText(q.question));
 
     let warningEl = null;
 

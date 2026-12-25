@@ -49,7 +49,6 @@
   <link rel="stylesheet" href="/portfolio.css" />
   <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
   <script src="/settings.js" type="module"></script>
-  <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
   <script src="/navigation.js" type="module"></script>
 </head>
 <body class="interior-page" data-page="about">
@@ -58,22 +57,34 @@
   <header class="site-header">
     <a href="/" class="brand" aria-label="Evan Bartkowski, home"><span>EVAN BARTKOWSKI</span></a>
     <nav class="desktop-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/about.html" aria-current="page">About</a><a href="/experience.html">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html">Projects</a><a href="/blog.html">Blog</a></nav>
-    <div class="header-actions"><button class="terminal-launch" aria-label="Open command terminal" title="Open terminal (Ctrl or Command K)"><span aria-hidden="true">&gt;_</span></button><button class="header-contact chat-launch">Ask my AI <span aria-hidden="true">&#8599;</span></button><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><span></span><span></span></button></div>
+    <div class="header-actions"><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><span></span><span></span></button></div>
   </header>
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="/">Home</a><a href="/about.html" aria-current="page">About</a><a href="/experience.html">Experience</a><a href="/credentials.html">Certifications</a><a href="/projects.html">Projects</a><a href="/blog.html">Blog</a></nav>
   <main id="main">
     <section id="about" class="about-section section-wrap" aria-labelledby="about-title">
       <div class="about-layout">
         <div class="about-copy reveal">
-          <h1 id="about-title" class="about-lead">I’m Evan Bartkowski.</h1>
-          <p class="about-intro">I build software and connect the systems that help security teams spot trouble.</p>
-          <div class="about-story">
-            <p>Since August 2025, I’ve worked at <a href="/experience.html">CyberMaxx</a> as a Cybersecurity Operations Implementation Engineer. I connect clients’ SIEM, endpoint detection, and network security platforms. I also tune firewalls, analyze logs, and automate the steps that bring new clients online.</p>
-            <p>At the <a href="/experience.html#education">University of Maryland, Baltimore County</a>, I wrote a Linux shell and worked with a team to study how well a bot detector trained on one social network could recognize bots on another. I earned my bachelor’s in computer science in May 2025, with a focus on AI and machine learning.</p>
-            <p>I’m now pursuing a master’s in cybersecurity at <a href="/experience.html#education">Georgia Tech</a>. My Information Security track covers cryptography, secure systems, and network defense. I expect to graduate in December 2028.</p>
-            <p>Outside work, I experiment with AI and reverse engineering. I also build <a href="/projects.html">web apps and games</a>, from an MMA statistics site to a fishing game with a living ocean.</p>
+          <div class="about-telemetry mono" aria-hidden="true">
+            <span class="about-dot"></span>
+            <span>OPERATOR // EB-01</span>
+            <span class="about-sep">/</span>
+            <span>WASHINGTON DC&ndash;BALTIMORE</span>
           </div>
-          <div class="about-links"><a href="/assets/Evan-Bartkowski-Resume.pdf" class="button button-primary" data-profile="resume" download="Evan-Bartkowski-Resume.pdf">Download résumé <span aria-hidden="true">↓</span></a></div>
+          <h1 id="about-title" class="about-lead">Evan Bartkowski</h1>
+          <p class="about-intro">Architecting enterprise security operations, cloud systems, and full-stack digital worlds from the Washington DC&ndash;Baltimore Area.</p>
+          <div class="about-readouts mono" aria-label="Highlights">
+            <div class="about-readout"><small>BASE</small><strong>DC&ndash;Baltimore</strong><span>Metro Area</span></div>
+            <div class="about-readout"><small>M.S. &middot; GEORGIA TECH</small><strong>Top 6 US</strong><span>Expected 2028</span></div>
+            <div class="about-readout"><small>B.S. &middot; UMBC</small><strong>Top 3 MD</strong><span>May 2025 &middot; R1</span></div>
+            <div class="about-readout"><small>CERTIFICATIONS</small><strong>6 Pro Certs</strong><span>SC-401 &middot; GCP &middot; CompTIA</span></div>
+          </div>
+          <div class="about-story">
+            <p>Based in the <strong>Washington DC&ndash;Baltimore Area</strong>, I operate where enterprise cyber defense meets production software engineering. Since August 2025, I&rsquo;ve served at <a href="/experience.html">CyberMaxx</a> as a Cybersecurity Operations Implementation Engineer&mdash;integrating SIEM, EDR, firewall, and intrusion-detection ecosystems, diagnosing complex log telemetry, and automating mission-critical client onboarding at scale.</p>
+            <p>My technical authority is backed by an elite credential stack across cloud and defense: <strong>Microsoft SC-401</strong> (Information Security Administrator Associate), <strong>Google Cloud Professional Cloud Architect</strong>, and CompTIA&rsquo;s <strong>CySA+</strong>, <strong>CSAP</strong>, <strong>Security+</strong>, and <strong>Network+</strong>&mdash;featured in full on <a href="/credentials.html">Certifications</a>.</p>
+            <p>I&rsquo;m pursuing a Master of Science in Cybersecurity (Information Security track) at <a href="/experience.html#education">Georgia Tech</a>, expected in <strong>2028</strong>&mdash;a powerhouse program ranked among the <strong>top 6 in the nation</strong>. Before that, I earned my Bachelor of Science in Computer Science with an AI and Machine Learning focus from the <a href="/experience.html#education">University of Maryland, Baltimore County (UMBC)</a> in <strong>May 2025</strong>, earning Dean&rsquo;s List honors at a <strong>Carnegie R1 research institution</strong> ranked <strong>top 3 for computer science in Maryland</strong>.</p>
+            <p>Beyond enterprise defense, I design, engineer, and ship live platforms from scratch. Explore <a href="https://starlight-fishing.web.app" target="_blank" rel="noopener noreferrer">Starlight Fishing</a> (an atmospheric multi-biome browser ocean world), <a href="https://mma-oracle.web.app" target="_blank" rel="noopener noreferrer">MMA Cipher</a> (a data-driven UFC matchup &amp; prediction engine), and <a href="https://jinxkiss.com" target="_blank" rel="noopener noreferrer">JinxKiss</a> (an interactive social party-game platform)&mdash;or browse the full lab in <a href="/projects.html">Projects</a>.</p>
+          </div>
+          <div class="about-links"><a href="/assets/Evan-Bartkowski-Resume.pdf" class="button button-primary" data-profile="resume" download="Evan-Bartkowski-Resume.pdf">Download r&eacute;sum&eacute; <span aria-hidden="true">&darr;</span></a><a href="/projects.html" class="button">Explore Projects <span aria-hidden="true">&rarr;</span></a></div>
         </div>
       </div>
     </section>

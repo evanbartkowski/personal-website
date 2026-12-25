@@ -597,10 +597,54 @@
 
 .quiz-question-text {
   font-size: 16px;
-  line-height: 1.75;
+  line-height: 1.72;
   color: #f8fafc;
-  white-space: pre-line;
   margin-bottom: 22px;
+  display: grid;
+  gap: 12px;
+}
+.quiz-question-text p { margin: 0; }
+.quiz-case-banner {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(132, 212, 255, 0.36);
+  background: rgba(18, 42, 72, 0.55);
+  color: #9de2ff;
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.quiz-q-lead { color: #dbe7f6; }
+.quiz-q-prompt { color: #ffffff; font-weight: 500; }
+.quiz-q-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(132, 198, 255, 0.22);
+  background: rgba(12, 22, 42, 0.65);
+  display: grid;
+  gap: 8px;
+}
+.quiz-q-bullets li {
+  position: relative;
+  padding-left: 18px;
+  color: #e6f4ff;
+  font: 500 14.5px/1.45 var(--mono);
+}
+.quiz-q-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7ad8ff;
+  box-shadow: 0 0 8px rgba(122, 216, 255, 0.72);
 }
 
 .quiz-options {
@@ -1710,16 +1754,32 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 14px;
+  align-items: stretch;
 }
 
 .sg-glossary-card,
 .sg-review-card {
-  padding: 16px 18px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 6px;
+  padding: 18px 20px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
   background: rgba(9, 15, 26, 0.88);
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.sg-glossary-tag {
+  font: 600 9.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(132, 208, 255, 0.3);
+  color: #96ddff;
+  background: rgba(16, 36, 62, 0.45);
+  white-space: nowrap;
 }
 
 .sg-glossary-head {
@@ -1731,9 +1791,20 @@
 
 .sg-glossary-head h4,
 .sg-review-card h4 {
+  margin: 0;
+  min-height: 2.5em;
   font-family: var(--display, Space, sans-serif);
   font-size: 15.5px;
+  line-height: 1.25;
   color: #ffffff;
+}
+
+.sg-review-card .sg-bullet-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
 }
 
 .sg-glossary-card p {

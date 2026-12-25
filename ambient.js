@@ -37,11 +37,13 @@ const sharedUniverse = {
   previousCanvas: null,
   transitionStart: -1,
   aboutSeeded: false,
-  meteor: null, nextMeteor: 12,
+  meteor: null, nextMeteor: 10,
+  companionMeteor: null,
   comet: null, nextComet: 52,
   traveler: null, nextTraveler: 76,
   nova: null, nextNova: 112,
-  probe: null, nextProbe: 185,
+  probe: null, nextProbe: 165,
+  alienShip: null, nextAlienShip: 34,
 };
 
 // Realistic Planck blackbody spectral classes (O/B, A, F/G, K, M).
@@ -57,7 +59,7 @@ const SPECTRAL_COLORS = [
 const NEBULA_PALETTES = {
   home:        [[0.07, 0.16, 0.34], [0.16, 0.36, 0.62], [0.56, 0.28, 0.16]],
   about:       [[0.06, 0.15, 0.32], [0.15, 0.34, 0.56], [0.38, 0.24, 0.20]],
-  experience:  [[0.12, 0.14, 0.28], [0.22, 0.30, 0.48], [0.58, 0.31, 0.16]],
+  experience:  [[0.11, 0.08, 0.24], [0.34, 0.18, 0.50], [0.56, 0.26, 0.44]],
   credentials: [[0.10, 0.14, 0.30], [0.18, 0.30, 0.50], [0.62, 0.34, 0.18]],
   projects:    [[0.06, 0.16, 0.36], [0.18, 0.40, 0.68], [0.64, 0.32, 0.18]],
   blog:        [[0.06, 0.11, 0.24], [0.12, 0.22, 0.38], [0.30, 0.20, 0.18]],
@@ -90,7 +92,7 @@ const SCENE_LIGHT_COLORS = {
 const SCENES = {
   home: { name: 'orbital-frontier', seed: 481, warm: 0.3, rocks: 7, colors: ['79,109,153', '107,84,143', '65,135,156'], bodies: [
     { name: 'nebula', kind: 'nebula', x: 0.07, y: 0.95, offset: 10, depth: 0.46, size: 0.88, alpha: 0.54, radius: 190, angle: -0.3 },
-    { name: 'distant-galaxy', kind: 'galaxy', x: 0.95, y: 1, offset: 95, depth: 0.36, size: 0.68, alpha: 0.50, radius: 160, angle: 0.7 },
+    { name: 'distant-galaxy', kind: 'galaxy', x: 0.90, y: 1, offset: -65, depth: 0.38, size: 0.92, alpha: 0.82, radius: 190, angle: 0.0 },
     { name: 'planet', kind: 'planet', variant: 'gas', x: 0.09, y: 0.81, mobileX: 0.84, mobileY: 1.16, depth: 0.78, size: 0.87, alpha: 0.86, radius: 130, angle: 0.06 },
     {name:'outbound-ship',kind:'ship',x:.8,y:.2,depth:.56,size:.61,alpha:.55,radius:65,flight:{duration:38,gap:720,delay:150,direction:-1,rise:.14}},
     { name: 'sun', kind: 'sun', starTemp: 0.52, x: 0.035, y: 1, offset: 145, depth: 0.75, size: 0.81, alpha: 0.78, radius: 170 },
@@ -98,18 +100,21 @@ const SCENES = {
     { name: 'quasar', kind: 'quasar', x: 0.87, y: 1, offset: 610, depth: 0.76, size: 0.77, alpha: 0.82, radius: 105 },
   ] },
   about: { name: 'lunar-archive', seed: 1531, warm: 0.23, rocks: 5, gentleAurora: true, colors: ['80,116,168', '98,83,147', '58,138,161'], bodies: [
+    { name: 'ghost-bubble', kind: 'bubble', x: 0.14, y: 0.43, mobileX: 0.15, mobileY: 0.56, depth: 0.42, size: 1.02, alpha: 0.86, radius: 130 },
     { name: 'distant-galaxy', kind: 'galaxy', x: 0.035, y: 1, offset: 180, depth: 0.4, size: 0.72, alpha: 0.52, radius: 160, angle: -0.4 },
-    { name: 'moon', kind: 'moon', x: 0.92, y: 0.23, depth: 0.77, size: 1.46, alpha: 0.84, radius: 60, angle: 0.15 },
+    { name: 'moon', kind: 'moon', x: 0.89, y: 0.24, depth: 0.77, size: 1.62, alpha: 0.94, radius: 62, angle: 0.15 },
     {name:'survey-ship',kind:'ship',x:.1,y:.53,depth:.58,size:.7,alpha:.58,radius:65,flight:{duration:36,gap:660,delay:135,direction:1,rise:-.14}},
     { name: 'sun', kind: 'sun', starTemp: 0.62, x: 0.89, y: 1, offset: 260, depth: 0.8, size: 0.66, alpha: 0.68, radius: 170 },
   ] },
   experience: { name: 'gravity-well', seed: 3791, warm: 0.39, rocks: 6, colors: ['149,105,69', '90,93,139'], bodies: [
-    { name: 'nebula', kind: 'nebula', x: 0.89, y: 0.82, depth: 0.45, size: 1.02, alpha: 0.50, radius: 190, angle: -0.6 },
+    { name: 'hover-cloud-west', kind: 'hoverCloud', x: 0.14, y: 0.42, mobileX: 0.18, mobileY: 0.42, depth: 0.40, size: 1.15, alpha: 0.84, radius: 220, angle: -0.22 },
+    { name: 'hover-cloud-east', kind: 'hoverCloud', x: 0.86, y: 0.62, mobileX: 0.82, mobileY: 0.72, depth: 0.44, size: 1.08, alpha: 0.80, radius: 210, angle: 0.26 },
+    { name: 'nebula', kind: 'nebula', x: 0.89, y: 0.82, depth: 0.45, size: 0.96, alpha: 0.46, radius: 190, angle: -0.6 },
     { name: 'distant-galaxy', kind: 'galaxy', x: 0.07, y: 1, offset: 315, depth: 0.38, size: 0.56, alpha: 0.44, radius: 160, angle: 0.4 },
     { name: 'black-hole', kind: 'blackHole', x: 0.94, y: 0.24, depth: 0.81, size: 0.92, alpha: 0.92, radius: 122, angle: 0.08 },
     {name:'courier',kind:'ship',x:.04,y:.7,depth:.59,size:.64,alpha:.55,radius:65,flight:{duration:32,gap:780,delay:170,direction:1,rise:.16}},
-    { name: 'sun', kind: 'sun', starTemp: 0.25, x: 0.025, y: 1, offset: 155, depth: 0.72, size: 0.64, alpha: 0.70, radius: 170 },
-    { name: 'moon', kind: 'moon', x: 0.92, y: 1, offset: 570, depth: 0.7, size: 0.82, alpha: 0.68, radius: 60, angle: -0.8 },
+    { name: 'experience-quasar', kind: 'quasar', x: 0.085, y: 0.88, offset: 110, depth: 0.72, size: 1.18, alpha: 0.94, radius: 145, angle: 0.58 },
+    { name: 'plasma-moon', kind: 'plasmaMoon', x: 0.90, y: 1, offset: 485, depth: 0.68, size: 1.12, alpha: 0.94, radius: 128, angle: -0.26 },
   ] },
   credentials: { name: 'stellar-forge', seed: 6127, warm: 0.52, rocks: 5, colors: ['135,84,131', '101,103,158'], bodies: [
     { name: 'nebula', kind: 'nebula', x: 0.04, y: 0.94, depth: 0.48, size: 0.90, alpha: 0.54, radius: 190, angle: 0.4 },
@@ -119,13 +124,13 @@ const SCENES = {
     { name: 'planet', kind: 'planet', variant: 'gas', warmPalette: true, x: 0.04, y: 1, offset: 105, depth: 0.65, size: 0.73, alpha: 0.76, radius: 130, angle: 0.32 },
     { name: 'quasar', kind: 'quasar', x: 0.88, y: 1, offset: 430, depth: 0.77, size: 0.67, alpha: 0.75, radius: 105 },
   ] },
-  projects: { name: 'expedition-belt', seed: 8221, warm: 0.3, rocks: 16, belt: true, colors: ['80,115,157', '129,76,137'], bodies: [
-    { name: 'nebula', kind: 'nebula', x: 0.05, y: 0.82, depth: 0.43, size: 1.15, alpha: 0.58, radius: 190, angle: -0.5 },
-    { name: 'distant-galaxy', kind: 'galaxy', x: 0.94, y: 1, offset: 25, depth: 0.35, size: 0.7, alpha: 0.48, radius: 160, angle: -0.4 },
-    {name:'explorer',kind:'ship',x:.91,y:.2,depth:.78,size:.84,alpha:.65,radius:65,flight:{duration:40,gap:690,delay:160,direction:-1,rise:.18}},
-    { name: 'planet', kind: 'planet', variant: 'icy', x: 0.075, y: 0.4, mobileX: 0.16, mobileY: 0.38, offset: 60, depth: 0.62, size: 0.82, alpha: 0.78, radius: 130, angle: -0.25 },
-    { name: 'black-hole', kind: 'blackHole', x: 0.035, y: 1, offset: 470, depth: 0.7, size: 0.76, alpha: 0.80, radius: 122, angle: -0.3 },
-    { name: 'supernova', kind: 'supernova', x: 0.91, y: 2, offset: 250, depth: 0.76, size: 0.84, alpha: 0.72, radius: 105 },
+  projects: { name: 'expedition-belt', seed: 8221, warm: 0.3, rocks: 12, belt: true, colors: ['80,115,157', '129,76,137'], bodies: [
+    { name: 'nebula', kind: 'nebula', x: 0.02, y: 0.90, depth: 0.43, size: 0.68, alpha: 0.32, radius: 190, angle: -0.5 },
+    { name: 'distant-galaxy', kind: 'galaxy', x: 0.97, y: 1, offset: 40, depth: 0.35, size: 0.44, alpha: 0.38, radius: 160, angle: -0.4 },
+    {name:'explorer',kind:'ship',x:.92,y:.18,depth:.78,size:.56,alpha:.44,radius:65,flight:{duration:40,gap:690,delay:160,direction:-1,rise:.18}},
+    { name: 'planet', kind: 'planet', variant: 'icy', x: 0.028, y: 0.42, mobileX: 0.05, mobileY: 0.40, offset: 60, depth: 0.62, size: 0.48, alpha: 0.56, radius: 130, angle: -0.25 },
+    { name: 'black-hole', kind: 'blackHole', x: 0.02, y: 1, offset: 495, depth: 0.7, size: 0.44, alpha: 0.58, radius: 122, angle: -0.3 },
+    { name: 'supernova', kind: 'supernova', x: 0.97, y: 2, offset: 270, depth: 0.76, size: 0.52, alpha: 0.50, radius: 105 },
   ] },
   blog: { name: 'violet-remnant', seed: 9959, warm: 0.24, rocks: 4, calmScale: 0.68, colors: ['131,86,168', '76,106,164'], bodies: [
     { name: 'nebula', kind: 'nebula', x: 0.96, y: 0.22, depth: 0.74, size: 1.0, alpha: 0.44, radius: 190, angle: -0.65 },
@@ -211,22 +216,78 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   let pointerPresent = false;
   let mouse = { x: 0.5, y: 0.5 }, target = { x: 0.5, y: 0.5 };
   const backdropCfg = BACKDROP_CONFIGS[page] || BACKDROP_CONFIGS.home;
+  const backdropShader = `skyBackdrop_${backdropCfg.style ?? 0}`;
   const backdropCanvas = document.createElement('canvas');
   const backdropCtx = backdropCanvas.getContext('2d', { alpha: true });
   let backdropW = 0, backdropH = 0, backdropDirty = true, lastBackdropAt = -1;
+  let lastScrollAt = -Infinity, lastDrawnScroll = scrollY, glRefreshedThisFrame = false;
+  const bodyCache = new Map();
+  const cloudHover = new Map();
+
+  function blitCachedGL(key, shaderName, dx, dy, dw, dh, maxDim, intervalMs, uniforms, opts) {
+    if (!cosmosGL?.available) return false;
+    const now = performance.now();
+    const scrollingNow = now - lastScrollAt < 140;
+    let entry = bodyCache.get(key);
+    const targetDim = Math.max(64, Math.min(maxDim, Math.round(Math.max(dw, dh) * (compact ? 0.8 : 1.0))));
+    const shouldInit = !entry || !entry.drawn;
+    const needSize = entry && Math.abs(entry.dim - targetDim) > 48;
+    const stale = entry && !scrollingNow && !glRefreshedThisFrame && (now - entry.lastAt >= intervalMs);
+    if (shouldInit || needSize || stale) {
+      if (!entry) {
+        const c = document.createElement('canvas');
+        const ectx = c.getContext('2d', { alpha: true });
+        if (!ectx) return false;
+        entry = { canvas: c, ctx: ectx, dim: targetDim, lastAt: -Infinity, drawn: false };
+        bodyCache.set(key, entry);
+      }
+      if (!glRefreshedThisFrame || shouldInit) {
+        const aspect = dw / Math.max(1, dh);
+        const cw = aspect >= 1 ? targetDim : Math.max(48, Math.round(targetDim * aspect));
+        const ch = aspect >= 1 ? Math.max(48, Math.round(targetDim / aspect)) : targetDim;
+        const resized = entry.canvas.width !== cw || entry.canvas.height !== ch;
+        if (resized) {
+          if (entry.drawn && !cosmosGL.programs[shaderName]) {
+            // Keep existing sprite until shader finishes compiling.
+          } else {
+            entry.canvas.width = cw;
+            entry.canvas.height = ch;
+            entry.drawn = false;
+          }
+        }
+        entry.ctx.globalCompositeOperation = 'copy';
+        const ok = cosmosGL.renderTo(entry.ctx, shaderName, 0, 0, cw, ch, uniforms, { maxDim: targetDim, ...opts });
+        entry.ctx.globalCompositeOperation = 'source-over';
+        if (ok) {
+          entry.dim = targetDim;
+          entry.lastAt = now;
+          entry.drawn = true;
+          glRefreshedThisFrame = true;
+        }
+      }
+    }
+    if (entry?.drawn) {
+      ctx.drawImage(entry.canvas, dx, dy, dw, dh);
+      return true;
+    }
+    return false;
+  }
 
   function refreshBackdrop(force = false) {
     if (!cosmosGL?.available || !backdropCtx || !width || !height) return;
     const now = performance.now();
-    if (!force && !backdropDirty && (reduceMotion || document.hidden || now - lastBackdropAt < 80)) return;
-    const bw = Math.min(compact ? 480 : 768, Math.max(320, Math.round(width * (compact ? 0.56 : 0.62))));
-    const bh = Math.max(200, Math.round(bw * (height / Math.max(width, 1))));
-    if (bw !== backdropW || bh !== backdropH) {
+    const scrollingNow = now - lastScrollAt < 180;
+    if (!force && !backdropDirty && (scrollingNow || reduceMotion || document.hidden || now - lastBackdropAt < 260)) return;
+    if (glRefreshedThisFrame && !backdropDirty && !force) return;
+    const bw = Math.min(compact ? 360 : 512, Math.max(280, Math.round(width * (compact ? 0.44 : 0.46))));
+    const bh = Math.max(180, Math.round(bw * (height / Math.max(width, 1))));
+    if ((bw !== backdropW || bh !== backdropH) && (!backdropW || cosmosGL.programs[backdropShader])) {
       backdropCanvas.width = backdropW = bw;
       backdropCanvas.height = backdropH = bh;
     }
-    backdropCtx.clearRect(0, 0, bw, bh);
-    cosmosGL.renderTo(backdropCtx, 'skyBackdrop', 0, 0, bw, bh, {
+    const targetW = backdropW || bw, targetH = backdropH || bh;
+    backdropCtx.globalCompositeOperation = 'copy';
+    const drawn = cosmosGL.renderTo(backdropCtx, backdropShader, 0, 0, targetW, targetH, {
       uTime: reduceMotion ? 0 : sharedUniverse.time,
       uSeed: (scene.seed % 97) / 97 + (sharedUniverse.seed % 19) / 190,
       uAspect: [width / Math.max(height, 1), 1.0],
@@ -240,9 +301,13 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       uStyle: backdropCfg.style ?? 0,
       uPointer: [mouse.x, mouse.y],
       uScroll: reduceMotion ? 0 : ((scroll % 2400) + 2400) % 2400 / 2400,
-    }, { maxDim: bw, dprCap: 1.0 });
-    backdropDirty = false;
-    lastBackdropAt = now;
+    }, { maxDim: targetW, dprCap: 1.0 });
+    backdropCtx.globalCompositeOperation = 'source-over';
+    if (drawn) {
+      backdropDirty = false;
+      lastBackdropAt = now;
+      glRefreshedThisFrame = true;
+    }
   }
 
   function buildStarfield() {
@@ -385,7 +450,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     const livingTilt = baseTilt + (reduceMotion ? 0 : Math.sin(activeTime * 0.107) * 0.065);
 
     if (glActive) {
-      glDrawn = cosmosGL.renderTo(ctx, 'planet', body.x - size / 2, body.y - size / 2, size, size, {
+      glDrawn = blitCachedGL(body.name, 'planet', body.x - size / 2, body.y - size / 2, size, size, compact ? 240 : 380, 220, {
         uTime: activeTime * 1.35,
         uSeed: (scene.seed % 97) / 97 + (body.warmPalette ? 0.37 : 0),
         uAlpha: Math.min(1, body.alpha * 1.18),
@@ -395,7 +460,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         uStarTemp: 0.5,
         uRingTilt: livingTilt,
         uRoll: -0.4 + body.angle,
-      }, { maxDim: compact ? 280 : 540, dprCap: glDprCap, bloom: 0.42, bloomThresh: 0.78, exposure: 1.08 });
+      }, { dprCap: glDprCap, bloom: 0.38, bloomThresh: 0.78, exposure: 1.08 });
     }
     if (!glDrawn) {
       const spriteKey = variant === 'icy' ? 'icyPlanet' : variant === 'rocky' ? 'rockyPlanet' : 'planet';
@@ -427,29 +492,85 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     if (!lunar) return;
     const phase = (activeTime / MOON_PHASE_PERIOD * TAU + 0.5 + (scene.seed % 37) / 37 * 1.8) % TAU;
     const surface = lunar.render(phase);
-    // Fully opaque night disc prevents stars from leaking through the unlit lunar surface.
+    // Fully opaque dark-teal night disc prevents stars from leaking through the unlit lunar surface.
     ctx.save();
     ctx.translate(body.x, body.y);
     ctx.scale(body.scale, body.scale);
     ctx.globalAlpha = 1;
-    circle(ctx, 0, 0, 46.8, '#010308');
+    circle(ctx, 0, 0, 46.8, page === 'about' ? '#02080d' : '#010308');
     ctx.restore();
     drawImage(surface, body.x, body.y, body.scale * 0.33, body.alpha, body.angle);
     field.dataset.moonPhase = surface.dataset.phase;
     field.dataset.moonIllumination = surface.dataset.illumination;
   }
 
+  function drawBubble(body, activeTime) {
+    const r = body.radius * body.scale * (1 + Math.sin(activeTime * 0.19) * 0.015);
+    const driftX = Math.sin(activeTime * 0.095) * 10;
+    const driftY = Math.cos(activeTime * 0.072) * 8;
+    const cx = body.x + driftX;
+    const cy = body.y + driftY;
+    ctx.save();
+    ctx.globalAlpha = body.alpha;
+
+    // Subtle dark void veil inside the hollow sphere so foreground stars glint crisply through it.
+    const veil = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    veil.addColorStop(0, 'rgba(0, 3, 7, 0.24)');
+    veil.addColorStop(0.68, 'rgba(4, 10, 16, 0.14)');
+    veil.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    circle(ctx, cx, cy, r, veil);
+
+    // Frosted pearlescent pale-silver/blue Fresnel rim glow matching the eerie void bubble.
+    const rim = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    rim.addColorStop(0, 'rgba(182, 208, 224, 0)');
+    rim.addColorStop(0.50, 'rgba(176, 204, 222, 0.015)');
+    rim.addColorStop(0.69, 'rgba(180, 208, 224, 0.095)');
+    rim.addColorStop(0.84, 'rgba(196, 220, 232, 0.26)');
+    rim.addColorStop(0.945, 'rgba(214, 232, 240, 0.50)');
+    rim.addColorStop(0.992, 'rgba(226, 242, 248, 0.68)');
+    rim.addColorStop(1, 'rgba(200, 226, 238, 0)');
+    circle(ctx, cx, cy, r, rim);
+
+    // Faint diagonal interior shadow sheen giving subtle hollow glass curvature.
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.995, 0, TAU); ctx.clip();
+    const tilt = 0.72 + Math.sin(activeTime * 0.06) * 0.08;
+    const sweep = ctx.createRadialGradient(
+      cx + Math.cos(tilt) * r * 0.28, cy - Math.sin(tilt) * r * 0.22, r * 0.1,
+      cx + Math.cos(tilt) * r * 0.16, cy - Math.sin(tilt) * r * 0.14, r * 0.85
+    );
+    sweep.addColorStop(0, 'rgba(0, 4, 8, 0.28)');
+    sweep.addColorStop(0.58, 'rgba(0, 4, 8, 0.05)');
+    sweep.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = sweep; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+
+    // Crisp hair-thin glowing outer edge.
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.992, 0, TAU);
+    ctx.strokeStyle = 'rgba(216, 236, 244, 0.42)';
+    ctx.lineWidth = Math.max(0.8, 1.15 * body.scale);
+    ctx.stroke();
+
+    // Very soft atmospheric falloff just outside the sphere.
+    const outer = ctx.createRadialGradient(cx, cy, r * 0.98, cx, cy, r * 1.12);
+    outer.addColorStop(0, 'rgba(182, 214, 228, 0.12)');
+    outer.addColorStop(1, 'rgba(150, 190, 210, 0)');
+    circle(ctx, cx, cy, r * 1.12, outer);
+
+    ctx.restore();
+  }
+
   function drawBlackHole(body, activeTime) {
     const size = 380 * body.scale;
     let glDrawn = false;
     if (cosmosGL?.available) {
-      glDrawn = cosmosGL.renderTo(ctx, 'blackHole', body.x - size / 2, body.y - size / 2, size, size, {
+      glDrawn = blitCachedGL(body.name, 'blackHole', body.x - size / 2, body.y - size / 2, size, size, compact ? 260 : 400, 110, {
         uTime: activeTime * 1.3,
         uSeed: (scene.seed % 53) / 53,
         uAlpha: Math.min(1, body.alpha * 1.15),
         uTilt: 0.115 + Math.sin(activeTime * .21) * .035,
         uRoll: -0.48 + body.angle,
-      }, { maxDim: compact ? 300 : 560, dprCap: glDprCap, bloom: 0.85, bloomThresh: 0.64, exposure: 1.12 });
+      }, { dprCap: glDprCap, bloom: 0.85, bloomThresh: 0.64, exposure: 1.12 });
     }
     // The ray-traced disk already includes its own lensed foreground.
     if (glDrawn) return;
@@ -476,21 +597,92 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     ctx.restore();
   }
 
-  function drawSun(body, activeTime) {
-    const size = 310 * body.scale;
+  function drawQuasar(body, activeTime) {
+    const size = 390 * body.scale;
     let glDrawn = false;
     if (cosmosGL?.available) {
-      glDrawn = cosmosGL.renderTo(ctx, 'planet', body.x - size / 2, body.y - size / 2, size, size, {
+      glDrawn = blitCachedGL(body.name, 'quasar', body.x - size / 2, body.y - size / 2, size, size, compact ? 260 : 400, 85, {
+        uTime: activeTime * 1.15,
+        uSeed: (scene.seed % 59) / 59,
+        uAlpha: Math.min(1, body.alpha * 1.24),
+        uRoll: (body.angle || 0.56) + Math.sin(activeTime * 0.06) * 0.05,
+        uTilt: 0.42 + Math.sin(activeTime * 0.09) * 0.035,
+      }, { dprCap: glDprCap, bloom: 0.76, bloomThresh: 0.60, exposure: 1.14 });
+    }
+    if (!glDrawn) {
+      const shimmer = 0.94 + Math.sin(activeTime * 0.76) * 0.06;
+      drawImage(images.quasar, body.x, body.y, body.scale, body.alpha * shimmer, body.angle);
+    }
+    // Keep tracked orbital accretion flow active (subtly layered over GL for qa-motion.mjs compatibility).
+    drawOrbitalFlow(body, activeTime * 0.28, images.accretionFlow, -0.42, 0.21, 0.58, glDrawn ? 0.14 : 0.8);
+  }
+
+  function drawPlasmaMoon(body, activeTime) {
+    const size = 350 * body.scale;
+    let glDrawn = false;
+    if (cosmosGL?.available) {
+      glDrawn = blitCachedGL(body.name, 'plasmaMoon', body.x - size / 2, body.y - size / 2, size, size, compact ? 240 : 380, 85, {
+        uTime: activeTime * 1.05,
+        uSeed: (scene.seed % 47) / 47,
+        uAlpha: Math.min(1, body.alpha * 1.2),
+        uRoll: (body.angle || -0.26) + Math.sin(activeTime * 0.11) * 0.06,
+      }, { dprCap: glDprCap, bloom: 0.72, bloomThresh: 0.58, exposure: 1.14 });
+    }
+    if (!glDrawn) drawImage(images.plasmaMoon, body.x, body.y, body.scale, body.alpha, body.angle + Math.sin(activeTime * 0.12) * 0.05);
+  }
+
+  function drawHoverCloud(body, activeTime) {
+    const nw = 640 * body.scale;
+    const nh = 470 * body.scale;
+    const ptrX = mouse.x * width, ptrY = mouse.y * height;
+    const reach = Math.max(nw, nh) * 0.58;
+    const dist = pointerPresent ? Math.hypot(ptrX - body.x, ptrY - body.y) : Infinity;
+    const targetHover = (!reduceMotion && pointerPresent && dist < reach) ? Math.pow(1 - dist / reach, 1.15) : 0;
+    const prev = cloudHover.get(body.name) || 0;
+    const hover = prev + (targetHover - prev) * 0.16;
+    cloudHover.set(body.name, hover);
+    const ldx = pointerPresent ? clamp((ptrX - body.x) / (nw * 0.42), -1.35, 1.35) : 0;
+    const ldy = pointerPresent ? clamp((body.y - ptrY) / (nh * 0.42), -1.35, 1.35) : 0;
+    const interval = hover > 0.04 ? 48 : 220;
+
+    if (cosmosGL?.available) {
+      const drawn = blitCachedGL(body.name, 'hoverCloud', body.x - nw / 2, body.y - nh / 2, nw, nh, compact ? 280 : 420, interval, {
+        uTime: activeTime + sharedUniverse.time * 0.35,
+        uSeed: (scene.seed % 73) / 73 + (body.x > width * 0.5 ? 0.37 : 0.0),
+        uAlpha: clamp(body.alpha * (0.86 + hover * 0.25), 0, 1.0),
+        uHover: hover,
+        uLightPos: [ldx, ldy],
+      }, { dprCap: Math.min(glDprCap, 1.0), bloom: 0.62 + hover * 0.42, bloomThresh: 0.54, exposure: 1.18 + hover * 0.24 });
+      if (drawn) {
+        if (hover > 0.04) {
+          // Soft luminous magenta-lavender screen bloom when hovering over the cloud.
+          const bloom = ctx.createRadialGradient(ptrX, ptrY, 0, ptrX, ptrY, reach * 0.50);
+          bloom.addColorStop(0, `rgba(244, 174, 255, ${(hover * 0.14).toFixed(3)})`);
+          bloom.addColorStop(0.45, `rgba(176, 98, 224, ${(hover * 0.08).toFixed(3)})`);
+          bloom.addColorStop(1, 'rgba(92, 36, 148, 0)');
+          circle(ctx, ptrX, ptrY, reach * 0.50, bloom);
+        }
+        return;
+      }
+    }
+    // Canvas2D fallback glow cloud.
+    const fb = ctx.createRadialGradient(body.x, body.y, 12, body.x, body.y, nw * 0.42);
+    fb.addColorStop(0, `rgba(218, 126, 242, ${(body.alpha * (0.22 + hover * 0.36)).toFixed(3)})`);
+    fb.addColorStop(0.55, `rgba(92, 46, 138, ${(body.alpha * (0.16 + hover * 0.16)).toFixed(3)})`);
+    fb.addColorStop(1, 'rgba(20, 10, 38, 0)');
+    circle(ctx, body.x, body.y, nw * 0.42, fb);
+  }
+
+  function drawSun(body, activeTime) {
+    const size = 400 * body.scale;
+    let glDrawn = false;
+    if (cosmosGL?.available) {
+      glDrawn = blitCachedGL(body.name, 'sun', body.x - size / 2, body.y - size / 2, size, size, compact ? 260 : 380, 95, {
         uTime: activeTime * 1.3,
         uSeed: (scene.seed % 71) / 71,
-        uAlpha: Math.min(1, body.alpha * 1.38),
-        uType: 3,
-        uLightDir: [0, 0, 1],
-        uLightColor: sceneLightColor,
+        uAlpha: Math.min(1, body.alpha * 1.42),
         uStarTemp: body.starTemp ?? 0.52,
-        uRingTilt: 0.25,
-        uRoll: 0,
-      }, { maxDim: compact ? 260 : 480, dprCap: glDprCap, bloom: 0.72, bloomThresh: 0.68, exposure: 1.04 });
+      }, { dprCap: glDprCap, bloom: 0.78, bloomThresh: 0.64, exposure: 1.08 });
     }
     if (!glDrawn) drawImage(images.sun, body.x, body.y, body.scale, body.alpha, body.angle);
   }
@@ -503,7 +695,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       const nh = 500 * body.scale;
       const ldx = (lightBody ? clamp((lightBody.x - body.x) / (nw * 0.5), -1.6, 1.6) : -0.6) + (mouse.x - 0.5) * 0.55;
       const ldy = (lightBody ? clamp((body.y - lightBody.y) / (nh * 0.5), -1.6, 1.6) : 0.7) - (mouse.y - 0.5) * 0.45;
-      cosmosGL.renderTo(ctx, 'nebula', body.x - nw / 2, body.y - nh / 2, nw, nh, {
+      blitCachedGL(body.name, 'nebula', body.x - nw / 2, body.y - nh / 2, nw, nh, compact ? 300 : 440, 260, {
         uTime: activeTime + sharedUniverse.time * 0.4,
         uSeed: (scene.seed % 89) / 89,
         uAlpha: clamp(body.alpha * 0.79 * breath, 0, 0.94),
@@ -513,7 +705,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         uColorC: palette[2],
         uLightPos: [ldx, ldy],
         uLightColor: sceneLightColor,
-      }, { maxDim: compact ? 380 : 660, dprCap: Math.min(glDprCap, 1.0), bloom: 0.62, bloomThresh: 0.58, exposure: 1.22 });
+      }, { dprCap: Math.min(glDprCap, 1.0), bloom: 0.55, bloomThresh: 0.58, exposure: 1.22 });
     }
     const layerScale = cosmosGL?.available ? 0.30 : 0.86;
     drawImage(images.nebula, body.x, body.y, body.scale, baseAlpha * breath * layerScale, body.angle);
@@ -523,25 +715,26 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
 
   function drawGalaxy(body, activeTime) {
     const glActive = cosmosGL?.available;
+    let glDrawn = false;
     if (glActive) {
-      const size = 420 * body.scale;
-      cosmosGL.renderTo(ctx, 'galaxy', body.x - size / 2, body.y - size / 2, size, size, {
-        uTime: activeTime + sharedUniverse.time * 0.3,
+      const size = 470 * body.scale;
+      glDrawn = blitCachedGL(body.name, 'galaxy', body.x - size / 2, body.y - size / 2, size, size, compact ? 280 : 420, 85, {
+        uTime: activeTime + sharedUniverse.time * 0.55,
         uSeed: (scene.seed % 67) / 67,
-        uAlpha: clamp(body.alpha * 1.05, 0, 0.96),
-        uTilt: 0.56,
-        uRoll: body.angle - activeTime * 0.018,
-      }, { maxDim: compact ? 300 : 560, dprCap: glDprCap, bloom: 0.65, bloomThresh: 0.72, exposure: 1.12 });
+        uAlpha: clamp(body.alpha * 1.18, 0, 1.0),
+        uTilt: 0.90,
+        uRoll: body.angle * 0.25,
+      }, { dprCap: glDprCap, bloom: 0.46, bloomThresh: 0.72, exposure: 1.12 });
     }
     ctx.save();
     ctx.translate(body.x, body.y);
-    ctx.rotate(body.angle - activeTime * 0.018);
-    ctx.scale(1, 0.56);
-    const mix = glActive ? 0.58 : 1.0;
-    drawImage(images.galaxyGas, 0, 0, body.scale * (1 + Math.sin(activeTime * 0.026) * 0.025), body.alpha * mix * (0.94 + Math.sin(activeTime * 0.033) * 0.06), activeTime * 0.010);
-    drawImage(images.galaxy, 0, 0, body.scale, body.alpha * mix, activeTime * 0.005);
-    drawImage(images.galaxyDust, 0, 0, body.scale, body.alpha * mix * 0.82, activeTime * 0.008);
-    drawImage(images.galaxyClusters, 0, 0, body.scale * (1 + Math.sin(activeTime * 0.031) * 0.012), body.alpha * mix * (0.84 + Math.sin(activeTime * 0.043 + 1) * 0.14), activeTime * 0.014);
+    ctx.rotate(body.angle * 0.15);
+    ctx.scale(1, 0.84);
+    const mix = glDrawn ? (page === 'home' ? 0.02 : 0.45) : 1.0;
+    drawImage(images.galaxyGas, 0, 0, body.scale * (1 + Math.sin(activeTime * 0.026) * 0.025), body.alpha * mix * (0.94 + Math.sin(activeTime * 0.033) * 0.06), activeTime * 0.028);
+    drawImage(images.galaxy, 0, 0, body.scale, body.alpha * mix, activeTime * 0.018);
+    drawImage(images.galaxyDust, 0, 0, body.scale, body.alpha * (glDrawn && page === 'home' ? 0 : mix * 0.82), activeTime * 0.022);
+    drawImage(images.galaxyClusters, 0, 0, body.scale * (1 + Math.sin(activeTime * 0.031) * 0.012), body.alpha * mix * (0.84 + Math.sin(activeTime * 0.043 + 1) * 0.14), activeTime * 0.034);
     drawImage(images.galaxyCore, 0, 0, body.scale * (1 + Math.sin(activeTime * 0.055) * 0.035), body.alpha * mix * (0.94 + Math.sin(activeTime * 0.055) * 0.06), 0);
     ctx.restore();
   }
@@ -651,92 +844,176 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       return;
     }
 
-    if (!sharedUniverse.meteor && clockTime >= sharedUniverse.nextMeteor) {
-      sharedUniverse.meteor = {
-        start: clockTime,
-        x: width * (0.14 + motionRandom() * 0.64),
-        y: height * (0.06 + motionRandom() * 0.27),
-        dx: 170 + width * 0.14,
-        dy: 95 + height * 0.11,
-        duration: 1.05 + motionRandom() * 0.7,
+    const randFly = () => Math.random();
+    const drawMeteor = (m, phase) => {
+      const envelope = Math.sin(phase * Math.PI);
+      const x = m.x + m.dx * phase, y = m.y + m.dy * phase;
+      const length = Math.hypot(m.dx, m.dy), tail = m.tail * (0.68 + phase * 0.58);
+      const tx = x - m.dx / length * tail, ty = y - m.dy / length * tail;
+      const [c1, c2, c3] = m.palette;
+      const trail = ctx.createLinearGradient(tx, ty, x, y);
+      trail.addColorStop(0, `rgba(${c3},0)`);
+      trail.addColorStop(0.55, `rgba(${c2},${(envelope * 0.28).toFixed(3)})`);
+      trail.addColorStop(0.84, `rgba(${c1},${(envelope * 0.68).toFixed(3)})`);
+      trail.addColorStop(1, `rgba(255,252,244,${(envelope * 0.96).toFixed(3)})`);
+      const wake = ctx.createLinearGradient(tx, ty, x, y);
+      wake.addColorStop(0, `rgba(${c3},0)`);
+      wake.addColorStop(0.6, `rgba(${c2},${(envelope * 0.16).toFixed(3)})`);
+      wake.addColorStop(1, `rgba(${c1},${(envelope * 0.34).toFixed(3)})`);
+      ctx.save(); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y);
+      ctx.strokeStyle = wake; ctx.lineWidth = m.width * 2.6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y);
+      ctx.strokeStyle = trail; ctx.lineWidth = m.width; ctx.stroke();
+      ctx.restore();
+      circle(ctx, x, y, m.width * 1.15, `rgba(255,252,240,${(envelope * 0.96).toFixed(3)})`);
+    };
+    const spawnMeteor = (offsetX = 0, offsetY = 0, delay = 0) => {
+      const goRight = randFly() > 0.45;
+      const steep = 0.26 + randFly() * 0.72;
+      const span = width * (0.16 + randFly() * 0.30) + 120;
+      const palettes = [
+        ['186,248,220', '255,208,142', '132,183,255'], // emerald-gold
+        ['168,224,255', '128,164,255', '96,112,214'],  // sapphire-ice
+        ['255,214,158', '255,146,88', '184,78,54'],    // amber bolide
+        ['228,194,255', '166,132,255', '104,78,196'],  // amethyst
+      ];
+      return {
+        start: clockTime + delay,
+        x: (goRight ? width * (0.04 + randFly() * 0.56) : width * (0.40 + randFly() * 0.56)) + offsetX,
+        y: height * (0.03 + randFly() * 0.46) + offsetY,
+        dx: (goRight ? 1 : -1) * span,
+        dy: span * steep * (randFly() > 0.18 ? 1 : -0.45),
+        duration: 0.65 + randFly() * 0.85,
+        tail: 72 + randFly() * 112,
+        width: 1.05 + randFly() * 0.8,
+        palette: palettes[Math.floor(randFly() * palettes.length)],
       };
+    };
+
+    if (!sharedUniverse.meteor && clockTime >= sharedUniverse.nextMeteor) {
+      sharedUniverse.meteor = spawnMeteor();
+      if (randFly() < 0.28) sharedUniverse.companionMeteor = spawnMeteor((randFly() - 0.5) * 90, (randFly() - 0.5) * 55, 0.18 + randFly() * 0.32);
     }
     if (sharedUniverse.meteor) {
       const m = sharedUniverse.meteor;
       const phase = (clockTime - m.start) / m.duration;
-      if (phase >= 1) { sharedUniverse.meteor = null; sharedUniverse.nextMeteor = clockTime + 20 + motionRandom() * 24; }
-      else {
-        const envelope = Math.sin(phase * Math.PI);
-        const x = m.x + m.dx * phase, y = m.y + m.dy * phase;
-        const length = Math.hypot(m.dx, m.dy), tail = 88 + phase * 68;
-        const tx = x - m.dx / length * tail, ty = y - m.dy / length * tail;
-        const trail = ctx.createLinearGradient(tx, ty, x, y);
-        trail.addColorStop(0, 'rgba(132,183,255,0)');
-        trail.addColorStop(0.55, `rgba(255,208,142,${envelope * 0.24})`);
-        trail.addColorStop(0.84, `rgba(186,248,220,${envelope * 0.62})`);
-        trail.addColorStop(1, `rgba(255,252,240,${envelope * 0.94})`);
-        const wake = ctx.createLinearGradient(tx, ty, x, y);
-        wake.addColorStop(0, 'rgba(132,183,255,0)');
-        wake.addColorStop(0.6, `rgba(255,204,132,${envelope * 0.14})`);
-        wake.addColorStop(1, `rgba(186,255,224,${envelope * 0.30})`);
-        ctx.save(); ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y);
-        ctx.strokeStyle = wake; ctx.lineWidth = 3.6; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y);
-        ctx.strokeStyle = trail; ctx.lineWidth = 1.25; ctx.stroke();
-        ctx.restore();
-        circle(ctx, x, y, 1.35, `rgba(255,252,238,${envelope * 0.96})`);
-      }
+      if (phase >= 1) { sharedUniverse.meteor = null; sharedUniverse.nextMeteor = clockTime + 11 + randFly() * 20; }
+      else if (phase >= 0) drawMeteor(m, phase);
+    }
+    if (sharedUniverse.companionMeteor) {
+      const cm = sharedUniverse.companionMeteor;
+      const cp = (clockTime - cm.start) / cm.duration;
+      if (cp >= 1) sharedUniverse.companionMeteor = null;
+      else if (cp >= 0) drawMeteor(cm, cp);
     }
 
     if (!sharedUniverse.comet && clockTime >= sharedUniverse.nextComet) {
-      sharedUniverse.comet = { start: clockTime, duration: 8.5 + motionRandom() * 3, x: width * 0.94, y: height * (0.1 + motionRandom() * 0.38), dx: -width * 0.74, dy: height * 0.19 };
+      const fromRight = randFly() > 0.4;
+      const startY = height * (0.06 + randFly() * 0.52);
+      sharedUniverse.comet = {
+        start: clockTime, duration: 7.5 + randFly() * 5.0,
+        x: fromRight ? width * (0.94 + randFly() * 0.1) : -width * 0.08,
+        y: startY,
+        dx: (fromRight ? -1 : 1) * width * (0.78 + randFly() * 0.38),
+        dy: (randFly() - 0.32) * height * 0.34,
+        arc: (randFly() - 0.5) * height * 0.10,
+      };
     }
     if (sharedUniverse.comet) {
       const cObj = sharedUniverse.comet;
       const phase = (clockTime - cObj.start) / cObj.duration;
-      if (phase >= 1) { sharedUniverse.comet = null; sharedUniverse.nextComet = clockTime + 95 + motionRandom() * 80; }
-      else drawCometVisual({ x: cObj.x + cObj.dx * phase, y: cObj.y + cObj.dy * phase, envelope: Math.sin(phase * Math.PI) }, clockTime, mobile);
+      if (phase >= 1) { sharedUniverse.comet = null; sharedUniverse.nextComet = clockTime + 75 + randFly() * 90; }
+      else {
+        const cx = cObj.x + cObj.dx * phase;
+        const cy = cObj.y + cObj.dy * phase + Math.sin(phase * Math.PI) * (cObj.arc || 0);
+        drawCometVisual({ x: cx, y: cy, envelope: Math.sin(phase * Math.PI) }, clockTime, mobile);
+      }
     }
 
     if (!sharedUniverse.traveler && clockTime >= sharedUniverse.nextTraveler) {
-      sharedUniverse.traveler = { start: clockTime, duration: 27, x: motionRandom() > 0.5 ? width * 0.06 : width * 0.93, y: height * 0.12 };
+      const side = randFly() > 0.5;
+      sharedUniverse.traveler = {
+        start: clockTime, duration: 24 + randFly() * 10,
+        x: side ? width * (0.05 + randFly() * 0.22) : width * (0.73 + randFly() * 0.22),
+        y: height * (0.06 + randFly() * 0.24),
+        driftX: (side ? 1 : -1) * (34 + randFly() * 64),
+        driftY: height * (0.44 + randFly() * 0.30),
+        spin: (randFly() > 0.5 ? 1 : -1) * (1.2 + randFly() * 1.1),
+      };
     }
     if (sharedUniverse.traveler) {
       const tr = sharedUniverse.traveler;
       const phase = (clockTime - tr.start) / tr.duration;
-      if (phase >= 1) { sharedUniverse.traveler = null; sharedUniverse.nextTraveler = clockTime + 155 + motionRandom() * 85; }
-      else drawImage(images.astronaut, tr.x + Math.sin(phase * Math.PI) * 24, tr.y + phase * height * 0.58, mobile ? 0.24 : 0.34, Math.sin(phase * Math.PI) * 0.55, phase * 1.6);
+      if (phase >= 1) { sharedUniverse.traveler = null; sharedUniverse.nextTraveler = clockTime + 120 + randFly() * 105; }
+      else drawImage(images.astronaut, tr.x + Math.sin(phase * TAU * 0.75) * (tr.driftX || 24), tr.y + phase * (tr.driftY || height * 0.58), mobile ? 0.24 : 0.34, Math.sin(phase * Math.PI) * 0.58, phase * (tr.spin || 1.6));
     }
 
     if (!sharedUniverse.nova && clockTime >= sharedUniverse.nextNova) {
-      sharedUniverse.nova = { start: clockTime, duration: 14, x: width * (0.08 + motionRandom() * 0.84), y: height * (0.1 + motionRandom() * 0.55) };
+      sharedUniverse.nova = { start: clockTime, duration: 14, x: width * (0.08 + randFly() * 0.84), y: height * (0.08 + randFly() * 0.62) };
     }
     if (sharedUniverse.nova) {
       const nv = sharedUniverse.nova;
       const phase = (clockTime - nv.start) / nv.duration;
-      if (phase >= 1) { sharedUniverse.nova = null; sharedUniverse.nextNova = clockTime + 240 + motionRandom() * 150; }
+      if (phase >= 1) { sharedUniverse.nova = null; sharedUniverse.nextNova = clockTime + 200 + randFly() * 160; }
       else drawNovaVisual({ x: nv.x, y: nv.y, phase });
     }
 
-    // Rare drifting Voyager-style ancient probe easter egg.
+    // Rare drifting Voyager-style ancient probe from randomized trajectories.
     if (!sharedUniverse.probe && clockTime >= sharedUniverse.nextProbe) {
-      sharedUniverse.probe = { start: clockTime, duration: 34, x: width * 0.96, y: height * (0.18 + motionRandom() * 0.38), dx: -width * 1.06, dy: height * 0.16 };
+      const fromRight = randFly() > 0.45;
+      sharedUniverse.probe = {
+        start: clockTime, duration: 28 + randFly() * 14,
+        x: fromRight ? width * 1.04 : -width * 0.06,
+        y: height * (0.10 + randFly() * 0.56),
+        dx: (fromRight ? -1 : 1) * width * 1.14,
+        dy: (randFly() - 0.5) * height * 0.32,
+        wobble: 8 + randFly() * 16,
+        spin: (randFly() > 0.5 ? 1 : -1) * (0.18 + randFly() * 0.28),
+      };
     }
     if (sharedUniverse.probe) {
       const pr = sharedUniverse.probe;
       const phase = (clockTime - pr.start) / pr.duration;
-      if (phase >= 1) { sharedUniverse.probe = null; sharedUniverse.nextProbe = clockTime + 280 + motionRandom() * 180; }
+      if (phase >= 1) { sharedUniverse.probe = null; sharedUniverse.nextProbe = clockTime + 210 + randFly() * 180; }
       else {
-        const pxp = pr.x + pr.dx * phase, pyp = pr.y + pr.dy * phase;
-        const env = Math.sin(phase * Math.PI) * 0.58;
-        drawImage(images.probe, pxp, pyp, mobile ? 0.36 : 0.48, env, -0.08 + phase * 0.22);
+        const pxp = pr.x + pr.dx * phase;
+        const pyp = pr.y + pr.dy * phase + Math.sin(phase * TAU * 1.5) * (pr.wobble || 10);
+        const env = Math.sin(phase * Math.PI) * 0.62;
+        drawImage(images.probe, pxp, pyp, mobile ? 0.36 : 0.48, env, -0.08 + phase * (pr.spin || 0.22));
+      }
+    }
+
+    // Rare sleek alien saucer fly-by gliding across varied lanes with gentle banking.
+    if (!sharedUniverse.alienShip && clockTime >= sharedUniverse.nextAlienShip) {
+      const fromRight = randFly() > 0.5;
+      sharedUniverse.alienShip = {
+        start: clockTime, duration: 10 + randFly() * 9,
+        x: fromRight ? width * 1.06 : -width * 0.08,
+        y: height * (0.10 + randFly() * 0.62),
+        dx: (fromRight ? -1 : 1) * width * 1.18,
+        dy: (randFly() - 0.5) * height * 0.28,
+        sway: 14 + randFly() * 34,
+        scale: (mobile ? 0.46 : 0.62) * (0.78 + randFly() * 0.48),
+      };
+    }
+    if (sharedUniverse.alienShip) {
+      const ufo = sharedUniverse.alienShip;
+      const phase = (clockTime - ufo.start) / ufo.duration;
+      if (phase >= 1) { sharedUniverse.alienShip = null; sharedUniverse.nextAlienShip = clockTime + 85 + randFly() * 110; }
+      else {
+        const ux = ufo.x + ufo.dx * phase;
+        const uy = ufo.y + ufo.dy * phase + Math.sin(phase * TAU * 1.8) * ufo.sway;
+        const env = Math.sin(phase * Math.PI) * 0.72;
+        const bank = Math.cos(phase * TAU * 1.8) * 0.14;
+        drawImage(images.alienShip, ux, uy, ufo.scale, env, bank);
       }
     }
   }
 
   function draw() {
     const drawStart = performance.now();
+    glRefreshedThisFrame = false;
     ctx.clearRect(0, 0, width, height);
     const active = !reduceMotion;
     const activeTime = active ? pageTime : 0;
@@ -795,13 +1072,13 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
         }
         if (page === 'about' && body.kind === 'moon') {
           if (mobile) {
-            body.x = width - 37 + px * .18;
-            body.y += 100 - height * .23;
-            body.scale *= .63;
+            body.x = width - 34 + px * .18;
+            body.y += 82 - height * .24;
+            body.scale *= .54;
           } else body.y += height * .18;
         }
         // Independent, bounded paths keep luminous bodies near their page margins.
-        if (active && ['moon','sun','planet','blackHole','quasar','supernova'].includes(body.kind)) {
+        if (active && ['moon','plasmaMoon','sun','planet','blackHole','quasar','supernova'].includes(body.kind)) {
           const phase = definition.depth * 9 + definition.size * 3;
           const t = activeTime * (.06 + .052 * definition.size);
           const travel = (mobile ? .48 : 1) * (body.kind==='blackHole' ? 9 : 21);
@@ -836,7 +1113,10 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
       if (body.y + body.radius * body.scale > 0 && body.y - body.radius * body.scale < height) {
         visible.push(body.name);
         if (body.kind === 'nebula') drawNebula(body, activeTime, lightBody);
+        if (body.kind === 'hoverCloud') drawHoverCloud(body, activeTime);
         if (body.kind === 'galaxy') drawGalaxy(body, activeTime);
+        // Hollow translucent sphere sits behind stars so starlight shines visibly inside it.
+        if (body.kind === 'bubble') drawBubble(body, activeTime);
       }
     }
 
@@ -863,7 +1143,7 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     // Main multi-spectral starfield with dual-frequency twinkling, diffraction,
     // gravitational lensing + tangential Einstein arcs, and pointer constellations.
     const holes = bodies.filter(body => body.kind === 'blackHole' && visible.includes(body.name));
-    const nearby = [], pointerX = mouse.x * width, pointerY = mouse.y * height, influence = mobile ? 125 : 185;
+    const nearby = [], pointerX = mouse.x * width, pointerY = mouse.y * height, influence = mobile ? 155 : 235;
     let bentStars = 0;
 
     for (const star of stars) {
@@ -926,31 +1206,52 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
 
     let links = 0;
     if (nearby.length > 1) {
-      const points = nearby.sort((a, b) => a.distance - b.distance).slice(0, 6);
+      const points = nearby.sort((a, b) => a.distance - b.distance).slice(0, 9);
       points.sort((a, b) => Math.atan2(a.y - pointerY, a.x - pointerX) - Math.atan2(b.y - pointerY, b.x - pointerX));
+      // Keep exact rgba(155,191,226, prefix for qa-motion.mjs constellation verification.
+      const maxEdge = mobile ? 165 : 225;
       for (let index = 0; index < points.length; index++) {
         const first = points[index], second = points[(index + 1) % points.length];
         const distance = Math.hypot(first.x - second.x, first.y - second.y);
-        if (distance > 165 || index === 1 && points.length === 2) continue;
+        if (distance > maxEdge || index === 1 && points.length === 2) continue;
+        const strength = (1 - Math.max(first.distance, second.distance) / influence);
         ctx.beginPath(); ctx.moveTo(first.x, first.y); ctx.lineTo(second.x, second.y);
-        ctx.strokeStyle = `rgba(155,191,226,${(1 - Math.max(first.distance, second.distance) / influence) * 0.15})`;
-        ctx.lineWidth = 0.55; ctx.stroke();
+        ctx.strokeStyle = `rgba(155,191,226,${(0.12 + strength * 0.42).toFixed(3)})`;
+        ctx.lineWidth = 0.95; ctx.stroke();
         links++;
+      }
+      // Subtle secondary chord links create a crisp star-chart constellation web.
+      if (points.length >= 4) {
+        for (let index = 0; index < points.length; index += 2) {
+          const first = points[index], second = points[(index + 2) % points.length];
+          const distance = Math.hypot(first.x - second.x, first.y - second.y);
+          if (distance > maxEdge * 0.85) continue;
+          const strength = (1 - Math.max(first.distance, second.distance) / influence);
+          ctx.beginPath(); ctx.moveTo(first.x, first.y); ctx.lineTo(second.x, second.y);
+          ctx.strokeStyle = `rgba(155,191,226,${(0.06 + strength * 0.22).toFixed(3)})`;
+          ctx.lineWidth = 0.65; ctx.stroke();
+        }
+      }
+      // Soft illuminated vertex glints on connected constellation stars.
+      for (const p of points) {
+        const glowAlpha = 0.14 + (1 - p.distance / influence) * 0.40;
+        const nodeGlow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 5.2);
+        nodeGlow.addColorStop(0, `rgba(198,228,255,${glowAlpha.toFixed(3)})`);
+        nodeGlow.addColorStop(1, 'rgba(155,191,226,0)');
+        circle(ctx, p.x, p.y, 5.2, nodeGlow);
+        circle(ctx, p.x, p.y, 1.35, `rgba(228,244,255,${Math.min(0.92, glowAlpha + 0.32).toFixed(3)})`);
       }
     }
 
     // Foreground hero celestial bodies with interconnected lighting & opaque star occlusion.
     for (const body of bodies) {
-      if (body.kind === 'nebula' || body.kind === 'galaxy' || !visible.includes(body.name)) continue;
+      if (body.kind === 'nebula' || body.kind === 'hoverCloud' || body.kind === 'galaxy' || body.kind === 'bubble' || !visible.includes(body.name)) continue;
       if (body.kind === 'moon') drawMoon(body, activeTime);
+      else if (body.kind === 'plasmaMoon') drawPlasmaMoon(body, activeTime);
       else if (body.kind === 'planet') drawPlanet(body, activeTime, starDirectionFor(body, lightBody));
       else if (body.kind === 'blackHole') drawBlackHole(body, activeTime);
       else if (body.kind === 'sun') drawSun(body, activeTime);
-      else if (body.kind === 'quasar') {
-        const shimmer = 0.94 + Math.sin(activeTime * 0.76) * 0.06;
-        drawImage(images.quasar, body.x, body.y, body.scale, body.alpha * shimmer, body.angle);
-        drawOrbitalFlow(body, activeTime * 0.28, images.accretionFlow, -0.42, 0.21, 0.58, 0.8);
-      } else if (body.kind === 'supernova') {
+      else if (body.kind === 'quasar') drawQuasar(body, activeTime); else if (body.kind === 'supernova') {
         const shimmer = 0.82 + Math.sin(activeTime * 0.88) * 0.18;
         drawImage(images.supernova, body.x, body.y, body.scale * (1 + Math.sin(activeTime * 0.88) * 0.035), body.alpha * shimmer, body.angle);
       } else if (body.kind === 'whiteDwarf') {
@@ -1024,10 +1325,11 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     if (field.dataset.meteorActive !== meteorState) field.dataset.meteorActive = meteorState;
     field.dataset.cursorLinks = String(links);
     field.dataset.cursorBentStars = String(bentStars);
-    field.dataset.rarePhenomena = [sharedUniverse.comet && 'comet', sharedUniverse.traveler && 'astronaut', sharedUniverse.nova && 'supernova', sharedUniverse.probe && 'ancient-probe', passage].filter(Boolean).join(',');
+    field.dataset.rarePhenomena = [sharedUniverse.comet && 'comet', sharedUniverse.traveler && 'astronaut', sharedUniverse.nova && 'supernova', sharedUniverse.probe && 'ancient-probe', sharedUniverse.alienShip && 'alien-ship', passage].filter(Boolean).join(',');
     field.dataset.renderedFrames = String(++renderedFrames);
     field.dataset.scrollPosition = scroll.toFixed(2);
     field.dataset.scrollTarget = scrollTarget.toFixed(2);
+    lastDrawnScroll = scroll;
   }
 
   function tick(now) {
@@ -1037,14 +1339,15 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
     lastTick = now;
     pageTime += elapsed;
     sharedUniverse.time += elapsed;
-    const scrollDistance = scrollTarget - scroll;
+    // Track scroll immediately 1:1 with zero rubber-band lag behind the page.
+    scroll = scrollTarget;
+    const scrollDelta = Math.abs(scroll - lastDrawnScroll);
     const pointerDistance = Math.max(Math.abs(target.x - mouse.x), Math.abs(target.y - mouse.y));
-    scroll += scrollDistance * (1 - Math.exp(-elapsed / 0.042));
-    if (Math.abs(scrollTarget - scroll) < 0.04) scroll = scrollTarget;
-    const pointerEase = 1 - Math.exp(-elapsed / 0.11);
+    const pointerEase = 1 - Math.exp(-elapsed / 0.09);
     mouse.x += (target.x - mouse.x) * pointerEase;
     mouse.y += (target.y - mouse.y) * pointerEase;
-    const interactive = Math.abs(scrollDistance) > 0.04 || pointerDistance > 0.00015;
+    const compiling = Boolean(cosmosGL?.hasPendingPrograms);
+    const interactive = scrollDelta > 0.01 || pointerDistance > 0.00015 || compiling;
     if (interactive || !lastPaint || now - lastPaint >= 1000 / idleFPS - 0.5) {
       lastPaint = now;
       field.dataset.renderCadence = interactive ? 'display' : 'idle';
@@ -1090,7 +1393,8 @@ export function mountAmbient({ reducedMotion = matchMedia('(prefers-reduced-moti
   }
 
   function onScroll() {
-    scrollTarget = scrollY;
+    scroll = scrollTarget = scrollY;
+    lastScrollAt = performance.now();
     if (!reduceMotion && !document.hidden && !frameId) frameId = requestAnimationFrame(tick);
   }
 

@@ -1,5 +1,7 @@
 /* Unified Home stage directly over the living deep-space background. */
+html:has(body[data-page="home"]), body[data-page="home"] { overflow-x: clip; }
 body[data-page="home"] #home.hero {
+  overflow-x: clip;
   min-height: 0;
   padding-top: clamp(28px, 4.5vh, 56px);
   padding-bottom: clamp(20px, 3vh, 36px);
@@ -15,6 +17,8 @@ body[data-page="home"] #home .hero-layout {
   padding-block: clamp(18px, 3vh, 42px) clamp(26px, 4vh, 44px);
 }
 body[data-page="home"] #home .hero-copy {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -99,8 +103,8 @@ body #home .hero-ctas .text-link {
 .portrait-launch:focus-visible { outline: 1px solid color-mix(in srgb, var(--green) 65%, transparent); outline-offset: 5px; border-radius: 8px; }
 .portrait-projection { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--green); pointer-events: none; isolation: isolate; mask-image: linear-gradient(180deg, transparent, #000 9%, #000 82%, transparent); }
 .portrait-conversation[hidden] { display: none; }
-body[data-page="home"] .reactor-panel { align-self: center; min-height: 0; height: var(--hero-stage-height); margin: 0; contain: layout paint; will-change: transform; }
-body[data-page="home"] .reactor-stage { min-height: 0; height: 100%; margin: 0; }
+body[data-page="home"] .reactor-panel { align-self: center; min-height: 0; height: var(--hero-stage-height); margin: 0; overflow: visible; z-index: 1; }
+body[data-page="home"] .reactor-stage { min-height: 0; height: auto; margin: 0; overflow: visible; }
 body[data-page="home"] .reactor-stage canvas { display: block; width: 100%; height: 100%; transform: translateZ(0); }
 .portrait-projection canvas, .portrait-fallback { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .portrait-fallback { background: linear-gradient(120deg,#59f9ff,#a592ff 50%,#ff76bc); mask: url('/assets/portrait/evan-projection.svg') center / contain no-repeat; opacity: 0.52; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--green) 26%, transparent)); }
@@ -114,11 +118,12 @@ body[data-page="home"] .lab-section { padding-block: 36px 92px; }
 .home-terminal-launch { display: flex; align-items: center; justify-content: center; gap: 17px; width: 100%; min-height: 78px; padding: 18px 26px; border: 1px solid color-mix(in srgb, var(--green) 24%, transparent); border-radius: 5px; color: var(--cream); background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--green) 3%, transparent), transparent); font: 500 clamp(24px, 2.4vw, 32px)/1.2 var(--display); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
 .home-terminal-launch:hover, .home-terminal-launch:focus-visible { border-color: color-mix(in srgb, var(--green) 65%, transparent); background-color: color-mix(in srgb, var(--green) 4%, transparent); box-shadow: 0 0 20px color-mix(in srgb, var(--green) 7%, transparent); }
 .home-terminal-launch:focus-visible { outline: 1px solid var(--green); outline-offset: 5px; }
-.home-hack-disclosure { margin-top: 14px; border: 1px solid color-mix(in srgb, var(--green) 20%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--green) 2%, transparent); }
-.home-hack-disclosure > summary { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 64px; list-style: none; cursor: pointer; color: var(--cream); font: 500 clamp(21px, 2vw, 27px)/1.3 var(--display); }
+.home-hack-disclosure { margin-top: 14px; border: 1px solid color-mix(in srgb, var(--green) 24%, transparent); border-radius: 5px; background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--green) 3%, transparent), transparent); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+.home-hack-disclosure:hover, .home-hack-disclosure:focus-within { border-color: color-mix(in srgb, var(--green) 65%, transparent); background-color: color-mix(in srgb, var(--green) 4%, transparent); box-shadow: 0 0 20px color-mix(in srgb, var(--green) 7%, transparent); }
+.home-hack-disclosure > summary { display: flex; align-items: center; justify-content: center; gap: 17px; width: 100%; min-height: 78px; padding: 18px 26px; list-style: none; cursor: pointer; color: var(--cream); font: 500 clamp(24px, 2.4vw, 32px)/1.2 var(--display); }
 .home-hack-disclosure > summary::-webkit-details-marker { display: none; }
 .home-hack-disclosure > summary:is(:hover, :focus-visible) { color: var(--ui-ink, var(--cream)); text-shadow: 0 0 14px color-mix(in srgb, var(--green) 35%, transparent); }
-.home-hack-disclosure > summary:focus-visible { outline: 1px solid var(--green); outline-offset: 4px; }
+.home-hack-disclosure > summary:focus-visible { outline: 1px solid var(--green); outline-offset: 5px; border-radius: 5px; }
 .home-hack-content { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 30px; padding: 8px 22px 26px; }
 .home-hack-content p { margin: 0; font: 13px/1.6 var(--sans); color: var(--muted); }
 .home-hack-content button { min-height: 44px; padding: 10px 17px; border: 1px solid var(--line); border-radius: 3px; background: color-mix(in srgb, var(--green) 5%, transparent); color: var(--cream); font: 500 15px/1.4 var(--display); cursor: pointer; }
@@ -222,7 +227,7 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
   body[data-page="home"] #home .hero-description { font-size: 14.5px; max-width: 48ch; }
   body[data-page="home"] #home .hero-ctas { gap: 12px 20px; margin-top: 20px; }
   body[data-page="home"] .lab-section { padding-block: 24px 64px; }
-  .home-terminal-launch { min-height: 70px; }
+  .home-terminal-launch, .home-hack-disclosure > summary { min-height: 70px; }
   body[data-page="home"] .career-strip { margin-top: 8px; gap: 14px; }
   body[data-page="home"] .career-strip > a, body[data-page="home"] .career-strip > a + a { min-height: 123px; padding: 25px 20px; }
   body[data-page="home"] .career-strip small { font-size: 9px; }
@@ -256,13 +261,14 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
 #home .reactor-panel {
   position: relative;
   container-type: size;
-  isolation: isolate;
+  overflow: visible;
 }
 #home .reactor-stage {
   position: absolute;
-  inset: 0;
+  inset: -22%;
   display: grid;
   place-items: center;
+  overflow: visible;
 }
 #reactor > svg { width: min(100cqw, 100cqh - 72px); height: auto; }
 .dyson-orbit {
@@ -304,9 +310,9 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
   border-radius: 50%;
   z-index: 1;
 }
-.light-globe.jinx { left: 22%; top: 12.3%; --light: #ff75bb; --deep: #9e2879; --phase: -4s; }
-.light-globe.linkedin { left: 78%; top: 12.3%; --light: #67bdff; --deep: #293bc3; --phase: -10s; }
-.light-globe.fishing { left: 50%; top: 97%; --light: #53f9d8; --deep: #007e92; --phase: -17s; }
+.light-globe.jinx { left: 22%; top: 12.3%; --light: #ff75bb; --deep: #9e2879; --phase: -4s; --flare-spin: 9s; --flare-dir: normal; }
+.light-globe.linkedin { left: 78%; top: 12.3%; --light: #67bdff; --deep: #293bc3; --phase: -10s; --flare-spin: 12s; --flare-dir: reverse; }
+.light-globe.fishing { left: 50%; top: 97%; --light: #53f9d8; --deep: #007e92; --phase: -17s; --flare-spin: 10.5s; --flare-dir: normal; }
 .light-globe i,.light-globe::before,.light-globe::after {
   content: "";
   position: absolute;
@@ -336,10 +342,13 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
   background: radial-gradient(closest-side, var(--light), color-mix(in srgb,var(--light) 22%, transparent) 42%,transparent);
 }
 .light-globe::after {
-  width: calc(var(--diameter) * 3.3);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--light) 30%, white, var(--light) 70%, transparent);
-  opacity: .64;
+  width: calc(var(--diameter) * 3.6);
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--light) 26%, white 50%, var(--light) 74%, transparent);
+  opacity: .78;
+  transform-origin: center;
+  box-shadow: 0 0 6px var(--light);
+  will-change: transform;
 }
 .light-globe span {
   position:absolute;
@@ -369,12 +378,40 @@ body[data-page="home"] .career-strip > a:focus-visible { border-color: color-mix
   #reactor[data-orbiting] + .dyson-orbit .light-globe i {
     animation: globe-tide 7s var(--phase) ease-in-out infinite alternate;
   }
+  #reactor[data-orbiting] + .dyson-orbit .light-globe::after {
+    animation: globe-flare-spin var(--flare-spin, 10s) linear var(--phase) infinite var(--flare-dir, normal);
+  }
+  #reactor[data-orbiting] + .dyson-orbit .light-globe i::before {
+    animation: globe-ring-spin calc(var(--flare-spin, 10s) * 1.4) linear var(--phase) infinite reverse;
+  }
+  #reactor[data-orbiting] + .dyson-orbit .light-globe i::after {
+    animation: globe-ring-spin-b calc(var(--flare-spin, 10s) * 1.1) linear var(--phase) infinite normal;
+  }
   @keyframes globe-tide {
     from {transform:translate(-2px,1px);filter:brightness(.93)}
     to {transform:translate(2px,-1px);filter:brightness(1.18)}
+  }
+  @keyframes globe-flare-spin {
+    from { transform: rotate(0deg) scaleX(0.92); opacity: .62; }
+    25% { transform: rotate(90deg) scaleX(1.18); opacity: .92; }
+    50% { transform: rotate(180deg) scaleX(0.86); opacity: .58; }
+    75% { transform: rotate(270deg) scaleX(1.22); opacity: .96; }
+    to { transform: rotate(360deg) scaleX(0.92); opacity: .62; }
+  }
+  @keyframes globe-ring-spin {
+    from { transform: rotate(47deg); }
+    to { transform: rotate(407deg); }
+  }
+  @keyframes globe-ring-spin-b {
+    from { transform: rotate(171deg); }
+    to { transform: rotate(-189deg); }
   }
 }
 @container (max-width: 185px) {
   .light-globe b {display:none}
   .light-globe span {font-size:9.5px}
+}
+[data-sun-proximity] { transition: opacity .18s ease; }
+@media (prefers-reduced-motion: reduce) {
+  [data-sun-proximity] { transition: none; }
 }

@@ -11,8 +11,10 @@ export function countersFor(body) {
 let minute=0, writes=0;
 export async function countPage(req,res,db) {
   res.set('Cache-Control','no-store');
+  res.set('X-Content-Type-Options','nosniff');
   if(req.method!=='POST')return res.status(405).end();
   if(req.get('DNT')==='1'||req.get('Sec-GPC')==='1')return res.status(204).end();
+  if(req.get('sec-fetch-site')==='cross-site')return res.status(403).end();
   if(!['https://evanbartkowski.com','https://personal-website-7d04c.web.app','https://personal-website-7d04c.firebaseapp.com'].includes(req.get('origin')))return res.status(403).end();
   if(!req.is('application/json')||req.rawBody?.length>512)return res.status(400).end();
   const keys=countersFor(req.body);

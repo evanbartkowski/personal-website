@@ -1,52 +1,338 @@
 import { projects } from './content.js';
 import { credentialDocuments } from './credential-data.js';
 
-// Coordinates are in percentages of the chart. Diameter is relative to its width.
-const worlds = {
-  starlight: [14, 31, 10.5, '#70efff'],
-  mma: [36, 14, 6.6, '#ffb481'],
-  jinx: [84, 29, 9, '#ff9bdd'],
-  hours: [23, 71, 9.4, '#ffe4ab'],
-  rail: [68, 75, 8.2, '#ff8861'],
-  seas: [88, 61, 6.8, '#bef0ff'],
-  cops: [45, 79, 6, '#b1abff'],
-  jurassic: [62, 19, 7.6, '#adeec3'],
+// Orbital parameters for each project in the living Galaxy view.
+// Live worlds orbit vividly with unique glowing atmospheres; WIP worlds are darkened & non-interactive.
+const orbitSpecs = {
+  starlight:      { rx: 0.24, ry: 0.19, tilt: -0.14, speed:  0.24, phase: 0.45, size: 58, light: '#56efff', c1: [56, 224, 255],  c2: [14, 72, 134],   ring: false, style: 'ocean' },
+  mma:            { rx: 0.34, ry: 0.26, tilt:  0.10, speed:  0.18, phase: 2.35, size: 52, light: '#ff964d', c1: [255, 138, 52],  c2: [122, 26, 12],   ring: true,  style: 'magma' },
+  jinx:           { rx: 0.42, ry: 0.31, tilt: -0.08, speed: -0.15, phase: 4.15, size: 56, light: '#ff70cc', c1: [255, 108, 198], c2: [94, 28, 132],   ring: true,  style: 'neon' },
+  seas:           { rx: 0.29, ry: 0.22, tilt:  0.18, speed: -0.21, phase: 5.45, size: 50, light: '#66c4ff', c1: [92, 194, 255],  c2: [12, 48, 112],   ring: false, style: 'archipelago' },
+  hours:          { rx: 0.38, ry: 0.29, tilt:  0.06, speed:  0.12, phase: 1.35, size: 42, light: '#6b7280', c1: [82, 86, 92],    c2: [22, 24, 28],    ring: false, style: 'locked' },
+  rail:           { rx: 0.19, ry: 0.15, tilt: -0.22, speed: -0.26, phase: 3.15, size: 38, light: '#6b7280', c1: [76, 78, 84],    c2: [20, 20, 24],    ring: false, style: 'locked' },
+  cops:           { rx: 0.45, ry: 0.34, tilt:  0.12, speed:  0.11, phase: 3.65, size: 36, light: '#6b7280', c1: [74, 78, 86],    c2: [18, 20, 24],    ring: false, style: 'locked' },
+  jurassic:       { rx: 0.31, ry: 0.24, tilt: -0.18, speed:  0.16, phase: 0.95, size: 44, light: '#6b7280', c1: [78, 84, 80],    c2: [20, 22, 20],    ring: false, style: 'locked' },
+  'golden-canopy':{ rx: 0.40, ry: 0.30, tilt: -0.10, speed: -0.13, phase: 5.05, size: 44, light: '#70685a', c1: [88, 82, 72],    c2: [22, 20, 18],    ring: true,  style: 'locked' },
 };
 
 function galaxyMarkup(escape) {
   return `<div class="galactic-field">
-    <svg class="star-lanes" viewBox="0 0 1000 530" preserveAspectRatio="none" aria-hidden="true">
-      <ellipse cx="500" cy="265" rx="385" ry="177" transform="rotate(-9 500 265)"/>
-      <ellipse cx="500" cy="265" rx="477" ry="213" transform="rotate(8 500 265)"/>
-    </svg>
-    ${projects.map((project,i) => {
-      const [x,y,size,light] = worlds[project.id];
-      return `<button type="button" data-world="${project.id}" aria-haspopup="dialog"
-        style="--x:${x}%;--y:${y}%;--size:${size}cqw;--light:${light};--delay:-${i*1.9}s">
-        <img src="/assets/sky/${project.id}-world.webp" width="480" height="480" alt="" loading="lazy">
-        <span>${escape(project.title)}</span>
-      </button>`;
-    }).join('')}
-  </div>`;
+    <canvas class="galaxy-bg-canvas" aria-hidden="true"></canvas>
+    <div class="galaxy-core-glow" aria-hidden="true"></div>
+    <div class="galaxy-orbits" aria-label="Interactive orbiting project planets">
+      ${projects.map(project => {
+        const spec = orbitSpecs[project.id] || orbitSpecs.hours;
+        const locked = Boolean(project.wip);
+        return `<button type="button" class="galaxy-planet${locked ? ' is-locked' : ''}" data-world="${escape(project.id)}"
+          style="--light:${spec.light}" ${locked ? 'aria-disabled="true"' : 'aria-haspopup="true"'}
+          aria-label="${escape(project.title)}${locked ? ' (Work in progress, locked)' : ' — Click to inspect project'}">
+          <span class="planet-halo" aria-hidden="true"></span>
+          <canvas class="world-canvas" width="128" height="128" aria-hidden="true"></canvas>
+          <span class="planet-label">${escape(project.title)}${locked ? '<small>WIP · SEALED</small>' : ''}</span>
+        </button>`;
+      }).join('')}
+    </div>
+    <p class="galaxy-hint mono">HOVER TO GLOW &middot; CLICK AN ACTIVE PLANET TO PAUSE &amp; EXPLORE &middot; DARK WORLDS ARE SEALED WIP</p>
+  </div>
+  <aside class="galaxy-inspector" hidden aria-live="polite"></aside>`;
 }
 
-// Each tile in the atlas is assigned by credential ID, independent of archive order.
+function mountProjectGalaxy(container, { on, cleanup }, openProject, escape) {
+  const field = container.querySelector('.galactic-field');
+  const bgCanvas = container.querySelector('.galaxy-bg-canvas');
+  const inspector = container.querySelector('.galaxy-inspector');
+  const planetButtons = [...container.querySelectorAll('.galaxy-planet')];
+  if (!field || !bgCanvas || !planetButtons.length) return;
+
+  const TAU = Math.PI * 2;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const bgCtx = bgCanvas.getContext('2d');
+
+  // Subtle dark moving cosmic clouds, wisps, and ink shadows.
+  const darkClouds = Array.from({ length: 14 }, (_, i) => ({
+    x: ((i * 0.37) % 1), y: ((i * 0.61) % 1), r: 0.16 + (i % 4) * 0.08,
+    sp: 0.04 + (i % 5) * 0.015, ph: i * 1.41, dark: i % 3 === 0,
+  }));
+  const faintDust = Array.from({ length: 75 }, (_, i) => ({
+    x: ((i * 0.731) % 1), y: ((i * 0.419) % 1), r: 0.4 + (i % 3) * 0.4,
+    ph: i * 0.9, sp: 0.5 + (i % 5) * 0.3,
+  }));
+
+  const worldsData = planetButtons.map((btn, i) => {
+    const id = btn.dataset.world;
+    const project = projects.find(p => p.id === id);
+    const spec = orbitSpecs[id] || orbitSpecs.hours;
+    const canvas = btn.querySelector('.world-canvas');
+    const ctx = canvas.getContext('2d');
+    return { btn, id, project, spec, canvas, ctx, angle: spec.phase, spin: i * 0.85, locked: Boolean(project?.wip) };
+  });
+
+  function drawDarkBackground(t, w, h) {
+    if (!bgCtx) return;
+    bgCtx.clearRect(0, 0, w, h);
+    const base = bgCtx.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, Math.max(w, h) * 0.62);
+    base.addColorStop(0, 'rgba(18, 22, 42, 0.36)');
+    base.addColorStop(0.45, 'rgba(7, 9, 18, 0.24)');
+    base.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    bgCtx.fillStyle = base; bgCtx.fillRect(0, 0, w, h);
+
+    // Subtle dark rolling cloud wisps and deep void eddies (deliberately understated, no hard rings).
+    for (const c of darkClouds) {
+      const cx = w * (c.x + Math.sin(t * c.sp + c.ph) * 0.09);
+      const cy = h * (c.y + Math.cos(t * c.sp * 0.7 + c.ph) * 0.07);
+      const rad = Math.max(w, h) * c.r;
+      const g = bgCtx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      if (c.dark) {
+        g.addColorStop(0, 'rgba(1, 2, 5, 0.72)');
+        g.addColorStop(0.55, 'rgba(2, 3, 8, 0.28)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else {
+        g.addColorStop(0, 'rgba(46, 54, 88, 0.14)');
+        g.addColorStop(0.45, 'rgba(22, 26, 48, 0.08)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      }
+      bgCtx.fillStyle = g;
+      bgCtx.beginPath(); bgCtx.arc(cx, cy, rad, 0, TAU); bgCtx.fill();
+    }
+    // Soft organic drifting nebula wisps (blurred ellipses with zero crisp outline).
+    bgCtx.save();
+    bgCtx.globalCompositeOperation = 'screen';
+    for (let k = 0; k < 5; k++) {
+      const ang = k * 1.25 + t * 0.03 * (k % 2 ? -1 : 1);
+      const wx = w * (0.5 + Math.cos(ang) * 0.22);
+      const wy = h * (0.5 + Math.sin(ang * 0.8) * 0.16);
+      const wg = bgCtx.createRadialGradient(wx, wy, 4, wx, wy, w * 0.26);
+      wg.addColorStop(0, 'rgba(64, 78, 128, 0.065)');
+      wg.addColorStop(0.5, 'rgba(34, 42, 74, 0.032)');
+      wg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bgCtx.fillStyle = wg;
+      bgCtx.save();
+      bgCtx.translate(wx, wy);
+      bgCtx.rotate(ang);
+      bgCtx.scale(1.8, 0.58);
+      bgCtx.beginPath(); bgCtx.arc(0, 0, w * 0.18, 0, TAU); bgCtx.fill();
+      bgCtx.restore();
+    }
+    bgCtx.restore();
+    for (const d of faintDust) {
+      const a = 0.08 + 0.22 * ((Math.sin(t * d.sp + d.ph) + 1) * 0.5);
+      bgCtx.fillStyle = `rgba(196, 214, 244, ${a.toFixed(3)})`;
+      bgCtx.beginPath(); bgCtx.arc(d.x * w, d.y * h, d.r, 0, TAU); bgCtx.fill();
+    }
+  }
+
+  function drawPlanet(wObj, t) {
+    const { ctx, canvas, spec, locked } = wObj;
+    if (!ctx) return;
+    const S = canvas.width, C = S / 2, R = S * 0.27;
+    ctx.clearRect(0, 0, S, S);
+    const [r1, g1, b1] = spec.c1, [r2, g2, b2] = spec.c2;
+
+    // Subtle atmospheric outer glow on active planets.
+    if (!locked) {
+      const atmo = ctx.createRadialGradient(C, C, R * 0.85, C, C, R * 1.48);
+      atmo.addColorStop(0, `rgba(${r1},${g1},${b1},0.48)`);
+      atmo.addColorStop(0.55, `rgba(${r1},${g1},${b1},0.14)`);
+      atmo.addColorStop(1, `rgba(${r1},${g1},${b1},0)`);
+      ctx.fillStyle = atmo; ctx.beginPath(); ctx.arc(C, C, R * 1.48, 0, TAU); ctx.fill();
+    }
+
+    // Back ring half.
+    const drawRing = front => {
+      if (!spec.ring) return;
+      ctx.save(); ctx.translate(C, C); ctx.rotate(-0.34);
+      ctx.beginPath(); ctx.ellipse(0, 0, R * 1.62, R * 0.44, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
+      ctx.strokeStyle = locked ? 'rgba(92,94,98,0.28)' : `rgba(${r1},${g1},${b1},0.58)`;
+      ctx.lineWidth = locked ? 2.4 : 4.2; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 0, R * 1.38, R * 0.36, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
+      ctx.strokeStyle = locked ? 'rgba(66,68,72,0.20)' : 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    };
+    drawRing(false);
+
+    // Clipped rotating sphere surface.
+    ctx.save();
+    ctx.beginPath(); ctx.arc(C, C, R, 0, TAU); ctx.clip();
+    const base = ctx.createRadialGradient(C - R * 0.35, C - R * 0.35, R * 0.12, C, C, R * 1.2);
+    if (locked) {
+      base.addColorStop(0, '#44464b');
+      base.addColorStop(0.52, '#1d1f23');
+      base.addColorStop(1, '#090a0d');
+    } else {
+      base.addColorStop(0, `rgb(${Math.min(255, r1 + 65)},${Math.min(255, g1 + 65)},${Math.min(255, b1 + 65)})`);
+      base.addColorStop(0.42, `rgb(${r1},${g1},${b1})`);
+      base.addColorStop(0.84, `rgb(${r2},${g2},${b2})`);
+      base.addColorStop(1, '#060812');
+    }
+    ctx.fillStyle = base; ctx.fillRect(C - R, C - R, R * 2, R * 2);
+
+    // Spinning banded clouds / glowing fissures / ocean currents.
+    const drift = ((t * (locked ? 0.08 : 0.52) + wObj.spin) % 1) * R * 2.2;
+    ctx.globalAlpha = locked ? 0.20 : 0.42;
+    for (let k = -1; k <= 4; k++) {
+      const y = C - R * 0.8 + k * R * 0.36;
+      const sx = C - R * 1.4 + ((drift + k * 21) % (R * 2.8));
+      ctx.fillStyle = locked ? '#5a5e64' : (spec.style === 'magma' ? '#ffdf8a' : '#eefbff');
+      ctx.beginPath();
+      ctx.ellipse(sx, y, R * (0.42 + (k % 2) * 0.18), R * 0.085, spec.style === 'neon' ? -0.14 : 0.06, 0, TAU);
+      ctx.fill();
+    }
+    // Crisp terminator shadow giving 3D spherical lighting.
+    ctx.globalAlpha = 1;
+    const shade = ctx.createRadialGradient(C - R * 0.45, C - R * 0.38, R * 0.25, C + R * 0.12, C + R * 0.08, R * 1.16);
+    shade.addColorStop(0, 'rgba(0,0,0,0)');
+    shade.addColorStop(0.68, 'rgba(0,0,0,0.22)');
+    shade.addColorStop(1, locked ? 'rgba(0,0,0,0.88)' : 'rgba(2,4,12,0.72)');
+    ctx.fillStyle = shade; ctx.fillRect(C - R, C - R, R * 2, R * 2);
+    ctx.restore();
+
+    drawRing(true);
+
+    // Thin rim light separating planet from dark space.
+    ctx.beginPath(); ctx.arc(C, C, R - 0.5, 0, TAU);
+    ctx.strokeStyle = locked ? 'rgba(130,134,142,0.28)' : `rgba(${Math.min(255, r1 + 90)},${Math.min(255, g1 + 90)},${Math.min(255, b1 + 90)},0.68)`;
+    ctx.lineWidth = locked ? 0.9 : 1.3;
+    ctx.stroke();
+  }
+
+  let paused = false, selectedId = null, time = 0, raf = 0, last = 0, visible = false, active = true;
+  let width = 0, height = 0;
+
+  function resizeBg() {
+    width = field.clientWidth; height = field.clientHeight;
+    if (!width || !height) return;
+    // Half-resolution offscreen canvas makes soft dark wisps even silkier and cuts fill cost 4×.
+    bgCanvas.width = Math.max(240, Math.min(640, Math.round(width * 0.5)));
+    bgCanvas.height = Math.max(160, Math.min(360, Math.round(height * 0.5)));
+  }
+
+  function closeInspector() {
+    selectedId = null;
+    paused = false;
+    inspector.hidden = true;
+    for (const w of worldsData) w.btn.classList.remove('is-selected');
+    sync();
+  }
+
+  function openInspector(wObj) {
+    const p = wObj.project;
+    if (!p || wObj.locked) return;
+    selectedId = p.id;
+    paused = true;
+    for (const w of worldsData) w.btn.classList.toggle('is-selected', w === wObj);
+    const links = [];
+    if (p.url) links.push(`<a class="galaxy-action-primary" href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">${escape(p.linkLabel || 'Visit site')} &#8599;</a>`);
+    if (p.github || (p.url && p.url.includes('github.com'))) {
+      if (!p.url?.includes('github.com') && p.github) links.push(`<a class="galaxy-action" href="${escape(p.github)}" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>`);
+    }
+    links.push(`<button type="button" class="galaxy-action" data-galaxy-dossier="${escape(p.id)}">Full dossier</button>`);
+    inspector.style.setProperty('--light', wObj.spec.light);
+    inspector.innerHTML = `<button type="button" class="galaxy-close" aria-label="Resume orbit and close details">&times;</button>
+      <div class="galaxy-inspector-eyebrow mono">${escape(p.category)}</div>
+      <h3>${escape(p.title)}</h3>
+      <p>${escape(p.description)}</p>
+      <div class="galaxy-tags">${p.tags.map(tag => `<span>${escape(tag)}</span>`).join('')}</div>
+      <div class="galaxy-actions">${links.join('')}<button type="button" class="galaxy-resume" data-galaxy-resume>Resume orbit</button></div>`;
+    inspector.hidden = false;
+    inspector.querySelector('.galaxy-close').onclick = closeInspector;
+    inspector.querySelector('[data-galaxy-resume]').onclick = closeInspector;
+    inspector.querySelector('[data-galaxy-dossier]').onclick = () => openProject(p.id);
+    sync();
+  }
+
+  for (const wObj of worldsData) {
+    on(wObj.btn, 'click', () => {
+      if (wObj.locked) return;
+      if (selectedId === wObj.id) closeInspector();
+      else openInspector(wObj);
+    });
+  }
+  on(field, 'keydown', e => { if (e.key === 'Escape' && selectedId) closeInspector(); });
+
+  function renderFrame() {
+    if (!width || !height) resizeBg();
+    if (!width || !height) return;
+    drawDarkBackground(time, bgCanvas.width, bgCanvas.height);
+    const cx = width * 0.5, cy = height * 0.49;
+    const scaleUnit = Math.min(width / 1120, 1.15);
+    for (const wObj of worldsData) {
+      const s = wObj.spec;
+      if (!paused && !reduced.matches) wObj.angle = s.phase + time * s.speed;
+      const ox = Math.cos(wObj.angle) * width * s.rx;
+      const oy = Math.sin(wObj.angle) * height * s.ry;
+      const tx = ox * Math.cos(s.tilt) - oy * Math.sin(s.tilt);
+      const ty = ox * Math.sin(s.tilt) + oy * Math.cos(s.tilt);
+      const depth = (Math.sin(wObj.angle) + 1) * 0.5; // 0 = far back, 1 = front
+      const pScale = 0.72 + depth * 0.42;
+      const px = cx + tx, py = cy + ty;
+      const diameter = Math.round(s.size * scaleUnit * pScale * (wObj.locked ? 0.92 : 1.08));
+      wObj.btn.style.left = `${px.toFixed(1)}px`;
+      wObj.btn.style.top = `${py.toFixed(1)}px`;
+      wObj.btn.style.width = `${Math.max(46, diameter)}px`;
+      wObj.btn.style.zIndex = String(wObj.id === selectedId ? 40 : Math.round(10 + depth * 20));
+      wObj.btn.style.opacity = String(wObj.id === selectedId ? 1 : (wObj.locked ? (0.48 + depth * 0.24) : (0.72 + depth * 0.28)).toFixed(2));
+      drawPlanet(wObj, paused && wObj.id !== selectedId ? wObj.spin : time);
+    }
+  }
+
+  function tick(now) {
+    raf = 0;
+    if (!active || !visible || document.hidden || reduced.matches) return;
+    if (!last || now - last >= 28) {
+      time += last ? Math.min((now - last) / 1000, 0.25) : 0.016;
+      last = now;
+      renderFrame();
+    }
+    if (!paused) raf = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(raf); raf = 0; last = 0;
+    if (!active) return;
+    renderFrame();
+    if (visible && !container.hidden && !document.hidden && !reduced.matches && !paused) raf = requestAnimationFrame(tick);
+  }
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    resizeBg();
+    if (!container.hidden && field.clientHeight > 0) visible = true;
+    sync();
+  }) : null;
+  ro?.observe(field);
+  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1];
+    visible = !container.hidden && (entry?.isIntersecting ?? true);
+    sync();
+  }, { threshold: 0 }) : null;
+  if (io) io.observe(field); else visible = true;
+  on(container, 'viewchange', () => {
+    resizeBg();
+    visible = !container.hidden;
+    sync();
+  });
+  on(document, 'visibilitychange', sync);
+  on(reduced, 'change', sync);
+  resizeBg();
+  sync();
+  cleanup(() => { active = false; cancelAnimationFrame(raf); ro?.disconnect(); io?.disconnect(); });
+}
+
+// Each cosmic plate pairs a distinct palette with live animated nebula & megastructure art.
 const plates = {
-  'security-plus': [0, 0, '#ffae8e'],
-  'comptia-cysa-plus': [50, 0, '#d8beff'],
-  'google-cloud-architect': [100, 0, '#9ee6ff'],
-  'comptia-csap': [0, 100, '#f2aecf'],
-  'comptia-network-plus': [50, 100, '#94f8d8'],
-  'microsoft-info-sec-admin': [100, 100, '#ffdb92'],
+  'security-plus':          { foil: '#ff9e7d', accent: '#68d2ff', theme: 'fortress',      c1: [255, 118, 86],  c2: [122, 62, 168],  c3: [255, 214, 152] },
+  'comptia-cysa-plus':      { foil: '#c9a6ff', accent: '#7ce8ff', theme: 'citadel',       c1: [164, 96, 255],  c2: [48, 88, 196],   c3: [244, 178, 255] },
+  'google-cloud-architect': { foil: '#7de6ff', accent: '#a896ff', theme: 'dyson',         c1: [62, 196, 255],  c2: [94, 72, 206],   c3: [192, 248, 255] },
+  'comptia-csap':           { foil: '#ff9ad5', accent: '#9ae6ff', theme: 'spire',         c1: [255, 92, 184],  c2: [96, 62, 196],   c3: [255, 224, 248] },
+  'comptia-network-plus':   { foil: '#6effcb', accent: '#78d2ff', theme: 'relay',         c1: [52, 232, 174],  c2: [34, 112, 178],  c3: [198, 255, 232] },
+  'microsoft-info-sec-admin':{ foil: '#ffd77d', accent: '#b89eff', theme: 'archive',      c1: [255, 196, 84],  c2: [92, 64, 174],   c3: [255, 242, 198] },
 };
 function collectionMarkup(escape) {
   return credentialDocuments.filter(doc => doc.category === 'certification').map((doc,i) => {
-    const [x,y,foil] = plates[doc.id];
+    const p = plates[doc.id] || plates['security-plus'];
     const name = doc.title.replace(/^(CompTIA |Google Cloud Certified |Microsoft Certified: )/, '');
     const url = doc.verification?.replace('http://verify.CompTIA.org','https://verify.comptia.org') || doc.pdf;
-    return `<article class="star-card" style="--foil:${foil};--tile:${x}% ${y}%">
+    return `<article class="star-card" style="--foil:${p.foil};--foil-2:${p.accent}">
       <button type="button" data-collectible="${doc.id}" aria-label="Inspect ${escape(doc.title)}" aria-haspopup="dialog">
-        <span class="card-painting" aria-hidden="true"></span>
+        <span class="card-painting" aria-hidden="true"><canvas class="cosmic-plate-canvas" data-cosmic-plate="${doc.id}" width="360" height="290"></canvas></span>
         <span class="plate-number" aria-hidden="true">${['I','II','III','IV','V','VI'][i]}</span>
         <span class="plate-issuer">${escape(doc.issuer)}</span>
         <span class="plate-name">${escape(name)}</span>
@@ -60,7 +346,228 @@ function collectionMarkup(escape) {
   }).join('');
 }
 
-function mountViews({one, on}, openProject, escape) {
+// High-quality procedural moving space art for each certification plate:
+// drifting emission nebulae, glowing megastructure rings, orbital civilizations & twinkling stars.
+function mountCosmicPlates(container, { cleanup, on }) {
+  const canvases = [...container.querySelectorAll('.cosmic-plate-canvas')];
+  if (!canvases.length) return;
+  const TAU = Math.PI * 2;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const items = canvases.map((canvas, idx) => {
+    const ctx = canvas.getContext('2d');
+    const id = canvas.dataset.cosmicPlate;
+    const spec = plates[id] || plates['security-plus'];
+    let seed = (idx + 1) * 919;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const stars = Array.from({ length: 48 }, () => ({
+      x: rnd(), y: rnd(), r: 0.45 + rnd() ** 2 * 1.45, sp: 0.7 + rnd() * 2.1, ph: rnd() * TAU,
+      col: rnd() > 0.35 ? spec.c3 : spec.c1,
+    }));
+    const clouds = Array.from({ length: 7 }, (_, k) => ({
+      x: 0.14 + rnd() * 0.72, y: 0.16 + rnd() * 0.62, r: 0.24 + rnd() * 0.26,
+      sp: 0.08 + rnd() * 0.14, ph: rnd() * TAU, rgb: k % 2 ? spec.c2 : spec.c1, a: 0.16 + rnd() * 0.18,
+    }));
+    const traffic = Array.from({ length: 8 }, (_, k) => ({
+      ang: (k / 8) * TAU + rnd() * 0.5, sp: (k % 2 ? 0.35 : -0.28) * (0.7 + rnd() * 0.5),
+      rx: 0.22 + rnd() * 0.12, ry: 0.07 + rnd() * 0.05, r: 1.0 + rnd() * 1.1,
+    }));
+    return { canvas, ctx, spec, stars, clouds, traffic, phase: idx * 1.37 };
+  });
+
+  function drawPlate(item, t) {
+    const { canvas, ctx, spec, stars, clouds, traffic, phase } = item;
+    if (!ctx) return;
+    const w = canvas.width, h = canvas.height;
+    const cx = w * 0.5, cy = h * 0.50;
+    const [r1, g1, b1] = spec.c1, [r2, g2, b2] = spec.c2, [r3, g3, b3] = spec.c3;
+
+    // Deep cosmic backdrop gradient.
+    const bg = ctx.createRadialGradient(cx, cy * 0.85, 12, cx, cy, w * 0.76);
+    bg.addColorStop(0, `rgb(${Math.round(r2 * 0.36)},${Math.round(g2 * 0.34)},${Math.round(b2 * 0.44)})`);
+    bg.addColorStop(0.55, `rgb(${Math.round(r2 * 0.14)},${Math.round(g2 * 0.12)},${Math.round(b2 * 0.24)})`);
+    bg.addColorStop(1, '#04060f');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+    // Drifting glowing nebula billows.
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const c of clouds) {
+      const x = w * (c.x + Math.sin(t * c.sp + c.ph) * 0.05);
+      const y = h * (c.y + Math.cos(t * c.sp * 0.8 + c.ph) * 0.04);
+      const rad = w * c.r * (0.94 + Math.sin(t * 0.45 + c.ph) * 0.07);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      const [cr, cg, cb] = c.rgb;
+      g.addColorStop(0, `rgba(${cr},${cg},${cb},${(c.a * 1.15).toFixed(3)})`);
+      g.addColorStop(0.45, `rgba(${cr},${cg},${cb},${(c.a * 0.42).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+
+    // Twinkling multi-toned starfield.
+    for (const s of stars) {
+      const alpha = 0.28 + 0.68 * ((Math.sin(t * s.sp + s.ph) + 1) * 0.5) ** 1.4;
+      const [sr, sg, sb] = s.col;
+      ctx.fillStyle = `rgba(${sr},${sg},${sb},${alpha.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, TAU); ctx.fill();
+    }
+
+    // Distinct orbital civilization / megastructure centerpiece per credential.
+    ctx.save();
+    ctx.translate(cx, cy);
+    const tilt = -0.28 + Math.sin(t * 0.14 + phase) * 0.05;
+    if (spec.theme === 'fortress') {
+      // Rotating hexagonal orbital defense ring around a burning core.
+      const core = ctx.createRadialGradient(0, 0, 2, 0, 0, 56);
+      core.addColorStop(0, `rgba(${r3},${g3},${b3},.92)`);
+      core.addColorStop(0.35, `rgba(${r1},${g1},${b1},.46)`);
+      core.addColorStop(1, `rgba(${r1},${g1},${b1},0)`);
+      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0, 0, 56, 0, TAU); ctx.fill();
+      ctx.rotate(t * 0.16);
+      for (const [rad, sides, lw, a] of [[44, 6, 1.5, 0.85], [64, 6, 1.0, 0.45], [82, 12, 0.7, 0.28]]) {
+        ctx.beginPath();
+        for (let i = 0; i <= sides; i++) {
+          const ang = (i / sides) * TAU;
+          i ? ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad) : ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        }
+        ctx.strokeStyle = `rgba(${r3},${g3},${b3},${a})`; ctx.lineWidth = lw; ctx.stroke();
+      }
+    } else if (spec.theme === 'citadel') {
+      // Ring-world megastructure with sweeping cyan-violet analyst sensor beams.
+      ctx.rotate(tilt);
+      const beam = ctx.createLinearGradient(-120, 0, 120, 0);
+      beam.addColorStop(0, `rgba(${r1},${g1},${b1},0)`);
+      beam.addColorStop(0.5, `rgba(${r3},${g3},${b3},.36)`);
+      beam.addColorStop(1, `rgba(${r1},${g1},${b1},0)`);
+      ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 118, t * 0.42, t * 0.42 + 0.34); ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const rr = 48 + i * 24;
+        ctx.strokeStyle = i === 1 ? `rgba(${r3},${g3},${b3},.78)` : `rgba(${r1},${g1},${b1},.42)`;
+        ctx.lineWidth = i === 1 ? 2.2 : 1.0;
+        ctx.beginPath(); ctx.ellipse(0, 0, rr, rr * 0.34, i * 0.14, 0, TAU); ctx.stroke();
+      }
+      ctx.fillStyle = '#090d1f'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.fill();
+      ctx.strokeStyle = `rgba(${r3},${g3},${b3},.9)`; ctx.lineWidth = 1.6; ctx.stroke();
+    } else if (spec.theme === 'dyson') {
+      // Luminous turquoise-sapphire cloud planet + rotating orbital Dyson arches.
+      const planet = ctx.createRadialGradient(-10, -10, 4, 0, 0, 36);
+      planet.addColorStop(0, `rgba(${r3},${g3},${b3},.95)`);
+      planet.addColorStop(0.45, `rgba(${r1},${g1},${b1},.86)`);
+      planet.addColorStop(1, `rgba(${r2},${g2},${b2},.28)`);
+      ctx.fillStyle = planet; ctx.beginPath(); ctx.arc(0, 0, 35, 0, TAU); ctx.fill();
+      ctx.rotate(tilt);
+      for (let k = 0; k < 3; k++) {
+        ctx.save(); ctx.rotate(t * (0.14 + k * 0.08) * (k % 2 ? -1 : 1) + k * 0.65);
+        ctx.strokeStyle = `rgba(${r3},${g3},${b3},${0.78 - k * 0.18})`; ctx.lineWidth = 1.6 - k * 0.3;
+        ctx.setLineDash([18, 9, 5, 9]);
+        ctx.beginPath(); ctx.ellipse(0, 0, 56 + k * 17, 19 + k * 8, 0, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (spec.theme === 'spire') {
+      // Iridescent rose-violet nebula with radiant star-citadel spire + pulsing warp rings.
+      for (let k = 0; k < 3; k++) {
+        const pulse = ((t * 0.25 + k / 3) % 1);
+        ctx.strokeStyle = `rgba(${r3},${g3},${b3},${((1 - pulse) * 0.55).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(0, 6, 20 + pulse * 86, 8 + pulse * 30, -0.1, 0, TAU); ctx.stroke();
+      }
+      const spire = ctx.createLinearGradient(0, -68, 0, 56);
+      spire.addColorStop(0, `rgba(${r3},${g3},${b3},.95)`);
+      spire.addColorStop(0.5, `rgba(${r1},${g1},${b1},.85)`);
+      spire.addColorStop(1, `rgba(${r2},${g2},${b2},.25)`);
+      ctx.fillStyle = spire;
+      ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(13, 8); ctx.lineTo(0, 52); ctx.lineTo(-13, 8); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(255,255,255,.8)`; ctx.lineWidth = 0.9; ctx.stroke();
+    } else if (spec.theme === 'relay') {
+      // Emerald orbital relay constellation with pulsing laser transmissions.
+      const nodes = Array.from({ length: 7 }, (_, i) => {
+        const ang = (i / 7) * TAU + t * 0.14;
+        const dist = i === 0 ? 0 : 46 + (i % 2) * 28;
+        return [Math.cos(ang) * dist, Math.sin(ang) * dist * 0.62];
+      });
+      ctx.strokeStyle = `rgba(${r1},${g1},${b1},.42)`; ctx.lineWidth = 1.1;
+      for (let i = 1; i < nodes.length; i++) {
+        ctx.beginPath(); ctx.moveTo(nodes[0][0], nodes[0][1]); ctx.lineTo(nodes[i][0], nodes[i][1]); ctx.stroke();
+        const nxt = nodes[(i % (nodes.length - 1)) + 1];
+        ctx.beginPath(); ctx.moveTo(nodes[i][0], nodes[i][1]); ctx.lineTo(nxt[0], nxt[1]); ctx.stroke();
+        // Traveling data packet pulse.
+        const f = ((t * 0.6 + i * 0.19) % 1);
+        ctx.fillStyle = `rgba(${r3},${g3},${b3},.95)`;
+        ctx.beginPath(); ctx.arc(nodes[0][0] + (nodes[i][0] - nodes[0][0]) * f, nodes[0][1] + (nodes[i][1] - nodes[0][1]) * f, 1.9, 0, TAU); ctx.fill();
+      }
+      for (const [nx, ny] of nodes) {
+        ctx.fillStyle = `rgba(${r3},${g3},${b3},.98)`;
+        ctx.beginPath(); ctx.arc(nx, ny, 3.2, 0, TAU); ctx.fill();
+      }
+    } else {
+      // Golden ringed orbital archive vault with sweeping solar dust rays.
+      const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 82);
+      aura.addColorStop(0, `rgba(${r3},${g3},${b3},.86)`);
+      aura.addColorStop(0.32, `rgba(${r1},${g1},${b1},.42)`);
+      aura.addColorStop(1, `rgba(${r1},${g1},${b1},0)`);
+      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, 0, 82, 0, TAU); ctx.fill();
+      ctx.rotate(tilt);
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = `rgba(${r3},${g3},${b3},${0.80 - i * 0.2})`;
+        ctx.lineWidth = 1.9 - i * 0.4;
+        ctx.beginPath(); ctx.ellipse(0, 0, 44 + i * 20, 15 + i * 7, 0, 0, TAU); ctx.stroke();
+      }
+      ctx.save(); ctx.rotate(t * 0.24);
+      ctx.fillStyle = `rgba(${r3},${g3},${b3},.95)`;
+      ctx.fillRect(-10, -24, 20, 48);
+      ctx.fillStyle = '#120d26';
+      ctx.fillRect(-5, -18, 10, 36);
+      ctx.restore();
+    }
+
+    // Orbiting city-ship / satellite lights gliding around each civilization.
+    for (const tr of traffic) {
+      const ang = tr.ang + t * tr.sp;
+      const tx = Math.cos(ang) * w * tr.rx;
+      const ty = Math.sin(ang) * w * tr.ry;
+      ctx.fillStyle = `rgba(${r3},${g3},${b3},.92)`;
+      ctx.beginPath(); ctx.arc(tx, ty, tr.r, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+
+    // Soft bottom vignette merging into card typography.
+    const fade = ctx.createLinearGradient(0, h * 0.56, 0, h);
+    fade.addColorStop(0, 'rgba(5,7,18,0)');
+    fade.addColorStop(1, 'rgba(5,7,18,0.88)');
+    ctx.fillStyle = fade; ctx.fillRect(0, h * 0.56, w, h * 0.44);
+  }
+
+  let raf = 0, last = 0, time = 0, visible = false, active = true;
+  const drawAll = () => { for (const item of items) drawPlate(item, time); };
+  function tick(now) {
+    raf = 0;
+    if (!active || !visible || document.hidden || reduced.matches) return;
+    if (!last || now - last >= 33) {
+      time += last ? Math.min((now - last) / 1000, 0.05) : 0.016;
+      last = now;
+      drawAll();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  const sync = () => {
+    cancelAnimationFrame(raf); raf = 0; last = 0;
+    if (!active) return;
+    drawAll();
+    if (visible && !document.hidden && !reduced.matches) raf = requestAnimationFrame(tick);
+  };
+  const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+    visible = entries.some(e => e.isIntersecting); sync();
+  }, { threshold: 0 }) : null;
+  if (observer) observer.observe(container); else visible = true;
+  on(container, 'viewchange', () => { visible = !container.hidden; sync(); });
+  on(document, 'visibilitychange', sync);
+  on(reduced, 'change', sync);
+  drawAll();
+  cleanup(() => { active = false; cancelAnimationFrame(raf); observer?.disconnect(); });
+}
+
+function mountViews({one, on, cleanup}, openProject, escape) {
   const title = one('#work-title, #credentials-title');
   if (!title) return;
   const isWork = title.id === 'work-title';
@@ -87,10 +594,8 @@ function mountViews({one, on}, openProject, escape) {
   alternative.hidden = true;
   alternative.innerHTML = isWork ? galaxyMarkup(escape) : collectionMarkup(escape);
   primary.after(alternative);
-  if (isWork) on(alternative, 'click', event => {
-    const planet = event.target.closest('[data-world]');
-    if (planet) openProject(planet.dataset.world);
-  });
+  if (isWork) mountProjectGalaxy(alternative, { on, cleanup }, openProject, escape);
+  else mountCosmicPlates(alternative, { cleanup, on });
 
   const panels = [primary,alternative];
   const buttons = panels.map((panel,i) => {
@@ -112,6 +617,7 @@ function mountViews({one, on}, openProject, escape) {
       buttons[i].tabIndex = i === index ? 0 : -1;
       buttons[i].setAttribute('aria-selected',String(i === index));
     });
+    alternative.dispatchEvent(new Event('viewchange'));
     if (updateUrl) history.replaceState(history.state,'',location.pathname + location.search + (index ? hash : ''));
   }
   on(tabs,'keydown',event=>{

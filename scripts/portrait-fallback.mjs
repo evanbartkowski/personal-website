@@ -14,9 +14,9 @@ export function portraitFallback(data,{eyesOnly=false}={}){
   for(const edge of geometry.edges){
     const optical=edge.kind==='iris'||edge.kind==='optic',fine=edge.kind==='feature'||optical||edge.kind==='mouth';
     if(eyesOnly?!optical:optical)continue;
-    const a=points[edge.a],b=points[edge.b],opacity=Math.max(.025,Math.round((edge.kind==='iris'?.65:edge.kind==='optic'?.57:edge.kind==='mouth'?.34:edge.kind==='feature'?.45:edge.kind==='silhouette'?.24:edge.kind==='fragment'?.24:edge.kind==='shoulder'?.18:.255)*Math.min(a.fade,b.fade)*28)/28).toFixed(3);
-    const key=`${opacity}:${fine?.65:.44}`;
-    let batch=batches.get(key);if(!batch){batch={opacity,width:fine?.65:.44,path:[]};batches.set(key,batch);}batch.path.push(`M${a.x},${a.y}L${b.x},${b.y}`);
+    const a=points[edge.a],b=points[edge.b],opacity=Math.max(.025,Math.round((edge.kind==='iris'?.65:edge.kind==='optic'?.57:edge.kind==='mouth'?.46*(edge.weight??1):edge.kind==='feature'?.45:edge.kind==='silhouette'?.24:edge.kind==='fragment'?.24:edge.kind==='shoulder'?.18:.255)*Math.min(a.fade,b.fade)*28)/28).toFixed(3);
+    const key=`${opacity}:${edge.lipBand==='rib'?.42:fine?.65:.44}`;
+    let batch=batches.get(key);if(!batch){batch={opacity,width:edge.lipBand==='rib'?.42:fine?.65:.44,path:[]};batches.set(key,batch);}batch.path.push(`M${a.x},${a.y}L${b.x},${b.y}`);
   }
   const paths=[...batches.values()].map(batch=>`<path d="${batch.path.join('')}" opacity="${batch.opacity}" stroke-width="${batch.width}"/>`).join('');
   const dots=points.map((p,index)=>({p,index,source:geometry.points[index]})).filter(({p,index,source})=>!p.hidden&&source.kind!=='mouth'&&source.kind!=='optic'&&(eyesOnly?source.kind==='iris'&&source.energy>=.75:source.kind!=='iris'&&index%3===0)).map(({p,source})=>`<circle cx="${p.x}" cy="${p.y}" r="${source.kind==='iris'?.49:.36}" opacity="${((.16+source.energy*.30)*p.fade).toFixed(3)}"/>`).join('');

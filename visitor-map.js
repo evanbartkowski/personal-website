@@ -98,6 +98,7 @@ export function mountVisitorMap(details) {
   const viewport=node('g'), land=node('path',{class:'visitor-land'}), grid=node('g',{class:'visitor-grid'}), points=node('g'), current=node('g');
   for(let x=80;x<960;x+=80)grid.append(node('path',{d:`M${x} 0V480`}));
   for(let y=80;y<480;y+=80)grid.append(node('path',{d:`M0 ${y}H960`}));
+  grid.append(node('path',{d:'M0 240H960',class:'visitor-axis'}),node('path',{d:'M480 0V480',class:'visitor-axis'}));
   viewport.append(grid,land,points,current);svg.append(viewport);
   let active=true,loaded=false,loading=false,outlineLoaded=false,inViewport=true,currentPoint,currentIp='',devicePoint,renderLifetime,currentLifetime,refreshTimer;
   let box=[0,0,960,480],drag,dragMoved=false,regionMarkers=[],currentMarker,shown,pinned=false,wheelFrame=0,wheelDelta=0,wheelPointer;

@@ -15,7 +15,7 @@ const professionalBackground = {
     { employer: 'University of Maryland, Baltimore County', role: 'Events & Conference Services Technician', period: 'January–August 2024' },
     { employer: 'Ward YMCA', role: 'Nature Specialist', period: 'May–August 2023', work: 'Developed and taught a hands-on nature curriculum for 200+ children.' },
   ],
-  certifications: ['Microsoft Certified: Information Security Administrator Associate (Earned December 20, 2026; Expires December 21, 2027)', 'Google Professional Cloud Architect (2025)', 'CompTIA CySA+, CS0-003 (2025)', 'CompTIA Security Analytics Professional, CSAP (2025)', 'CompTIA Security+, SY0-701 (2025)', 'CompTIA Network+ (2025)'],
+  certifications: ['Microsoft Certified: Information Security Administrator Associate (SC-401; Earned December 20, 2026; Expires December 21, 2027)', 'Google Professional Cloud Architect (2025)', 'CompTIA CySA+, CS0-003 (2025)', 'CompTIA Security Analytics Professional, CSAP (2025)', 'CompTIA Security+, SY0-701 (2025)', 'CompTIA Network+ (2025)'],
   platforms: ['SentinelOne', 'CrowdStrike', 'Elastic', 'Devo', 'LevelBlue', 'OSSIM', 'Greenbone', 'Canary', 'FortiGate'],
   programming: ['Python', 'C', 'C++', 'Java', 'R', 'x86 assembly', 'Linux', 'TensorFlow', 'PyTorch', 'React', 'TypeScript', 'Three.js', 'Flask', 'Firebase', 'Tkinter'],
   additionalLearning: 'AI4ALL Ignite, 18-week program; completed September 8, 2024. Random forests, convolutional and adversarial neural networks, and an NLP project.',

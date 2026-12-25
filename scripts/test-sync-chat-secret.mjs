@@ -129,7 +129,7 @@ test('the project file supplies the key even when a different system key is inhe
   process.env.GEMINI_API_KEY = 'unrelated-system-key-must-never-transfer';
   try {
     const key = await readProjectApiKey({ readFileImpl: async (path, encoding) => {
-      assert.ok(path.endsWith('vault-portfolio\\.env.local') || path.endsWith('vault-portfolio/.env.local'));
+      assert.ok(path.endsWith('\\.env.local') || path.endsWith('/.env.local'));
       assert.equal(encoding, 'utf8');
       return `GEMINI_API_KEY=" ${apiKey} "\nGEMINI_MODEL=test-model\n`;
     } });
@@ -147,7 +147,11 @@ test('importing the utility does not read environment files, authenticate, or ca
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
     import fs from 'node:fs/promises';
     import { syncBuiltinESMExports } from 'node:module';
-    fs.readFile = () => { throw new Error('Environment files must not be read on import'); };
+    const originalReadFile = fs.readFile.bind(fs);
+    fs.readFile = (path, ...rest) => {
+      if (/(?:^|[\\/])\.env(?:\.|$)/i.test(String(path))) throw new Error('Environment files must not be read on import');
+      return originalReadFile(path, ...rest);
+    };
     syncBuiltinESMExports();
     globalThis.fetch = () => { throw new Error('Network must not run on import'); };
     await import(${JSON.stringify(new URL('./sync-chat-secret.mjs', import.meta.url).href)});

@@ -67,7 +67,8 @@ function star(x, y, title, color) {
 }
 function describe(host, label, title, [description,href,link], icon) {
   const copy = node('div','sky-copy');
-  copy.append(node('small','sky-kind',label), node('h3','sky-title',title),node('p','',description));
+  if(label) copy.append(node('small','sky-kind',label));
+  copy.append(node('h3','sky-title',title),node('p','',description));
   if(icon) {
     const img = node('img','technology-mark');
     img.width = img.height = 35; img.alt = '';

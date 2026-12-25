@@ -62,17 +62,21 @@ function sprite(size, paint) {
 
 function sunSprite() {
   return sprite(220, ctx => {
-    const halo = ctx.createRadialGradient(0, 0, 52, 0, 0, 198);
-    halo.addColorStop(0, 'rgba(255,212,118,.30)');
-    halo.addColorStop(0.18, 'rgba(241,164,54,.12)');
-    halo.addColorStop(0.5, 'rgba(214,132,34,.028)');
-    halo.addColorStop(1, 'rgba(214,132,34,0)');
-    circle(ctx, 0, 0, 200, halo);
-    ctx.lineWidth = 0.7;
-    for (const [angle, size] of [[0.18, 0.72], [2.16, 0.95], [4.84, 0.55], [3.62, 0.62]]) {
-      ctx.save(); ctx.rotate(angle); ctx.beginPath();
-      ctx.moveTo(64, -8); ctx.bezierCurveTo(68 + 26 * size, -22 * size, 78 + 20 * size, 14 * size, 65, 11);
-      ctx.strokeStyle = 'rgba(248,191,83,.15)'; ctx.stroke(); ctx.restore();
+    const halo = ctx.createRadialGradient(0, 0, 48, 0, 0, 206);
+    halo.addColorStop(0, 'rgba(255,196,94,.42)');
+    halo.addColorStop(0.18, 'rgba(246,122,42,.22)');
+    halo.addColorStop(0.45, 'rgba(220,76,26,.07)');
+    halo.addColorStop(1, 'rgba(214,68,20,0)');
+    circle(ctx, 0, 0, 208, halo);
+    for (const [angle, size, reach] of [[0.35, 0.9, 36], [2.42, 1.05, 44], [4.75, 0.72, 30]]) {
+      ctx.save(); ctx.rotate(angle);
+      const flare = ctx.createRadialGradient(72, 0, 2, 74 + reach * .4, 0, reach * size);
+      flare.addColorStop(0, 'rgba(255,196,94,.46)');
+      flare.addColorStop(0.45, 'rgba(248,96,28,.24)');
+      flare.addColorStop(1, 'rgba(210,42,10,0)');
+      ctx.scale(1.2, 0.55);
+      circle(ctx, 64 + reach * .32, 0, reach * size, flare);
+      ctx.restore();
     }
     const surface = ctx.createRadialGradient(-24, -22, 4, 0, 0, 72);
     surface.addColorStop(0, '#fff7cf');
@@ -100,64 +104,66 @@ function galaxySprite(seed, layer = 'stars') {
     const random = seeded(seed + 946);
     function armPath(arm, offset = 0, start = 10) {
       ctx.beginPath();
-      for (let radius = start; radius <= 139; radius += 1.5) {
-        const angle = arm * TAU / 3 + radius * 0.034 + offset;
+      for (let radius = start; radius <= 142; radius += 1.5) {
+        const angle = arm * TAU / 2 + radius * 0.036 + offset;
         const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
         radius === start ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
     }
     ctx.lineCap = 'round';
     if (layer === 'gas') {
-      const halo = ctx.createRadialGradient(0, 0, 12, 0, 0, 155);
-      halo.addColorStop(0, 'rgba(116,138,198,.12)');
-      halo.addColorStop(0.42, 'rgba(80,104,166,.042)');
-      halo.addColorStop(1, 'rgba(58,78,137,0)');
-      circle(ctx, 0, 0, 155, halo);
-      for (let arm = 0; arm < 3; arm++) for (const [width, alpha] of [[20, 0.025], [11, 0.048], [4.5, 0.075]]) {
-        armPath(arm); ctx.lineWidth = width; ctx.strokeStyle = `rgba(${arm === 1 ? '132,126,188' : '102,150,214'},${alpha})`; ctx.stroke();
+      const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, 158);
+      halo.addColorStop(0, 'rgba(176,108,255,.26)');
+      halo.addColorStop(0.42, 'rgba(116,58,204,.11)');
+      halo.addColorStop(1, 'rgba(62,28,136,0)');
+      circle(ctx, 0, 0, 158, halo);
+      for (let arm = 0; arm < 2; arm++) for (const [width, alpha] of [[24, 0.055], [13, 0.085], [5, 0.12]]) {
+        armPath(arm); ctx.lineWidth = width; ctx.strokeStyle = `rgba(${arm === 1 ? '184,96,246' : '138,76,242'},${alpha})`; ctx.stroke();
       }
-      for (let arm = 0; arm < 3; arm++) for (let index = 0; index < 16; index++) {
-        const radius = 22 + random() * 113, angle = arm * TAU / 3 + radius * 0.034 + (random() - 0.5) * 0.14;
-        const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius, size = 4 + random() * 8;
+      for (let arm = 0; arm < 2; arm++) for (let index = 0; index < 18; index++) {
+        const radius = 20 + random() * 118, angle = arm * TAU / 2 + radius * 0.036 + (random() - 0.5) * 0.2;
+        const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius, size = 5 + random() * 9;
         const cloud = ctx.createRadialGradient(x, y, 0, x, y, size);
-        cloud.addColorStop(0, `rgba(${index % 3 ? '108,160,222' : '178,128,176'},.10)`);
-        cloud.addColorStop(1, 'rgba(86,121,190,0)');
+        cloud.addColorStop(0, `rgba(${index % 3 ? '168,94,255' : '220,148,255'},.16)`);
+        cloud.addColorStop(1, 'rgba(92,38,186,0)');
         circle(ctx, x, y, size, cloud);
       }
       return;
     }
     if (layer === 'dust') {
-      for (let arm = 0; arm < 3; arm++) for (const [width, alpha] of [[4.2, 0.22], [1.6, 0.46]]) {
-        armPath(arm, 0.046, 24); ctx.lineWidth = width; ctx.strokeStyle = `rgba(1,3,9,${alpha})`; ctx.stroke();
+      for (let arm = 0; arm < 2; arm++) for (const [width, alpha] of [[4.8, 0.24], [1.8, 0.44]]) {
+        armPath(arm, 0.06, 22); ctx.lineWidth = width; ctx.strokeStyle = `rgba(6,2,18,${alpha})`; ctx.stroke();
       }
       return;
     }
     if (layer === 'core') {
-      const core = ctx.createRadialGradient(-1, -1, 0, 0, 0, 38);
-      core.addColorStop(0, 'rgba(255,244,218,.78)');
-      core.addColorStop(0.11, 'rgba(242,221,190,.42)');
-      core.addColorStop(0.36, 'rgba(220,193,174,.12)');
-      core.addColorStop(1, 'rgba(151,149,199,0)');
-      circle(ctx, 0, 0, 38, core);
+      ctx.save(); ctx.scale(0.46, 1.55);
+      const core = ctx.createRadialGradient(0, 0, 0, 0, 0, 48);
+      core.addColorStop(0, 'rgba(255,252,255,.98)');
+      core.addColorStop(0.18, 'rgba(228,194,255,.68)');
+      core.addColorStop(0.48, 'rgba(148,72,248,.24)');
+      core.addColorStop(1, 'rgba(98,38,196,0)');
+      circle(ctx, 0, 0, 48, core);
+      ctx.restore();
       return;
     }
     if (layer === 'clusters') {
-      for (let arm = 0; arm < 3; arm++) for (let index = 0; index < 19; index++) {
-        const radius = 28 + random() * 105, angle = arm * TAU / 3 + radius * 0.034 + (random() - 0.5) * 0.2;
-        const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius, size = 2.4 + random() * 4.2;
+      for (let arm = 0; arm < 2; arm++) for (let index = 0; index < 22; index++) {
+        const radius = 24 + random() * 112, angle = arm * TAU / 2 + radius * 0.036 + (random() - 0.5) * 0.24;
+        const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius, size = 2.4 + random() * 4.5;
         const cluster = ctx.createRadialGradient(x, y, 0, x, y, size);
-        cluster.addColorStop(0, `rgba(${index % 4 ? '156,201,255' : '226,158,198'},.22)`);
-        cluster.addColorStop(0.28, 'rgba(140,176,241,.09)');
-        cluster.addColorStop(1, 'rgba(112,155,230,0)');
+        cluster.addColorStop(0, `rgba(${index % 4 ? '212,162,255' : '244,174,244'},.28)`);
+        cluster.addColorStop(0.32, 'rgba(148,88,242,.12)');
+        cluster.addColorStop(1, 'rgba(104,48,196,0)');
         circle(ctx, x, y, size, cluster);
-        circle(ctx, x, y, 0.3 + random() * 0.45, 'rgba(221,234,255,.62)');
+        circle(ctx, x, y, 0.35 + random() * 0.5, 'rgba(246,238,255,.78)');
       }
       return;
     }
-    for (let arm = 0; arm < 3; arm++) for (let index = 0; index < 520; index++) {
-      const radius = 8 + Math.pow(random(), 0.74) * 127, angle = arm * TAU / 3 + radius * 0.034 + (random() - 0.5) * 0.32;
+    for (let arm = 0; arm < 2; arm++) for (let index = 0; index < 520; index++) {
+      const radius = 8 + Math.pow(random(), 0.72) * 130, angle = arm * TAU / 2 + radius * 0.036 + (random() - 0.5) * 0.38;
       const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
-      circle(ctx, x, y, 0.25 + random() * 0.95, `rgba(${radius < 35 ? '245,219,174' : index % 7 ? '150,184,240' : '202,152,196'},${(0.14 + random() * 0.34) * (1 - radius / 175)})`);
+      circle(ctx, x, y, 0.28 + random() * 0.95, `rgba(${radius < 34 ? '248,236,255' : index % 6 ? '186,132,255' : '236,162,248'},${(0.18 + random() * 0.40) * (1 - radius / 178)})`);
     }
   });
   if (image) image.dataset.celestialTexture = layer === 'stars' ? 'spiral-galaxy' : `galaxy-${layer}`;
@@ -308,30 +314,85 @@ function accretionFlowSprite(seed, inner = 28, outer = 105, texture = 'accretion
 }
 
 function quasarSprite() {
-  return sprite(150, ctx => {
-    const halo = ctx.createRadialGradient(0, 0, 3, 0, 0, 68);
-    halo.addColorStop(0, 'rgba(223,207,170,.08)'); halo.addColorStop(1, 'rgba(223,207,170,0)');
-    circle(ctx, 0, 0, 68, halo);
-    ctx.save(); ctx.rotate(-0.42);
-    const jet = ctx.createLinearGradient(0, -112, 0, 102);
-    jet.addColorStop(0, 'rgba(182,216,238,0)');
-    jet.addColorStop(0.38, 'rgba(196,222,238,.11)');
-    jet.addColorStop(0.5, 'rgba(226,238,244,.22)');
-    jet.addColorStop(0.62, 'rgba(196,222,238,.09)');
-    jet.addColorStop(1, 'rgba(182,216,238,0)');
-    ctx.strokeStyle = jet; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(0, -112); ctx.lineTo(0, 102); ctx.stroke();
-    for (let radius = 19; radius < 64; radius += 1.7) {
-      const alpha = (1 - (radius - 19) / 45) * 0.21;
-      ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * 0.21, 0, 0, TAU);
-      ctx.strokeStyle = `rgba(222,185,119,${alpha})`; ctx.lineWidth = 1.2; ctx.stroke();
+  return sprite(220, ctx => {
+    const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 96);
+    halo.addColorStop(0, 'rgba(255,212,126,.34)');
+    halo.addColorStop(0.32, 'rgba(224,96,34,.18)');
+    halo.addColorStop(1, 'rgba(120,24,10,0)');
+    circle(ctx, 0, 0, 96, halo);
+    ctx.save(); ctx.rotate(-0.56);
+    const jet = ctx.createLinearGradient(0, -108, 0, 108);
+    jet.addColorStop(0, 'rgba(120,204,255,0)');
+    jet.addColorStop(0.34, 'rgba(156,222,255,.32)');
+    jet.addColorStop(0.5, 'rgba(242,250,255,.78)');
+    jet.addColorStop(0.66, 'rgba(156,222,255,.32)');
+    jet.addColorStop(1, 'rgba(120,204,255,0)');
+    ctx.strokeStyle = jet; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(0, -108); ctx.lineTo(0, 108); ctx.stroke();
+    ctx.strokeStyle = 'rgba(244,252,255,.68)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(0, -96); ctx.lineTo(0, 96); ctx.stroke();
+    for (let radius = 14; radius < 72; radius += 2.2) {
+      const f = (radius - 14) / 58;
+      ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * 0.28, 0, 0, TAU);
+      ctx.strokeStyle = f < 0.42 ? `rgba(255,198,92,${(1 - f) * 0.46})` : `rgba(218,74,28,${(1 - f) * 0.36})`;
+      ctx.lineWidth = 1.7; ctx.stroke();
     }
-    circle(ctx, 0, 0, 12, '#000');
-    ctx.beginPath(); ctx.arc(0, 0, 13, Math.PI * 0.9, Math.PI * 2.05);
-    ctx.strokeStyle = 'rgba(228,216,181,.52)'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(0, 2, 26, 5, 0, 0, Math.PI);
-    ctx.strokeStyle = 'rgba(235,206,149,.44)'; ctx.lineWidth = 1.4; ctx.stroke();
+    const core = ctx.createRadialGradient(0, 0, 0, 0, 0, 16);
+    core.addColorStop(0, '#fffdf4'); core.addColorStop(0.45, 'rgba(255,212,118,.88)'); core.addColorStop(1, 'rgba(255,140,42,0)');
+    circle(ctx, 0, 0, 16, core);
     ctx.restore();
+  });
+}
+
+function plasmaMoonSprite() {
+  return sprite(220, ctx => {
+    const aura = ctx.createRadialGradient(0, 0, 14, 0, 0, 98);
+    aura.addColorStop(0, 'rgba(255,124,48,.34)');
+    aura.addColorStop(0.48, 'rgba(84,168,255,.16)');
+    aura.addColorStop(1, 'rgba(24,72,168,0)');
+    circle(ctx, 0, 0, 98, aura);
+    ctx.save(); ctx.rotate(-0.26);
+    for (let r = 34; r < 86; r += 3.2) {
+      const f = (r - 34) / 52;
+      ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.36, 0, 0, TAU);
+      ctx.strokeStyle = f < 0.5 ? `rgba(255,134,54,${(1 - f) * 0.45})` : `rgba(98,196,255,${(1 - f * 0.6) * 0.38})`;
+      ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    const orb = ctx.createRadialGradient(0, -10, 2, 0, 0, 26);
+    orb.addColorStop(0, '#fff6cc'); orb.addColorStop(0.36, '#ff942e'); orb.addColorStop(0.82, '#aa2408'); orb.addColorStop(1, '#4e0a04');
+    circle(ctx, 0, 0, 26, orb);
+    ctx.restore();
+  });
+}
+
+function alienShipSprite() {
+  return sprite(110, ctx => {
+    const glow = ctx.createRadialGradient(0, 2, 2, 0, 2, 42);
+    glow.addColorStop(0, 'rgba(132,248,228,.34)');
+    glow.addColorStop(0.5, 'rgba(72,196,238,.12)');
+    glow.addColorStop(1, 'rgba(56,148,224,0)');
+    circle(ctx, 0, 2, 42, glow);
+    // Sleek saucer hull + dome canopy.
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 24, 6.2, 0, 0, TAU);
+    const hull = ctx.createLinearGradient(0, -4, 0, 8);
+    hull.addColorStop(0, '#628098'); hull.addColorStop(0.5, '#1e2c3a'); hull.addColorStop(1, '#091018');
+    ctx.fillStyle = hull; ctx.fill();
+    ctx.strokeStyle = 'rgba(148,238,232,.48)'; ctx.lineWidth = 0.85; ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -1.5, 9.5, 6.8, 0, Math.PI, TAU);
+    const dome = ctx.createRadialGradient(-2, -4, 1, 0, -2, 10);
+    dome.addColorStop(0, 'rgba(210,255,248,.85)'); dome.addColorStop(1, 'rgba(42,102,134,.45)');
+    ctx.fillStyle = dome; ctx.fill();
+    // Subtle glowing perimeter beacon lights.
+    for (const lx of [-15, -7.5, 0, 7.5, 15]) {
+      circle(ctx, lx, 3.2 + (1 - Math.abs(lx) / 18) * 1.4, 1.35, 'rgba(156,255,232,.92)');
+    }
+    // Soft underside propulsion shimmer.
+    const beam = ctx.createLinearGradient(0, 7, 0, 24);
+    beam.addColorStop(0, 'rgba(132,250,236,.36)'); beam.addColorStop(1, 'rgba(132,250,236,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(-6, 7); ctx.lineTo(6, 7); ctx.lineTo(11, 24); ctx.lineTo(-11, 24); ctx.closePath(); ctx.fill();
   });
 }
 
@@ -588,6 +649,8 @@ export function createCelestialSprites(seed, lunarImage = null) {
     planetRingFlow: accretionFlowSprite(seed + 136, 76, 124, 'planet-ring-flow'),
     accretionFlow: accretionFlowSprite(seed + 371),
     quasar: quasarSprite(),
+    plasmaMoon: plasmaMoonSprite(),
+    alienShip: alienShipSprite(),
     blackHole: blackHoleSprite(),
     nebula: nebulaSprite(seed),
     nebulaFilaments: nebulaSprite(seed, 1),

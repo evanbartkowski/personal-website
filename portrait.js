@@ -21,6 +21,8 @@ export function mountPortrait(host) {
   let geometry,projected=[],active=true,visible=true,rendererLost=false,frame=0,last=0,elapsed=0,width=0,height=0,ratio=1;
   let targetYaw=-.075,targetPitch=-.018,targetRoll=0,yaw=-.075,pitch=-.018,roll=0,yawVelocity=0,pitchVelocity=0,rollVelocity=0;
   let cursorX=0,cursorY=0,targetCursorX=0,targetCursorY=0,gazeX=0,gazeY=0,targetGazeX=0,targetGazeY=0;
+  let idleGazeX=0,idleGazeY=0,nextGaze=2.4,pointerPresence=0,pointerIdle=10;
+  let blink=0,blinkAge=-1,blinkDuration=.26,nextBlink=3.4,doubleBlink=false;
   let thinkingBlend=0,responseBlend=0;
   let spectrumStops;
   let palette={line:[132,155,171],light:[184,206,219],cool:[136,184,208],energy:[119,175,199],iris:[181,200,244]};
@@ -38,12 +40,50 @@ export function mountPortrait(host) {
     if(!active)return;hostRect=host.getBoundingClientRect();width=hostRect.width;height=hostRect.height;ratio=Math.min(devicePixelRatio||1,2);
     canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));render();
   }
+  function updateAutonomy(dt){
+    // Smoothly shift back to autonomous posture and gaze after pointer pauses.
+    pointerIdle+=dt;
+    const pointerTarget=pointerIdle<2.2?1:0;
+    pointerPresence=lerp(pointerPresence,pointerTarget,1-Math.exp(-dt*(pointerTarget?7.5:1.1)));
+
+    // Subtle organic gaze fixations when the cursor isn't leading.
+    nextGaze-=dt;
+    if(nextGaze<=0){
+      const returnCenter=Math.random()<.38;
+      idleGazeX=returnCenter?(Math.random()-.5)*.16:(Math.random()*2-1)*.72;
+      idleGazeY=returnCenter?(Math.random()-.5)*.10:(Math.random()*2-1)*.42;
+      nextGaze=1.8+Math.random()*2.4;
+    }
+
+    // Natural asymmetric blinks with occasional double-blinks.
+    if(blinkAge>=0){
+      blinkAge+=dt;
+      const p=blinkAge/blinkDuration;
+      if(p>=1){
+        blink=0;blinkAge=-1;
+        if(doubleBlink){doubleBlink=false;nextBlink=.16+Math.random()*.09;}
+        else nextBlink=3.2+Math.random()*3.6;
+      }else if(p<.30){
+        const k=p/.30;blink=k*k;
+      }else if(p<.42){
+        blink=1;
+      }else{
+        const k=(p-.42)/.58;blink=(1-k)*(1-k);
+      }
+    }else{
+      blink=0;nextBlink-=dt;
+      if(nextBlink<=0){
+        blinkAge=0;blinkDuration=.24+Math.random()*.07;
+        doubleBlink=Math.random()<.18;
+      }
+    }
+  }
   // Layered contours of a rippling membrane. Adjacent rows share the
   // same wave fronts, so the points travel with the surface as it folds.
-  function paintNeuralField(scale,light,t,activity,dim){
-    const cx=width/2-(reduceMotion?0:yaw*scale*.12),cy=height*.5-scale*.17;
+  function paintNeuralField(scale,light,t,activity,breath,dim){
+    const cx=width/2-(reduceMotion?0:yaw*scale*.14),cy=height*.5-scale*.17;
     const small=width<220,rows=small?21:34,steps=small?104:164;
-    const radius=scale*1.11,unit=Math.min(1,width/260);
+    const radius=scale*1.11*(1+(reduceMotion?0:breath*.018)),unit=Math.min(1,width/260);
     const nodes=[],mesh=new Path2D(),dust=new Path2D(),glints=new Path2D();
     const tau=2*Math.PI;
     context.save();
@@ -51,11 +91,11 @@ export function mountPortrait(host) {
     context.strokeStyle=context.fillStyle=light;
     const lastX=new Float32Array(steps),lastY=new Float32Array(steps);
     for(let row=0;row<=rows;row++){
-      const u=row/rows,depth=Math.sin(Math.PI*u),phase=u*3.3+t*.48;
+      const u=row/rows,depth=Math.sin(Math.PI*u),phase=u*3.3+t*.56;
       const curve=new Path2D();
       for(let i=0;i<steps;i++){
         const a=i*tau/steps;
-        const wave=.085*Math.sin(3*a-phase)+.045*Math.cos(7*a+phase*1.6)+.026*Math.sin(11*a-2*t+u*6);
+        const wave=.088*Math.sin(3*a-phase)+.047*Math.cos(7*a+phase*1.6)+.028*Math.sin(11*a-2.2*t+u*6);
         const r=radius*(.70+.29*depth+wave*(.68+u*.66)+activity*.04*Math.sin(5*a+t*3));
         const x=Math.cos(a)*r,y=Math.sin(a)*r*1.13-scale*.09*Math.cos(a*2+phase);
         if(i===0)curve.moveTo(x,y);else curve.lineTo(x,y);
@@ -83,11 +123,11 @@ export function mountPortrait(host) {
     // Moving synapses exchange pulses only with their nearest neighbours.
     const count=small?48:84;
     for(let i=0;i<count;i++){
-      const a=i*2.39996+t*(.08+.06*Math.sin(i*7));
-      const r=radius*(.93+.19*Math.cos(i*13+t*.57)+.06*Math.sin(5*a-t));
+      const a=i*2.39996+t*(.10+.065*Math.sin(i*7));
+      const r=radius*(.93+.19*Math.cos(i*13+t*.64)+.065*Math.sin(5*a-t*1.15));
       const x=r*Math.cos(a),y=r*Math.sin(a)*1.1;
       nodes.push({x,y});
-      const size=(1.15+Math.sin(i+t*1.5)**6*1.6)*unit;
+      const size=(1.15+Math.sin(i+t*1.7)**6*1.6)*unit;
       context.globalAlpha=dim*.93;
       context.fillRect(x-size/2,y-size/2,size,size);
       context.globalAlpha=dim*.10;
@@ -103,7 +143,7 @@ export function mountPortrait(host) {
         context.globalAlpha=dim*proximity*.62;
         context.lineWidth=.75*unit;
         context.beginPath();context.moveTo(a.x,a.y);context.lineTo(b.x,b.y);context.stroke();
-        const u=(t*.56+i*.33+j*.13)%1;
+        const u=(t*.62+i*.33+j*.13)%1;
         context.globalAlpha=dim*proximity*Math.sin(u*Math.PI);
         context.fillRect(a.x+dx*u-unit,a.y+dy*u-unit,2*unit,2*unit);
       }
@@ -116,6 +156,83 @@ export function mountPortrait(host) {
         context.ellipse(0,0,radius*1.17,radius*.82,side*.78,side*t,side*t+3.7);
         context.stroke();
       }
+    }
+    context.restore();
+  }
+  // Translucent spectral light across the sculpted lip contours gives volume
+  // and a subtle voice glow inside the parting seam when speaking.
+  function paintLipVolume(light,colors,scale,dim,speech,breath){
+    const contours=geometry.lipContours;
+    if(!contours)return;
+    const upper=contours.upperOuter,upperIn=contours.upperInner,lowerIn=contours.lowerInner,lower=contours.lowerOuter;
+    const n=upper.length,mid=Math.floor((n-1)/2);
+    const traceBand=(aIds,bIds)=>{
+      context.beginPath();
+      for(let i=0;i<n;i++){const p=projected[aIds[i]];if(i===0)context.moveTo(p.x,p.y);else context.lineTo(p.x,p.y);}
+      for(let i=n-1;i>=0;i--){const p=projected[bIds[i]];context.lineTo(p.x,p.y);}
+      context.closePath();
+    };
+    const shimmer=.92+.08*Math.max(0,breath);
+    context.save();
+    context.fillStyle=light;
+    // Whisper-soft translucent fill clipped cleanly inside upper and lower lip bands.
+    context.save();
+    traceBand(upper,upperIn);
+    context.clip();
+    context.globalAlpha=(.085+.04*speech)*dim*shimmer;
+    context.fillRect(0,0,width,height);
+    // Subtle soft bow sheen strictly inside the upper lip contour.
+    const uPeakL=projected[upper[mid-3]],uPeakR=projected[upper[mid+3]];
+    const uMidX=(uPeakL.x+uPeakR.x)*.5,uMidY=(uPeakL.y+uPeakR.y)*.5;
+    context.save();
+    context.translate(uMidX,uMidY+scale*.012);
+    context.scale(2.1,.68);
+    const uSheen=context.createRadialGradient(0,0,0,0,0,scale*.055);
+    uSheen.addColorStop(0,ink(colors.light,(.18+.06*speech)*dim*shimmer));
+    uSheen.addColorStop(1,ink(colors.light,0));
+    context.globalAlpha=1;context.fillStyle=uSheen;
+    context.beginPath();context.arc(0,0,scale*.055,0,Math.PI*2);context.fill();
+    context.restore();
+    context.restore();
+
+    context.save();
+    traceBand(lowerIn,lower);
+    context.clip();
+    context.globalAlpha=(.095+.05*speech)*dim*shimmer;
+    context.fillStyle=light;
+    context.fillRect(0,0,width,height);
+    // Soft elongated horizontal light catch strictly inside the lower lip cushion.
+    const lMidP=projected[contours.lowerMid[mid]];
+    context.save();
+    context.translate(lMidP.x,lMidP.y);
+    context.scale(2.2,.62);
+    const lSheen=context.createRadialGradient(0,0,0,0,0,scale*.064);
+    lSheen.addColorStop(0,ink(colors.light,(.24+.10*speech)*dim*shimmer));
+    lSheen.addColorStop(.55,ink(colors.energy,.06*dim));
+    lSheen.addColorStop(1,ink(colors.light,0));
+    context.globalAlpha=1;context.fillStyle=lSheen;
+    context.beginPath();context.arc(0,0,scale*.064,0,Math.PI*2);context.fill();
+    context.restore();
+    context.restore();
+
+    // Soft feathered voice aura radiating from the center of the parted seam.
+    if(speech>.02){
+      const leftC=projected[upperIn[0]],rightC=projected[upperIn[n-1]];
+      const uMid=projected[upperIn[mid]],lMid=projected[lowerIn[mid]];
+      const mouthW=Math.max(8,Math.hypot(rightC.x-leftC.x,rightC.y-leftC.y));
+      const mouthH=Math.max(2,Math.hypot(lMid.x-uMid.x,lMid.y-uMid.y));
+      context.save();
+      traceBand(upperIn,lowerIn);
+      context.clip();
+      context.translate((uMid.x+lMid.x)*.5,(uMid.y+lMid.y)*.5);
+      context.scale(1,Math.max(.18,mouthH/mouthW*1.6));
+      const vGlow=context.createRadialGradient(0,0,0,0,0,mouthW*.48);
+      vGlow.addColorStop(0,ink(colors.energy,clamp(speech*.48,0,.48)*dim));
+      vGlow.addColorStop(.6,ink(colors.energy,clamp(speech*.18,0,.18)*dim));
+      vGlow.addColorStop(1,ink(colors.energy,0));
+      context.globalAlpha=1;context.fillStyle=vGlow;
+      context.beginPath();context.arc(0,0,mouthW*.48,0,Math.PI*2);context.fill();
+      context.restore();
     }
     context.restore();
   }
@@ -138,8 +255,10 @@ export function mountPortrait(host) {
     }
     context.restore();
   }
-  function shapePoint({kind,zone,energy,hidden,p:[rawX,rawY,rawZ]}){
+  function shapePoint(point){
+    const {kind,zone,energy,hidden,p:[rawX,rawY,rawZ]}=point;
     // Taper the jaw and lift the outer corners of the eyes in model space.
+    // Lips use the exact same facial transform so they stay flush at every angle.
     const jaw=clamp((.10-rawY)*.91,0,1);
     const bridge=Math.exp(-rawX*rawX*14-((rawY+.07)**2)*10);
     let x=rawX*(.91-.24*jaw-.24*bridge),y=rawY-geometry.centerY,z=rawZ*(1-.21*bridge);
@@ -148,14 +267,14 @@ export function mountPortrait(host) {
       y+=outer*.035-(rawY-.45)*.26+outer*outer*.56-.035;
       x+=Math.sign(x)*outer*.21;
     }
-    if(kind==='mouth'){
-      const u=Math.abs(rawX)/.33;
-      y+=(rawY+.55)*1.18+.036*u*u+.009*Math.sin(u*Math.PI*2);
-      x*=1.16;
-    }
-    const baseFade=kind==='shoulder'?clamp((rawY-geometry.minY)/.72,0,1)*.14:kind==='fragment'?.42:kind==='skull'?.09:kind==='iris'||kind==='optic'?1:.88;
-    const soften=kind==='face' ? 1-.86*bridge-.67*Math.exp(-((rawY+.55)**2)*56-rawX*rawX*8) : 1;
-    return {kind,zone,energy,hidden,rawX,rawY,origin:[x,y,z],baseFade:baseFade*soften};
+    const baseFade=kind==='shoulder'?clamp((rawY-geometry.minY)/.72,0,1)*.14:kind==='fragment'?.42:kind==='skull'?.09:kind==='iris'||kind==='optic'?1:kind==='mouth'?.98:.88;
+    const soften=kind==='face' ? 1-.86*bridge-.44*Math.exp(-((rawY+.55)**2)*42-rawX*rawX*6) : 1;
+    return {
+      kind,zone,energy,hidden,rawX,rawY,
+      origin:[x,y,z],baseFade:baseFade*soften,
+      lipRole:point.lipRole||'',lipT:point.lipT??.5,lipArch:point.lipArch??0,
+      eyeCenter:point.eyeCenter||0,lid:point.lid||'',lidArch:point.lidArch??0,irisPart:point.irisPart||''
+    };
   }
   function render(){
     if(!geometry||!width||!height||!active)return;
@@ -165,48 +284,121 @@ export function mountPortrait(host) {
     if(staticMotion){thinkingBlend=thinking?1:0;responseBlend=responding?1:0;}
     const dim=chatOpen?.30:1,colors={};
     for(const [name,rgb]of Object.entries(palette))colors[name]=(chatOpen?mix(rgb,name==='iris'?[190,150,247]:name==='energy'?[128,161,249]:[133,147,222],name==='iris'?.48:.44):rgb).join(',');
-    const spectrum=phosphor(staticMotion?.56:(elapsed*.105)%1);
+    const t=staticMotion?0:elapsed;
+    const spectrum=phosphor(staticMotion?.56:(t*.105)%1);
     colors.iris=mix(colors.iris.split(',').map(Number),spectrum,responseBlend*.94).join(',');
-    colors.optic=mix(colors.energy.split(',').map(Number),phosphor(staticMotion?.60:(elapsed*.105+.085)%1),responseBlend*.91).join(',');
-    const eyePulse=staticMotion?(thinking?1.22:responding?1.12:1):.98+.025*Math.sin(elapsed*1.15)+thinkingBlend*(.13+.08*Math.sin(elapsed*4.2))+responseBlend*(.12+.07*Math.sin(elapsed*5.8));
-    const speech=responding?(staticMotion?.82:.44+.32*Math.sin(elapsed*13)**2+.24*Math.sin(elapsed*5.3)**2):0;
-    const sweep=staticMotion?(thinking?.46:-10):(elapsed*(thinking?.32:.055)%1.50)-.25;
-    const turn=staticMotion?-.075:yaw+Math.sin(elapsed*.53)*.009;
-    const tilt=staticMotion?-.018:pitch+Math.sin(elapsed*.71)*.005;
-    const bank=staticMotion?0:roll+Math.sin(elapsed*.39)*.005;
+    colors.optic=mix(colors.energy.split(',').map(Number),phosphor(staticMotion?.60:(t*.105+.085)%1),responseBlend*.91).join(',');
+
+    const blinkAmt=staticMotion?0:blink;
+    const eyeOpenness=Math.max(.08,1-blinkAmt);
+    const eyePulse=(staticMotion?(thinking?1.22:responding?1.12:1):.98+.035*Math.sin(t*1.35)+thinkingBlend*(.13+.08*Math.sin(t*4.2))+responseBlend*(.12+.07*Math.sin(t*5.8)))*lerp(1,.30,blinkAmt);
+
+    // Multi-layered natural cadence for speech instead of a single sine pulse.
+    const speech=responding?(staticMotion?.82:(.54+.46*Math.sin(t*1.45+.3)**2)*(.34+.42*Math.sin(t*11.2)**2+.24*Math.sin(t*16.8+1.2)**2)):0;
+    const sweep=staticMotion?(thinking?.46:-10):(t*(thinking?.34:.085)%1.50)-.25;
+
+    // Slow asymmetric respiratory cycle (~4.3s) with gentle biological drift.
+    const breathPhase=t*(1.44+.09*Math.sin(t*.21))-.45;
+    const breath=staticMotion?0:Math.pow(.5+.5*Math.sin(breathPhase),1.32)*2-1;
+    const breathLag=staticMotion?0:Math.pow(.5+.5*Math.sin(breathPhase-.38),1.32)*2-1;
+
+    // Idle head drift breathes visibly when passive, and yields smoothly to the cursor.
+    const driftWeight=staticMotion?0:lerp(1,.05,pointerPresence);
+    const turn=staticMotion?-.075:yaw+(Math.sin(t*.46)*.068+Math.sin(t*.21+1.4)*.044+Math.sin(t*.83+2.8)*.012)*driftWeight;
+    const tilt=staticMotion?-.018:pitch+(Math.sin(t*.59+.6)*.032+Math.sin(t*.25+2.1)*.020+breath*.014)*driftWeight;
+    const bank=staticMotion?0:roll+(Math.sin(t*.34+2.3)*.030+Math.sin(t*.15+.4)*.016)*driftWeight;
     const sy=Math.sin(turn),cy=Math.cos(turn),sx=Math.sin(tilt),cx=Math.cos(tilt),sr=Math.sin(bank),cr=Math.cos(bank);
-    const breathing=staticMotion?0:Math.sin(elapsed*1.03)*.010;
+    const headBreath=staticMotion?0:breathLag*.022;
+    const browWave=staticMotion?0:Math.sin(t*.49+.8)*.5+.5;
+
+    // Subtle resting mouth poise & breath-coupled whisper parting.
+    const breathPart=staticMotion?0:Math.max(0,breath)*.0055;
+    const smileWave=staticMotion?0:Math.sin(t*.52+.4)*.005;
+    const jawDrop=speech*.050;
+    const mouthStretch=responding?(staticMotion?0:(Math.sin(t*6.4)-.2)*.038*speech):0;
+
+    // Pre-compute eye centers in model space so eyelids/irises animate around them.
+    const eyeCenterY={468:projected[468].origin[1],473:projected[473].origin[1]};
+    const lidRelax=staticMotion?0:clamp(-gazeY*.013,-.010,.010)+breathLag*.0025;
+
     for(let index=0;index<geometry.points.length;index++){
-      const p=projected[index],{kind,zone,rawX,rawY}=p;
+      const p=projected[index],{kind,zone,rawX,rawY,lipRole,lipArch}=p;
       let [x,y,z]=p.origin;
       if(kind==='shoulder'||kind==='fragment'){
-        x+=.11*Math.sin(4*rawY+(staticMotion?0:elapsed)*.74+rawX*3);
+        x+=.11*Math.sin(4*rawY+t*.82+rawX*3);
       }
       if(!staticMotion){
         // Cursor gravity gently bends the nearby lattice, independently of the
-        // head's inertial rotation. Tiny phase offsets avoid a rigid mask feel.
-        const distance=(rawX-cursorX)**2+(rawY-cursorY)**2,influence=Math.exp(-distance*2.2),wave=Math.sin(elapsed*1.65+rawY*3.8+rawX*2.1);
+        // head's inertial rotation. Subtle multi-harmonic waves avoid a rigid mask feel.
+        const distance=(rawX-cursorX)**2+(rawY-cursorY)**2,influence=Math.exp(-distance*2.2),wave=Math.sin(t*1.65+rawY*3.8+rawX*2.1);
         x+=(cursorX-rawX)*influence*.020;
-        y+=(cursorY-rawY)*influence*.012+breathing*(kind==='shoulder'?.65:1);
-        z+=influence*(.012+wave*.009)+Math.sin(elapsed*.8+rawY*2.8)*.004;
-        if(kind==='fragment'){x+=Math.sin(elapsed*.6+index)*.017;y+=Math.cos(elapsed*.47+index*.3)*.024;}
-        if(kind==='iris'){x+=gazeX*.021;y-=gazeY*.011;}
-        if(responding&&zone==='mouth'){y-=(1-Math.abs(rawX)/.45)*speech*.009;z+=speech*.007;}
+        if(kind==='shoulder'){
+          const chest=clamp((rawY-geometry.minY)/1.0,0,1);
+          x*=1+breath*.028*chest;
+          y+=(cursorY-rawY)*influence*.010+breath*.024*chest;
+        }else{
+          y+=(cursorY-rawY)*influence*.012+headBreath;
+        }
+        z+=influence*(.012+wave*.009)+Math.sin(t*.92+rawY*2.9+rawX*1.3)*.0065;
+        if(kind==='fragment'){
+          const phase=index*.37;
+          x+=Math.sin(t*.72+index)*.024+Math.cos(t*.29+phase)*.012;
+          y+=Math.cos(t*.54+phase)*.030+breath*.012;
+          z+=Math.sin(t*.46+phase*1.7)*.022;
+        }
+        // Subtle eyebrow curiosity micro-lift coupled to gaze height.
+        if(kind==='face'&&rawY>.45&&rawY<.86){
+          const brow=Math.exp(-((Math.abs(rawX)-.40)**2)*18-((rawY-.66)**2)*42);
+          y+=brow*(browWave*.009+clamp(-gazeY*.009,-.006,.009));
+        }
+        // Eyelid blink and gentle gaze-coupled eyelid follow.
+        if(kind==='optic'&&p.lid){
+          const arch=p.lidArch;
+          if(p.lid==='upper')y+=arch*(-blinkAmt*.088+lidRelax);
+          else y+=arch*(blinkAmt*.020+lidRelax*.35);
+        }
+        // Independent eye gaze & vertical blink compression on iris rings/glints.
+        if(kind==='iris'){
+          const lead=p.irisPart==='glint'?1.18:1;
+          x+=gazeX*.032*lead;
+          y-=gazeY*.018*lead;
+          const cyEye=eyeCenterY[p.eyeCenter];
+          if(cyEye!==undefined)y=cyEye+(y-cyEye)*eyeOpenness;
+        }
+        // Natural lip breathing at rest and fluid jaw/lip articulation when speaking.
+        if(kind==='mouth'){
+          const corner=1-lipArch;
+          x*=1+mouthStretch*lipArch;
+          y+=smileWave*corner;
+          if(lipRole==='upperInner'){y+=breathPart*lipArch+jawDrop*.28*lipArch;z+=speech*.008*lipArch;}
+          else if(lipRole==='upperMid'){y+=breathPart*.6*lipArch+jawDrop*.20*lipArch;z+=speech*.010*lipArch;}
+          else if(lipRole==='upperOuter'){y+=breathPart*.35*lipArch+jawDrop*.14*lipArch;z+=speech*.007*lipArch;}
+          else if(lipRole==='lowerInner'){y-=breathPart*lipArch+jawDrop*lipArch;z+=speech*.009*lipArch;}
+          else if(lipRole==='lowerMid'){y-=breathPart*.6*lipArch+jawDrop*.86*lipArch;z+=speech*.012*lipArch;}
+          else if(lipRole==='lowerOuter'){y-=breathPart*.35*lipArch+jawDrop*.68*lipArch;z+=speech*.007*lipArch;}
+        }else if(responding&&zone==='mouth'&&rawY<-.55){
+          // Flex chin mesh subtly beneath the lower lip during speech.
+          const chinFollow=Math.exp(-rawX*rawX*8-((rawY+.70)**2)*18);
+          y-=jawDrop*.42*chinFollow;
+          z+=speech*.006*chinFollow;
+        }
       }
       const rx=x*cy+z*sy,rz=z*cy-x*sy,ry=y*cx-rz*sx,depth=rz*cx+y*sx;
       const bx=rx*cr-ry*sr,by=rx*sr+ry*cr,perspective=5.5/(5.5-depth);
       // Back-of-head triangles stay legible at a turn and disappear softly
       // through the facial surface when seen from the front.
       const depthFade=clamp(.48+(depth+.55)*.58,.12,1);
-      p.x=width/2+bx*scale*perspective;p.y=height/2-by*scale*perspective;p.z=depth;p.fade=p.baseFade*depthFade;
+      const fragTwinkle=(!staticMotion&&kind==='fragment')?.78+.22*Math.sin(t*1.1+index*.71):1;
+      p.x=width/2+bx*scale*perspective;p.y=height/2-by*scale*perspective;p.z=depth;p.fade=p.baseFade*depthFade*fragTwinkle;
     }
-    const t=staticMotion?0:elapsed;
+
     const activity=clamp(thinkingBlend+responseBlend,0,1);
-    const angle=.62+.37*Math.sin(t*.55);
+    const angle=.62+.39*Math.sin(t*.47);
+    const activeStops=chatOpen?spectrumStops.map(rgb=>mix(rgb,[118,126,238],.44)):spectrumStops;
     function spectrumAt(x,y){
       const dx=Math.cos(angle)*scale*1.3,dy=Math.sin(angle)*scale*1.3;
       const gradient=context.createLinearGradient(x-dx,y-dy,x+dx,y+dy);
-      spectrumStops.forEach((color,i)=>gradient.addColorStop(i/4+(i===0||i===4?0:.09*Math.sin(t*.83+i)),ink(color,1)));
+      activeStops.forEach((color,i)=>gradient.addColorStop(i/4+(i===0||i===4?0:.09*Math.sin(t*.83+i)),ink(color,1)));
       return gradient;
     }
     const light=spectrumAt(width*.5,height*.5-scale*.17);
@@ -218,34 +410,50 @@ export function mountPortrait(host) {
       glow.addColorStop(0,ink(colors.iris,.75*eyePulse*dim));glow.addColorStop(.30,ink(colors.optic,.24*eyePulse*dim));glow.addColorStop(1,ink(colors.iris,0));
       context.fillStyle=glow;context.beginPath();context.arc(p.x,p.y,radius,0,Math.PI*2);context.fill();
     }
-    paintNeuralField(scale,spectrumAt(0,0),t,activity,dim);
-    // Tapered sweeps extend the two eyelids as the head turns.
+    paintNeuralField(scale,spectrumAt(0,0),t,activity,breath,dim);
+    // Tapered sweeps extend the two eyelids and flex cleanly during blinks.
     context.fillStyle=light;
     context.globalAlpha=.86*dim;
     for(const [center,side] of [[468,-1],[473,1]]){
-      const eye=projected[center],s=scale*side;
+      const eye=projected[center],s=scale*side,dip=blinkAmt*.082*scale-lidRelax*scale*.75;
       context.beginPath();
       context.moveTo(eye.x-.19*s,eye.y);
-      context.bezierCurveTo(eye.x+.02*s,eye.y-.105*scale,eye.x+.17*s,eye.y-.006*scale,eye.x+.30*s,eye.y-.095*scale);
-      context.bezierCurveTo(eye.x+.18*s,eye.y+.01*scale,eye.x+.06*s,eye.y-.08*scale,eye.x-.19*s,eye.y);
+      context.bezierCurveTo(eye.x+.02*s,eye.y-.105*scale+dip,eye.x+.17*s,eye.y-.006*scale+dip*.35,eye.x+.30*s,eye.y-.095*scale+dip*.22);
+      context.bezierCurveTo(eye.x+.18*s,eye.y+.01*scale+dip*.35,eye.x+.06*s,eye.y-.08*scale+dip,eye.x-.19*s,eye.y);
       context.fill();
     }
+    paintLipVolume(light,colors,scale,dim,speech,breath);
+
     // Thousands of short filaments share a few color/opacity buckets. Batching
     // avoids thousands of expensive canvas stroke calls for each frame.
     const edgeBatches=new Map();
     for(const edge of geometry.edges){
-      const a=projected[edge.a],b=projected[edge.b],iris=edge.kind==='iris',optic=edge.kind==='optic',feature=edge.kind==='feature'||edge.kind==='silhouette'||optic||edge.kind==='mouth';
-      const scan=thinking?Math.max(0,1-Math.abs((a.y+b.y)/2/height-sweep)/.075):0;
+      const a=projected[edge.a],b=projected[edge.b],iris=edge.kind==='iris',optic=edge.kind==='optic',mouth=edge.kind==='mouth',feature=edge.kind==='feature'||edge.kind==='silhouette'||optic||mouth;
+      const scan=thinking?Math.max(0,1-Math.abs((a.y+b.y)/2/height-sweep)/.075):(!staticMotion?Math.max(0,1-Math.abs((a.y+b.y)/2/height-sweep)/.09)*.34:0);
       const neural=thinking&&(a.zone==='circuit'||b.zone==='circuit');
-      let alpha=iris?.65*eyePulse:optic?.57*eyePulse:edge.kind==='mouth'?.78:edge.kind==='feature'?.46:edge.kind==='silhouette'?.52:edge.kind==='fragment'?.35:edge.kind==='shoulder'?.12:.22;
-      if(thinking)alpha+=scan*(feature?.32:.21)+(neural?(staticMotion?.12:.06+.08*Math.sin(elapsed*3.7+a.rawY*5)**2):0);
-      if(responding&&(edge.zone==='mouth'||a.zone==='mouth'&&b.zone==='mouth'))alpha+=speech*.30;
+      let alpha,widthBucket=0,lineWidthFactor=.44;
+      if(iris){alpha=.65*eyePulse;widthBucket=2;lineWidthFactor=.78;}
+      else if(optic){alpha=.57*eyePulse*lerp(1,.88,blinkAmt);widthBucket=1;lineWidthFactor=1.16;}
+      else if(mouth){
+        const w=edge.weight??1;
+        if(edge.lipBand==='seam'){alpha=.72*w;widthBucket=3;lineWidthFactor=.74;}
+        else if(edge.lipBand==='outer'){alpha=.58*w;widthBucket=4;lineWidthFactor=.62;}
+        else if(edge.lipBand==='mid'){alpha=.32*w;widthBucket=5;lineWidthFactor=.42;}
+        else{alpha=.26*w;widthBucket=6;lineWidthFactor=.34;}
+      }else if(edge.kind==='feature'){alpha=.46;widthBucket=1;lineWidthFactor=.80;}
+      else if(edge.kind==='silhouette'){alpha=.52;widthBucket=1;lineWidthFactor=.80;}
+      else if(edge.kind==='fragment'){alpha=.35;}
+      else if(edge.kind==='shoulder'){alpha=.12+(.025*Math.max(0,breath));}
+      else alpha=.22;
+      if(thinking)alpha+=scan*(feature?.32:.21)+(neural?(staticMotion?.12:.06+.08*Math.sin(t*3.7+a.rawY*5)**2):0);
+      else if(!staticMotion&&!mouth&&!iris)alpha+=scan*(feature?.09:.11);
+      if(responding&&(edge.zone==='mouth'||a.zone==='mouth'&&b.zone==='mouth'))alpha+=speech*(mouth?.32:.24);
       const caustic=Math.sin(a.rawY*5+a.x/scale*1.8-t*1.6)**8;
       if(!feature&&!iris)alpha*=.46+caustic*.97;
       alpha*=Math.min(a.fade,b.fade)*dim;
-      const color=iris?'iris':optic?'optic':responding&&edge.zone==='mouth'?'energy':neural||scan>.25?'energy':feature?'light':'line';
-      const opacity=clamp(Math.round(alpha*28),1,27),key=`${color}:${opacity}:${iris?2:feature?1:0}`;
-      let batch=edgeBatches.get(key);if(!batch){batch={color,opacity:opacity/28,lineWidth:(iris?.78:optic?1.16:feature?.80:.44)*detailScale,segments:[]};edgeBatches.set(key,batch);}
+      const color=iris?'iris':optic?'optic':responding&&mouth?'energy':mouth?'line':responding&&edge.zone==='mouth'?'energy':neural||(thinking&&scan>.25)?'energy':feature?'light':'line';
+      const opacity=clamp(Math.round(alpha*28),1,27),key=`${color}:${opacity}:${widthBucket}`;
+      let batch=edgeBatches.get(key);if(!batch){batch={color,opacity:opacity/28,lineWidth:lineWidthFactor*detailScale,segments:[]};edgeBatches.set(key,batch);}
       batch.segments.push(a,b);
     }
     for(const batch of edgeBatches.values()){
@@ -254,13 +462,16 @@ export function mountPortrait(host) {
     }
     const dotBatches=new Map();
     for(let index=0;index<projected.length;index++){
-      const p=projected[index],iris=p.kind==='iris',scan=thinking?Math.max(0,1-Math.abs(p.y/height-sweep)/.055):0;
-      if(p.hidden||p.kind==='mouth'||p.kind==='optic'||iris&&p.energy<.75)continue;
+      const p=projected[index],iris=p.kind==='iris',mouth=p.kind==='mouth';
+      const lipGlint=mouth&&(p.lipRole==='lowerMid'&&Math.abs(p.lipT-.5)<.12);
+      if(p.hidden||p.kind==='optic'||(mouth&&!lipGlint)||(iris&&p.energy<.75))continue;
+      const scan=thinking?Math.max(0,1-Math.abs(p.y/height-sweep)/.055):(!staticMotion?Math.max(0,1-Math.abs(p.y/height-sweep)/.075)*.28:0);
       let alpha=(.32+p.energy*.55+scan*.38)*p.fade*dim;
       if(iris)alpha=.78*eyePulse*dim;
-      if(responding&&p.zone==='mouth')alpha+=speech*.20*dim;
-      const color=iris?'iris':scan>.25?'energy':index%9===0?'cool':'light',opacity=clamp(Math.round(alpha*20),1,19),key=`${color}:${opacity}:${iris?1:0}`;
-      let batch=dotBatches.get(key);if(!batch){batch={color,opacity:opacity/20,radius:(iris?.69:.49+p.energy*.30)*detailScale,points:[]};dotBatches.set(key,batch);}batch.points.push(p);
+      if(lipGlint)alpha=(.26+.20*p.lipArch+speech*.20)*p.fade*dim;
+      if(responding&&p.zone==='mouth'&&!mouth)alpha+=speech*.20*dim;
+      const color=iris?'iris':lipGlint?'light':(thinking&&scan>.25)?'energy':index%9===0?'cool':'light',opacity=clamp(Math.round(alpha*20),1,19),key=`${color}:${opacity}:${iris?1:lipGlint?2:0}`;
+      let batch=dotBatches.get(key);if(!batch){batch={color,opacity:opacity/20,radius:(iris?.69:lipGlint?.56:.49+p.energy*.30)*detailScale,points:[]};dotBatches.set(key,batch);}batch.points.push(p);
     }
     for(const batch of dotBatches.values()){
       context.globalAlpha=batch.opacity;context.fillStyle=batch.color==='light'?light:ink(colors[batch.color],1);context.beginPath();
@@ -273,17 +484,23 @@ export function mountPortrait(host) {
   function tick(now){
     frame=0;if(!active||!visible||document.hidden||reduceMotion||!geometry)return;
     const dt=last?Math.min((now-last)/1000,.040):0;last=now;elapsed+=dt;
+    updateAutonomy(dt);
     const aiState=activityState(),attack=1-Math.exp(-dt*5.8),decay=1-Math.exp(-dt*3.5);
     thinkingBlend=lerp(thinkingBlend,aiState==='thinking'?1:0,aiState==='thinking'?attack:decay);
     responseBlend=lerp(responseBlend,aiState==='responding'?1:0,aiState==='responding'?attack:decay);
     // Critically damped springs give acceleration, a tiny follow-through and a
-    // soft return. Gaze settles faster than the anatomical head movement.
-    yawVelocity+=((targetYaw-yaw)*43-yawVelocity*10.8)*dt;yaw+=yawVelocity*dt;
-    pitchVelocity+=((targetPitch-pitch)*42-pitchVelocity*11.2)*dt;pitch+=pitchVelocity*dt;
-    rollVelocity+=((targetRoll-roll)*30-rollVelocity*8.9)*dt;roll+=rollVelocity*dt;
-    const smoothing=1-Math.exp(-dt*4.7),eyeSmoothing=1-Math.exp(-dt*8);
+    // soft return. Gaze blends autonomous micro-fixations with pointer tracking.
+    const desiredGazeX=lerp(idleGazeX,targetGazeX,pointerPresence);
+    const desiredGazeY=lerp(idleGazeY,targetGazeY,pointerPresence);
+    const desiredYaw=lerp(-.075+idleGazeX*.055,targetYaw,pointerPresence);
+    const desiredPitch=lerp(-.018+idleGazeY*.028,targetPitch,pointerPresence);
+    const desiredRoll=lerp(-idleGazeX*.018,targetRoll,pointerPresence);
+    yawVelocity+=((desiredYaw-yaw)*43-yawVelocity*10.8)*dt;yaw+=yawVelocity*dt;
+    pitchVelocity+=((desiredPitch-pitch)*42-pitchVelocity*11.2)*dt;pitch+=pitchVelocity*dt;
+    rollVelocity+=((desiredRoll-roll)*30-rollVelocity*8.9)*dt;roll+=rollVelocity*dt;
+    const smoothing=1-Math.exp(-dt*4.7),eyeSmoothing=1-Math.exp(-dt*9.2);
     cursorX=lerp(cursorX,targetCursorX,smoothing);cursorY=lerp(cursorY,targetCursorY,smoothing);
-    gazeX=lerp(gazeX,targetGazeX,eyeSmoothing);gazeY=lerp(gazeY,targetGazeY,eyeSmoothing);
+    gazeX=lerp(gazeX,desiredGazeX,eyeSmoothing);gazeY=lerp(gazeY,desiredGazeY,eyeSmoothing);
     render();frame=requestAnimationFrame(tick);
   }
   function sync(){
@@ -294,6 +511,7 @@ export function mountPortrait(host) {
   on(window,'scroll',()=>{hostRect=null;},{passive:true});
   on(window,'pointermove',event=>{
     if(event.pointerType==='touch'||reduceMotion||!visible)return;
+    pointerIdle=0;
     const nx=event.clientX/innerWidth-.5,ny=event.clientY/innerHeight-.5;
     if(!hostRect)hostRect=host.getBoundingClientRect();
     targetYaw=clamp(nx*.60,-.30,.30);targetPitch=clamp(ny*.24,-.12,.12);targetRoll=-nx*.034;
@@ -301,7 +519,7 @@ export function mountPortrait(host) {
     targetCursorX=clamp((event.clientX-(hostRect.left+hostRect.width/2))/Math.max(1,hostRect.width)*2.85,-2,2);
     targetCursorY=clamp(-(event.clientY-(hostRect.top+hostRect.height/2))/Math.max(1,hostRect.height)*(geometry?.height??3.34)+(geometry?.centerY??-.20),-2,2);
   });
-  on(document,'pointerleave',()=>{targetYaw=-.075;targetPitch=-.018;targetRoll=0;targetCursorX=targetCursorY=targetGazeX=targetGazeY=0;});
+  on(document,'pointerleave',()=>{pointerIdle=10;targetYaw=-.075;targetPitch=-.018;targetRoll=0;targetCursorX=targetCursorY=targetGazeX=targetGazeY=0;});
   on(document,'visibilitychange',sync);on(motion,'change',event=>{reduceMotion=event.matches;sync();});
   on(document,'portfolio:settingschange',()=>{readPalette();if(visible&&!document.hidden)render();});
   on(host,'portrait:aistatechange',()=>{activityState();if(visible&&!document.hidden)render();});

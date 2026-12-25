@@ -49,9 +49,9 @@ export const credentialDocuments = [
   },
   {
     id: 'microsoft-info-sec-admin', number: '06', category: 'certification', categoryLabel: 'PROFESSIONAL CERTIFICATION',
-    title: 'Microsoft Certified: Information Security Administrator Associate', issuer: 'Microsoft',
+    title: 'Microsoft Certified: Information Security Administrator Associate (SC-401)', issuer: 'Microsoft',
     date: '2026-12-20', dateLabel: 'Earned December 20, 2026',
-    detail: 'Microsoft Certified: Information Security Administrator Associate certification. Credential ID: BCDDDA1038657C18. Certification number: 516300-7E7466. Earned on December 20, 2026; expires on December 21, 2027 at 6:59 PM (UTC -05:00).',
+    detail: 'Microsoft Certified: Information Security Administrator Associate (Exam SC-401). Credential ID: BCDDDA1038657C18. Certification number: 516300-7E7466. Earned on December 20, 2026; expires on December 21, 2027 at 6:59 PM (UTC -05:00).',
     pdf: `${base}microsoft-information-security-administrator.pdf`, preview: `${base}microsoft-information-security-administrator.png`,
     originalImage: `${base}microsoft-information-security-administrator-original.jpg`,
     originalImageLabel: 'Original JPG ↓',

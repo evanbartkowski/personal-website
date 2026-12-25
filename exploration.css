@@ -12,54 +12,132 @@ body .dossier-line a {color:var(--ice,#bceeff);font-size:14px}
 body .dossier-line a:hover {text-decoration:underline}
 body .project-dialog-body h3.dossier-story {margin:20px 0 4px;font:400 12px Plex,monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--ice,#bceeff)}
 
-/* Galactic chart. Only the paintings drift, the hit targets stay still. */
+/* Living orbital Galaxy view with subtle dark wisps, spinning planets & pause-on-click dossier */
 #project-galaxy {container-type:inline-size}
-.galactic-field {height:clamp(530px,52cqw,840px);isolation:isolate;position:relative;overflow:clip}
-.galactic-field::before,#signal-chart::before {content:"";position:absolute;pointer-events:none;z-index:-1;width:170%;height:150%;top:-13%;left:-79%;background:url('/assets/sky/spiral.webp') center/100% 100%;mask-image:radial-gradient(ellipse 34% 43% at 76% 42%,#000 2%,transparent 88%);opacity:.85}
-.star-lanes {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#b6dcff33;stroke-width:.8;stroke-dasharray:2 5}
-.galactic-field [data-world] {position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;background:none;border:0;padding:0;isolation:isolate;color:white;width:clamp(52px,var(--size),174px);aspect-ratio:1;border-radius:50%}
-[data-world] img {pointer-events:none;position:absolute;max-width:none;width:212%;height:auto;inset:-56%;transition:scale .45s}
-[data-world] span {position:absolute;top:calc(100% + 10px);left:50%;translate:-50% 0;width:max-content;max-width:19cqw;text-align:center;color:#f9faff;font:500 clamp(14px,1.27cqw,20px)/1.18 Space,sans-serif;text-shadow:0 1px 3px #030718,0 0 8px #030718,0 0 12px #000}
-[data-world]:is(:hover,:focus-visible) {z-index:2}
-[data-world]:is(:hover,:focus-visible) img {scale:1.13;animation-play-state:paused}
-[data-world]:is(:hover,:focus-visible) span {color:var(--light);text-shadow:0 0 14px var(--light),0 0 6px black}
-@keyframes drift-world {to {transform:translateY(-3%) rotate(3deg)}}
-@media (prefers-reduced-motion:no-preference) {
-  [data-world] img {animation:drift-world 6s ease-in-out var(--delay) infinite alternate}
+.galactic-field {
+  height:clamp(540px,54cqw,760px);isolation:isolate;position:relative;overflow:hidden;
+  border-radius:12px;border:1px solid rgba(110,136,188,.18);
+  background:radial-gradient(ellipse at 50% 50%,#070a14 0%,#020308 58%,#000 100%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.92);
 }
-@container (max-width:680px) {
-  .galactic-field {height:auto;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:clamp(150px,36cqw,200px);padding:28px 0 68px}
-  .galactic-field [data-world] {position:relative;inset:auto;translate:none;place-self:center;width:clamp(59px,calc(var(--size) * 2.05),102px)}
-  [data-world]:nth-of-type(even) {margin-top:54px}
-  [data-world] span {max-width:45cqw}
-  .star-lanes {display:none}
-  .galactic-field::before {width:330%;left:-201%;height:95%;top:10%}
+.galaxy-bg-canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.galaxy-core-glow {
+  position:absolute;left:50%;top:49%;width:120px;height:120px;translate:-50% -50%;border-radius:50%;
+  pointer-events:none;z-index:1;
+  background:radial-gradient(circle,rgba(196,220,255,.32) 0%,rgba(116,136,224,.12) 34%,rgba(44,52,118,.04) 64%,transparent 100%);
+  filter:blur(4px);
+}
+.galaxy-orbits {position:absolute;inset:0;z-index:2}
+.galaxy-planet {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:72px;aspect-ratio:1;padding:0;border:0;border-radius:50%;
+  background:none;color:#fff;cursor:pointer;
+  transition:filter .25s ease,transform .25s ease;
+}
+.galaxy-planet .world-canvas {position:absolute;inset:-46%;width:192%;height:192%;pointer-events:none}
+.galaxy-planet .planet-halo {
+  position:absolute;inset:-18%;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,color-mix(in srgb,var(--light) 52%,transparent),transparent 70%);
+  transition:opacity .26s ease;
+}
+.galaxy-planet:not(.is-locked):is(:hover,:focus-visible,.is-selected) .planet-halo {opacity:1}
+.galaxy-planet:not(.is-locked):is(:hover,:focus-visible,.is-selected) {
+  filter:drop-shadow(0 0 18px var(--light));
+  transform:scale(1.12);
+}
+.galaxy-planet .planet-label {
+  position:absolute;top:calc(100% + 10px);left:50%;translate:-50% 0;
+  width:max-content;max-width:160px;text-align:center;
+  font:600 12.5px/1.2 Space,sans-serif;color:#f4f8ff;
+  text-shadow:0 1px 4px #000,0 0 10px #000;pointer-events:none;
+}
+.galaxy-planet .planet-label small {
+  display:block;margin-top:2px;font:500 8.5px/1 Plex,monospace;letter-spacing:.1em;color:#8e96a3;
+}
+.galaxy-planet:not(.is-locked):is(:hover,:focus-visible,.is-selected) .planet-label {
+  color:var(--light);text-shadow:0 0 12px var(--light),0 1px 4px #000;
+}
+.galaxy-planet.is-locked {cursor:not-allowed;filter:grayscale(1) brightness(.68)}
+.galaxy-planet.is-locked:hover .planet-label {color:#b8bec8}
+.galaxy-hint {
+  position:absolute;left:16px;right:16px;bottom:14px;margin:0;text-align:center;z-index:5;
+  font:500 9.5px/1.4 var(--mono);letter-spacing:.12em;color:rgba(168,188,224,.62);pointer-events:none;
+}
+.galaxy-inspector {
+  position:relative;margin:18px auto 0;z-index:20;
+  width:min(760px,100%);padding:20px 24px 18px;
+  border-radius:10px;border:1px solid color-mix(in srgb,var(--light) 65%,transparent);
+  background:linear-gradient(155deg,rgba(8,14,28,.95),rgba(3,5,12,.97));
+  box-shadow:0 20px 48px rgba(0,0,0,.78),0 0 28px color-mix(in srgb,var(--light) 22%,transparent);
+  backdrop-filter:blur(12px);color:#e6f0ff;
+}
+.galaxy-inspector[hidden] {display:none}
+.galaxy-close {
+  position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(180,204,240,.3);background:rgba(12,20,38,.7);color:#fff;font-size:18px;line-height:1;cursor:pointer;
+}
+.galaxy-inspector-eyebrow {font:500 9.5px/1.3 var(--mono);letter-spacing:.12em;color:var(--light);margin-bottom:5px}
+.galaxy-inspector h3 {margin:0 0 8px;font:600 22px/1.15 var(--display);color:#fff}
+.galaxy-inspector p {margin:0 0 12px;font:400 13.5px/1.55 var(--sans);color:#c8d8ee}
+.galaxy-tags {display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:14px;font:500 11px/1.2 var(--mono);color:var(--light)}
+.galaxy-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.galaxy-action-primary,.galaxy-action,.galaxy-resume {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 13px;border-radius:5px;font:500 12px/1 var(--mono);cursor:pointer;text-decoration:none;
+}
+.galaxy-action-primary {background:var(--light);color:#040812;border:1px solid var(--light)}
+.galaxy-action {background:rgba(18,28,48,.75);color:#e4f0ff;border:1px solid color-mix(in srgb,var(--light) 42%,transparent)}
+.galaxy-resume {background:transparent;color:#a8b8d2;border:1px solid rgba(148,168,200,.28);margin-left:auto}
+@container (max-width:640px) {
+  .galactic-field {height:clamp(460px,112cqw,560px)}
+  .galaxy-planet .planet-label {font-size:10px;max-width:110px}
+  .galaxy-inspector {padding:15px}
+  .galaxy-resume {margin-left:0}
 }
 
-/* Six illuminated plates */
-#certificate-collection {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1110px;gap:clamp(20px,2.6vw,42px);margin:38px auto 24px}
-.star-card {position:relative;display:flex;flex-direction:column;background:#080c18;isolation:isolate;border:1px solid color-mix(in srgb,var(--foil) 70%,#1e2139);border-radius:10px;box-shadow:0 18px 36px #02040c80;overflow:hidden;transition:transform .4s,box-shadow .4s}
-.star-card::before,.star-card::after {content:'';position:absolute;inset:6px;z-index:1;pointer-events:none;border-radius:5px}
-.star-card::before {border:1px solid color-mix(in srgb,var(--foil) 45%,transparent)}
-.star-card::after {inset:0;background:linear-gradient(118deg,transparent 30%,#c7ebff16 45%,#ffcefc30 50%,#e7db8112 54%,transparent 68%);translate:-115% 0}
-.star-card:hover,.star-card:focus-within {box-shadow:0 15px 40px -19px var(--foil)}
+/* Six illuminated cosmic plates with live procedural space art */
+#certificate-collection {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1240px;gap:clamp(20px,2.4vw,34px);margin:32px auto 24px}
+.star-card {
+  position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,rgba(12,16,38,.92),rgba(5,7,18,.96));
+  isolation:isolate;
+  border:1px solid color-mix(in srgb,var(--foil) 62%,transparent);
+  border-radius:12px;
+  box-shadow:0 18px 42px #01030acc,0 0 26px color-mix(in srgb,var(--foil) 18%,transparent),inset 0 1px color-mix(in srgb,var(--foil) 35%,transparent);
+  overflow:hidden;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;
+}
+.star-card::before,.star-card::after {content:'';position:absolute;inset:6px;z-index:2;pointer-events:none;border-radius:7px}
+.star-card::before {border:1px solid color-mix(in srgb,var(--foil-2,var(--foil)) 28%,transparent)}
+.star-card::after {inset:0;background:linear-gradient(118deg,transparent 28%,#c7ebff1c 44%,#ffcefc36 50%,#e7db811c 56%,transparent 70%);translate:-115% 0}
+.star-card:hover,.star-card:focus-within {
+  border-color:color-mix(in srgb,var(--foil) 92%,#fff);
+  box-shadow:0 22px 48px #01030ae6,0 0 38px color-mix(in srgb,var(--foil) 34%,transparent),0 0 14px color-mix(in srgb,var(--foil-2,var(--foil)) 28%,transparent);
+}
 @media (prefers-reduced-motion:no-preference) {
-  .star-card:hover {transform:translateY(-4px)}
+  .star-card:hover {transform:translateY(-5px)}
   .star-card:is(:hover,:focus-within)::after {translate:115% 0;transition:translate 1s}
 }
 .star-card button {background:none;border:0;padding:0;text-align:left}
-.star-card > button {position:relative;display:flex;flex-direction:column;flex:1;align-items:start;isolation:isolate;padding:0 8% 20px;color:white}
+.star-card > button {position:relative;display:flex;flex-direction:column;flex:1;align-items:start;isolation:isolate;padding:0 7.5% 18px;color:white;cursor:pointer}
 .star-card :focus-visible {outline:2px solid var(--foil);outline-offset:-9px}
-.star-card .card-painting {width:119.05%;margin:0 -9.525% -21%;aspect-ratio:1;background:url('/assets/artwork/credential-atlas.webp') var(--tile)/300% 200%;mask-image:linear-gradient(black 54%,#0009 71%,transparent 96%);z-index:-1}
-.plate-number {position:absolute;top:16px;left:18px;width:36px;text-align:center;color:#fff4d7;font:400 17px/38px Newsreader,serif;text-shadow:0 1px 4px #000}
-.plate-number::before {content:'';position:absolute;z-index:-1;inset:4px;rotate:45deg;background:#070d20bf;border:1px solid var(--foil)}
-.plate-issuer,.signal-label {font:400 12px/1.5 Plex,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--foil,#b3e3ff);text-shadow:0 1px 4px #040715}
-.plate-name {margin:9px 0 14px;font:400 clamp(25px,2.25vw,35px)/1.06 Newsreader,serif;letter-spacing:-.025em;text-wrap:balance}
-.star-card time {font:400 14px/1.45 Space,sans-serif;color:#c0c8df;margin-top:auto}
-.plate-actions {display:flex;justify-content:space-between;align-items:center;margin:0 8% 8px;border-top:1px solid #b6c7fe36}
-.plate-actions :is(button,a) {padding:15px 0;color:var(--foil);font:500 15px/1.4 Space,sans-serif}
-.plate-actions :is(button,a):hover {color:#fff;text-decoration:underline;text-underline-offset:4px}
+.star-card .card-painting {
+  position:relative;display:block;width:117.65%;margin:0 -8.825% -18%;aspect-ratio:1.24;
+  overflow:hidden;z-index:-1;background:#04060f;
+}
+.star-card .cosmic-plate-canvas {display:block;width:100%;height:100%;object-fit:cover}
+.plate-number {position:absolute;top:15px;left:16px;width:36px;text-align:center;color:#fff8e6;font:500 16px/38px Newsreader,serif;text-shadow:0 0 10px var(--foil),0 1px 4px #000}
+.plate-number::before {content:'';position:absolute;z-index:-1;inset:4px;rotate:45deg;background:#070d20d4;border:1px solid var(--foil);box-shadow:0 0 12px color-mix(in srgb,var(--foil) 45%,transparent)}
+.plate-issuer,.signal-label {font:500 11px/1.4 Plex,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--foil,#b3e3ff);text-shadow:0 0 10px color-mix(in srgb,var(--foil) 55%,transparent),0 1px 4px #040715}
+.plate-name {
+  margin:7px 0 12px;font:500 clamp(22px,2vw,30px)/1.08 Newsreader,serif;letter-spacing:-.02em;text-wrap:balance;
+  background:linear-gradient(120deg,#ffffff 20%,color-mix(in srgb,var(--foil) 85%,#fff) 65%,color-mix(in srgb,var(--foil-2,var(--foil)) 85%,#fff) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.star-card time {font:400 13px/1.45 Space,sans-serif;color:#c9d3ea;margin-top:auto}
+.plate-actions {display:flex;justify-content:space-between;align-items:center;margin:0 7.5% 8px;border-top:1px solid color-mix(in srgb,var(--foil) 28%,#ffffff1a)}
+.plate-actions :is(button,a) {padding:13px 0;color:var(--foil);font:500 13.5px/1.4 Space,sans-serif;cursor:pointer}
+.plate-actions :is(button,a):hover {color:#fff;text-decoration:underline;text-underline-offset:4px;text-shadow:0 0 10px var(--foil)}
 .plate-actions :focus-visible {outline-offset:1px}
 @media(max-width:990px){#certificate-collection {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:630px){#certificate-collection {grid-template-columns:1fr;max-width:380px;margin-top:24px}.plate-name {font-size:30px}.explorer-heading {gap:8px;margin-bottom:18px}}
+@media(max-width:630px){#certificate-collection {grid-template-columns:1fr;max-width:380px;margin-top:24px}.plate-name {font-size:26px}.explorer-heading {gap:8px;margin-bottom:18px}}
 

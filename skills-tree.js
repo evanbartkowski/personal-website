@@ -52,17 +52,12 @@ const evidence = {
 
 export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
   const {on,cleanup}=lifecycle;
-  const controls=node('div','tree-tools');
-  controls.innerHTML=`<button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Zoom in">+</button>
-    <button type="button" class="tree-reset">Reset view</button>`;
-  const [minus,plus,reset]=controls.children;
   const viewport=node('div','tree-window');
   viewport.setAttribute('role','group');
-  viewport.setAttribute('aria-label','Skills Tree. Use arrow keys between stars, plus and minus to zoom, Home to reset.');
+  viewport.setAttribute('aria-label','Skills Tree. Use arrow keys or click stars to inspect skills.');
   const sky=node('div','tree-sky');
   const note=node('div','sky-note');
   note.setAttribute('aria-live','polite');
-  // Outside the scaled sky so the label stays readable at every zoom level.
   const tip=node('div','skill-popover');
   tip.setAttribute('aria-hidden','true');
   tip.hidden=true;
@@ -91,7 +86,6 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
     tip.style.left=Math.max(5,Math.min(x+tw+18<w?x+13:x-tw-13,w-tw-5))+'px';
     tip.style.top=Math.max(5,Math.min(y>th+14?y-th-9:y+9,h-th-5))+'px';
   }
-  on(sky,'transitionend',e=>{if(e.target===sky)positionPreview()});
   const stars=[],groups=[];
   const svgTag=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
   const webLinks=svgTag('svg');
@@ -103,10 +97,15 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
     const field=node('div','constellation');
     field.style.setProperty('--tint',tint);
     const title=node('button','formation-name',name);
-    title.setAttribute('aria-label','Zoom to '+name);
+    title.type='button';
+    title.setAttribute('aria-label','Select '+name);
+    const minY=Math.min(...entries.map(e=>e[1]));
+    const meanX=entries.reduce((sum,e)=>sum+e[0],0)/entries.length;
+    title.style.left=Math.round(meanX)+'px';
+    title.style.top=Math.round(Math.max(6,minY-32))+'px';
     const lines=svgTag('svg');
     lines.setAttribute('aria-hidden','true');
-    const group={name,origin,field,title,short,catalog,items:[]};
+    const group={name,origin,field,title,short,catalog,meanX,minY,items:[]};
     groups.push(group);
     field.append(lines,title);
     sky.append(field);
@@ -125,19 +124,17 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
       const item={group,x,y,label,key,icon,button,caption,neighbors:new Set()};
       group.items.push(item);
       stars.push(item);
-      // Scrolling or moving the camera under a stationary cursor must not
-      // replace an intentional selection with a different star.
       button.onpointermove=e=>{
-        if(e.pointerType==='mouse'&&!pointers.size&&(e.movementX||e.movementY))display(item);
+        if(e.pointerType==='mouse'&&(e.movementX||e.movementY))display(item);
       };
-      button.onpointerenter=e=>{if(e.pointerType!=='touch'&&!pointers.size)showPreview(item)};
+      button.onpointerenter=e=>{if(e.pointerType!=='touch')showPreview(item)};
       button.onpointerleave=()=>{if(preview===item&&!button.matches(':focus-visible'))hidePreview()};
       button.onfocus=()=>{
-        if(button.matches(':focus-visible')&&!pointers.size){reveal(item,false);showPreview(item)}
+        if(button.matches(':focus-visible')){display(item);showPreview(item)}
       };
       button.onblur=()=>{if(preview===item)hidePreview()};
       button.onclick=e=>{
-        reveal(item,false);
+        display(item);
         if(e.pointerType==='touch')showPreview(item);
       };
       button.onkeydown=e=>{
@@ -166,9 +163,9 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
       lines.append(trace);
       route.slice(1).forEach((s,i)=>{s.neighbors.add(route[i]);route[i].neighbors.add(s)});
     }
-    title.onclick=()=>focusGroup(group);
+    title.onclick=()=>display(group.items[0]);
   });
-  host.replaceChildren(controls,viewport,note);
+  host.replaceChildren(viewport,note);
 
   let current;
   function display(item){
@@ -180,90 +177,83 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
     item.button.setAttribute('aria-pressed','true');
     const entry=item.group.catalog;
     const info=proof[item.key] || [entry.context,entry.sourceHref,entry.sourceLabel];
-    describe(note,item.group.name,item.label,info,item.icon);
+    // Omit constellation category title below the tree; it lives directly above each constellation.
+    describe(note,'',item.label,info,item.icon);
   }
-  function reveal(item,zoom){
-    display(item);
-    if(zoom)move(item.u,item.v,Math.max(1.45,scale));
-    else if(Math.abs(item.u-cx)*scale>w/2-10||Math.abs(item.v-cy)*scale>h/2-10)move(item.u,item.v,scale);
-  }
-  // Make the chosen skill visible even when its notes sit below a phone's fold.
   on(viewport,'click',e=>{
     if(e.isTrusted&&e.target.closest('.sky-star')&&innerWidth<=1000&&note.getBoundingClientRect().bottom>innerHeight){
       note.scrollIntoView({block:'nearest'});
     }
   });
-  function focusGroup(group){
-    const z=Math.min(w/420,h/274);
-    move(group.x+205,group.y+137,Math.max(fit,z));
-    display(group.items[0]);
-  }
 
-  // Lay out labels in screen pixels. Reserve each star and region title first,
-  // then try alternate positions for names near a neighbour or viewport edge.
-  const pointers=new Map();
+  // Always show skill labels in screen space with smart collision placement.
   let cx,cy,scale,fit,w,h,width,height;
   const metrics=document.createElement('canvas').getContext('2d');
   function measure(){
-    if(metrics)metrics.font='500 13px Space, sans-serif';
-    for(const s of stars)s.half=(metrics?.measureText(s.label).width??s.label.length*8)/2+5;
+    const compactLabel=w&&w<680;
+    if(metrics)metrics.font=(compactLabel?'500 9.5px Space, sans-serif':'500 10.5px Space, sans-serif');
+    for(const s of stars)s.half=(metrics?.measureText(s.label).width??s.label.length*5.8)/2+5;
   }
   measure();
   document.fonts.ready.then(()=>{if(lifecycle.active){measure();labels()}});
   const screenX=x=>w/2+(x-cx)*scale,screenY=y=>h/2+(y-cy)*scale;
   function labels(){
+    if(!w||!h)return;
+    const compactLabel=w<640;
     const occupied=[];
     const hits=([a,b,c,d])=>occupied.some(r=>a<r[2]&&c>r[0]&&b<r[3]&&d>r[1]);
     for(const g of groups){
-      const x=screenX(g.x+205),y=screenY(g.y+20);
-      const half=(scale<.56?g.short.length*4.1:g.name.length*5)+6;
-      occupied.push([x-half,y-13,x+half,y+13]);
+      const tx=screenX(g.x+g.meanX),ty=screenY(g.y+Math.max(6,g.minY-32));
+      const half=((compactLabel?g.short.length*4.6:g.name.length*4.9)+14);
+      occupied.push([tx-half,ty-14,tx+half,ty+14]);
     }
     for(const s of stars){
       const x=screenX(s.u),y=screenY(s.v);
-      occupied.push([x-11,y-11,x+11,y+11]);
+      occupied.push([x-9,y-9,x+9,y+9]);
     }
     for(const s of stars){
       const x=screenX(s.u),y=screenY(s.v),half=s.half;
-      let visible=false;
-      if(scale>=.62 && scale>fit+.01 && x>0&&x<w&&y>0&&y<h){
-        const center=Math.min(w-half,Math.max(half,x));
-        for(const [tx,ty] of [[center,y+25],[center,y-25],[x-half-14,y],[x+half+14,y]]){
-          const bounds=[tx-half,ty-10,tx+half,ty+10];
-          if(bounds[0]<0 || bounds[1]<0 || bounds[2]>w || bounds[3]>h || hits(bounds))continue;
-          occupied.push(bounds);
-          s.caption.style.left='calc(50% + '+(tx-x)+'px)';
-          s.caption.style.top='calc(50% + '+(ty-y)+'px)';
-          visible=true;
-          break;
-        }
+      const center=Math.min(w-half-2,Math.max(half+2,x));
+      let placed=false;
+      const candidates=[
+        [center,y+17],[center,y-17],[x+half+11,y],[x-half-11,y],
+        [center,y+29],[center,y-29],[x+half+11,y+12],[x-half-11,y-12],
+        [center,y+41],[center,y-41],
+      ];
+      for(const [tx,ty] of candidates){
+        const bounds=[tx-half,ty-8,tx+half,ty+8];
+        if(bounds[0]<2 || bounds[1]<2 || bounds[2]>w-2 || bounds[3]>h-2 || hits(bounds))continue;
+        occupied.push(bounds);
+        s.caption.style.left='calc(50% + '+(tx-x)+'px)';
+        s.caption.style.top='calc(50% + '+(ty-y)+'px)';
+        placed=true;
+        break;
       }
-      if(s.caption.hidden===visible)s.caption.hidden=!visible;
+      if(!placed){
+        // Fallback: still keep labels visible gently below the star rather than hiding them.
+        const fallbackX=Math.min(w-half-2,Math.max(half+2,x));
+        s.caption.style.left='calc(50% + '+(fallbackX-x)+'px)';
+        s.caption.style.top='calc(50% + 16px)';
+      }
+      s.caption.hidden=compactLabel&&!placed;
     }
   }
-  function move(x,y,z,instant=false){
-    hidePreview();
-    const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
-    const previous=scale;
-    scale=clamp(z,fit,3.6);
-    const extentX=Math.max(0,(width-w/scale)/2)+w*.14/scale;
-    const extentY=Math.max(0,(height-h/scale)/2)+h*.14/scale;
-    cx=width/2+clamp(x-width/2,-extentX,extentX);
-    cy=height/2+clamp(y-height/2,-extentY,extentY);
-    sky.classList.toggle('immediate',instant);
+  function layoutSky(){
+    fit=Math.min((w-16)/width,(h-20)/height);
+    scale=fit;
+    cx=width/2;
+    cy=height/2;
+    sky.classList.add('immediate');
     sky.style.transform='translate3d('+(w/2-cx*scale)+'px,'+(h/2-cy*scale)+'px,0) scale('+scale+')';
-    if(previous!==scale){
-      sky.style.setProperty('--inverse',1/scale);
-      sky.style.setProperty('--hit',Math.min(42,64*scale)+'px');
-      sky.style.setProperty('--dot',Math.min(6,2.2+4*scale)+'px');
-      for(const g of groups){
-        const text=scale<.56?g.short:g.name;
-        if(g.title.textContent!==text)g.title.textContent=text;
-      }
-      viewport.style.touchAction=scale<=fit?'pan-y':'none';
-      minus.disabled=scale<=fit;
-      plus.disabled=scale>=3.6;
+    sky.style.setProperty('--inverse',1/scale);
+    sky.style.setProperty('--hit',Math.max(26,Math.min(44,58*scale))+'px');
+    sky.style.setProperty('--dot',Math.max(4.4,Math.min(7.2,2.8+4.6*scale))+'px');
+    const compactTitle=w<640;
+    for(const g of groups){
+      const text=compactTitle?g.short:g.name;
+      if(g.title.textContent!==text)g.title.textContent=text;
     }
+    measure();
     labels();
   }
   function drawWeb(){
@@ -271,7 +261,6 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
     webLinks.style.width=width+'px';
     webLinks.style.height=height+'px';
     webLinks.replaceChildren();
-    // Delicate gossamer bridge lines weave adjacent constellations together.
     const bridges=[[0,1],[0,3],[1,2],[1,4],[2,5],[3,4],[4,5],[5,6],[3,7],[4,8],[5,8],[6,9],[7,8],[8,9]];
     for(const [a,b] of bridges){
       const ga=groups[a],gb=groups[b];
@@ -289,68 +278,21 @@ export function mountSkills(host, lifecycle, {node,star,describe,proof}) {
     w=viewport.clientWidth;h=viewport.clientHeight;
     if(!w||!h)return;
     const tall=w/h<1.12;
-    const tallOrigins = [[0,0],[375,20],[20,235],[380,250],[0,470],[375,485],[25,710],[375,745],[0,955],[380,975]];
-    width=tall?770:1365;height=tall?1215:725;
+    const wideOrigins=[[35,28],[405,46],[790,26],[10,285],[380,315],[745,270],[1030,260],[75,555],[475,565],[865,545]];
+    const tallOrigins=[[0,28],[385,48],[10,280],[385,295],[0,535],[385,550],[15,795],[385,815],[5,1055],[385,1075]];
+    width=tall?790:1430;height=tall?1345:835;
     groups.forEach((g,i)=>{
-      [g.x,g.y]=tall?tallOrigins[i]:g.origin;
+      [g.x,g.y]=tall?tallOrigins[i]:wideOrigins[i];
       g.field.style.transform='translate('+g.x+'px,'+g.y+'px)';
       for(const s of g.items){s.u=g.x+s.x;s.v=g.y+s.y}
     });
     drawWeb();
-    fit=Math.min((w-12)/width,(h-12)/height);
-    move(width/2,height/2,fit,true);
+    layoutSky();
   }
   const observer=new ResizeObserver(resize);
   observer.observe(viewport);
   cleanup(()=>observer.disconnect());
   resize();
   display(stars[0]);
-  function adjust(factor,x=w/2,y=h/2,dx=0,dy=0,instant=false){
-    const z=Math.min(3.6,Math.max(fit,scale*factor));
-    const offset=1/scale-1/z;
-    move(cx+(x-w/2)*offset-dx/scale,cy+(y-h/2)*offset-dy/scale,z,instant);
-  }
-  plus.onclick=()=>adjust(1.45);
-  minus.onclick=()=>adjust(1/1.45);
-  reset.onclick=()=>{move(width/2,height/2,fit)};
   on(document,'keydown',e=>{if(e.key==='Escape'&&preview)hidePreview()});
-  on(viewport,'keydown',e=>{
-    if(e.metaKey||e.ctrlKey)return;
-    if(e.key==='Home')reset.click();
-    else if(['+','='].includes(e.key))plus.click();
-    else if(e.key==='-')minus.click();
-    else return;
-    e.preventDefault();
-  });
-  // Leave ordinary wheel scrolling to the page.
-  on(viewport,'wheel',e=>{
-    if(!e.ctrlKey&&!e.metaKey)return;
-    e.preventDefault();
-    const rect=viewport.getBoundingClientRect();
-    adjust(Math.exp(-e.deltaY*.006),e.clientX-rect.left,e.clientY-rect.top,0,0,true);
-  },{passive:false});
-  let dragged=false;
-  function gesture(){
-    const [a,b=a]=pointers.values();
-    return [(a.x+b.x)/2,(a.y+b.y)/2,Math.hypot(a.x-b.x,a.y-b.y)];
-  }
-  on(viewport,'pointerdown',e=>{
-    if(e.button!==0||pointers.size>=2)return;
-    if(e.pointerType==='touch')hidePreview();
-    dragged=pointers.size>0;
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    e.target.setPointerCapture(e.pointerId);
-  });
-  on(viewport,'pointermove',e=>{
-    if(!pointers.has(e.pointerId))return;
-    const [x,y,span]=gesture();
-    if(!dragged&&Math.hypot(e.clientX-x,e.clientY-y)<4)return;
-    dragged=true;
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    const [u,v,length]=gesture(),rect=viewport.getBoundingClientRect();
-    adjust(span?length/span:1,u-rect.left,v-rect.top,u-x,v-y,true);
-  });
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])
-    on(viewport,name,e=>pointers.delete(e.pointerId));
-  on(viewport,'click',e=>{if(dragged&&e.detail)e.stopPropagation()},true);
 }

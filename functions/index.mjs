@@ -48,8 +48,8 @@ export const visitorAnalytics = onRequest({
   if(request.path==='/api/public-code'){
     if(request.method!=='GET')return response.status(405).end();
     const data=await getCode();
-    if(!data)return response.status(503).json({});
-    return response.set('Cache-Control','public, max-age=1800, s-maxage=14400').json(data);
+    if(!data)return response.status(503).set('X-Content-Type-Options','nosniff').json({});
+    return response.set({'Cache-Control':'public, max-age=1800, s-maxage=14400','X-Content-Type-Options':'nosniff'}).json(data);
   }
   if (!await visitorHandler(request,response)) response.status(404).json({error:'Visitor route not found.'});
 });

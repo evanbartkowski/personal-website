@@ -142,7 +142,6 @@ export function mountDysonFallback(container) {
       <linearGradient id="${id}-flame" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff5c2" stop-opacity=".9"/><stop offset=".4" stop-color="#ffd075" stop-opacity=".7"/><stop offset="1" stop-color="#e78d31" stop-opacity="0"/></linearGradient>
       <linearGradient id="${id}-flare"><stop stop-color="#ffdf88" stop-opacity="0"/><stop offset=".5" stop-color="#fff8d7"/><stop offset="1" stop-color="#ffdf88" stop-opacity="0"/></linearGradient>
     </defs>
-    <style>[data-sun-proximity]{transition:opacity .18s ease}@media(prefers-reduced-motion:reduce){[data-sun-proximity]{transition:none}}</style>
     <circle cx="320" cy="302" r="284" fill="url(#${id}-halo)"/><circle cx="320" cy="302" r="156" fill="url(#${id}-corona)"/>
     <circle data-sun-proximity cx="320" cy="302" r="172" fill="url(#${id}-corona)" opacity="0"/>
     ${faces.sort((a, b) => a.depth - b.depth).map(face => face.svg).join('')}

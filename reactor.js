@@ -95,11 +95,14 @@ export function mountReactor(container, { onStatus } = {}) {
     geometry.computeVertexNormals();
     return geometry;
   }
-  // Anodised sapphire with a narrow illuminated bevel. Reflections are
-  // evaluated in view space while the gold engravings rotate with the hull.
+  const enamelUniforms = [];
+  // Anodised crystalline armor with slowly shifting cool cosmic hues and a
+  // narrow illuminated bevel. Reflections are evaluated in view space.
   function enamel(width, index) {
+    const uTime = { value: 0 };
+    enamelUniforms.push(uTime);
     const finish = new THREE.ShaderMaterial({
-      uniforms: { halfWidth: { value: width / 2 }, band: { value: index } },
+      uniforms: { halfWidth: { value: width / 2 }, band: { value: index }, uTime },
       vertexShader: `
         varying vec3 local, n, eye;
         void main() {
@@ -111,7 +114,15 @@ export function mountReactor(container, { onStatus } = {}) {
         }`,
       fragmentShader: `
         varying vec3 local, n, eye;
-        uniform float halfWidth, band;
+        uniform float halfWidth, band, uTime;
+        vec3 coolShift(float phase) {
+          // Cycles gracefully across sapphire -> aurora cyan -> glacier teal -> indigo -> violet.
+          vec3 a = vec3(0.24, 0.44, 0.72);
+          vec3 b = vec3(0.22, 0.30, 0.28);
+          vec3 c = vec3(1.0, 1.0, 1.0);
+          vec3 d = vec3(0.62, 0.40, 0.14);
+          return clamp(a + b * cos(6.28318 * (c * phase + d)), 0.0, 1.0);
+        }
         void main() {
           vec3 N = normalize(n), V = normalize(eye);
           vec3 R = reflect(-V, N);
@@ -124,13 +135,15 @@ export function mountReactor(container, { onStatus } = {}) {
           float glint = pow(max(0.,dot(R,normalize(vec3(.4,-.85,.64)))),8.);
           float inlay = smoothstep(.91,.99,cos(az * 72.));
           float rail = 1. - smoothstep(.0,.085,abs(edge - .53));
-          vec3 pearl = vec3(.51,.84,1.);
-          vec3 metal = mix(vec3(.025,.065,.17),vec3(.15,.31,.48),.48+.48*R.y);
-          metal += vec3(.19,.29,.50)*fresnel + pearl*sweep*.72;
-          metal += vec3(1.,.75,.47)*glint*.85;
-          metal += (.12*inlay + rail * (.2+.13*sin(az*9.+band))) * pearl;
-          vec3 rim = mix(vec3(.97,.64,.29),pearl,mod(band,2.));
-          rim *= .60 + .36*sin(az*4.+band) + sweep + glint;
+          float wave = uTime * .055 + band * .16 + sin(az * 2. - uTime * .28) * .06;
+          vec3 pearl = mix(vec3(.45,.88,1.), coolShift(wave) * 1.45, .72);
+          vec3 deepTint = coolShift(wave + .12) * .42;
+          vec3 metal = mix(vec3(.025,.055,.15) + deepTint * .35, mix(vec3(.12,.27,.44), deepTint * 1.3, .55), .48+.48*R.y);
+          metal += mix(vec3(.18,.30,.56), pearl * .45, .5) * fresnel + pearl * sweep * .82;
+          metal += vec3(1.,.78,.54)*glint*.72;
+          metal += (.14*inlay + rail * (.24+.16*sin(az*9.+band-uTime*1.4))) * pearl;
+          vec3 rim = mix(vec3(.96,.68,.38), pearl, mod(band,2.) * .75 + .25 * (.5 + .5 * sin(uTime * .3 + band)));
+          rim *= .62 + .36*sin(az*4.+band+uTime*.45) + sweep + glint;
           gl_FragColor = vec4(mix(metal, rim+.2*metal, bevel), 1.);
         }`,
       toneMapped: false,
@@ -141,12 +154,14 @@ export function mountReactor(container, { onStatus } = {}) {
   const transform = new THREE.Object3D();
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const orbitals = [];
+  // Distinct non-colliding radii (gap 0.14 > beam depth 0.112) allow complex
+  // multi-axis gyroscopic precession without ever touching adjacent rings.
   const orbitalSpecs = [
-    { radius: 1.66, width: .33, rotation: [1.18,-.22,-.17], speed: .012 },
-    { radius: 1.80, width: .31, rotation: [.28,.94,.22], speed: -.009 },
-    { radius: 1.94, width: .34, rotation: [.90,.35,.86], speed: .007 },
-    { radius: 2.09, width: .29, rotation: [-.50,-.63,-.48], speed: -.006 },
-    { radius: 2.23, width: .28, rotation: [.35,-.40,.80], speed: .0045 },
+    { radius: 1.66, width: .33, rotation: [1.18,-.22,-.17], spinZ:  .145, preX:  .068, preY:  .092, ampX: .30, ampY: .36 },
+    { radius: 1.80, width: .31, rotation: [.28,.94,.22],    spinZ: -.118, preX: -.084, preY:  .061, ampX: .34, ampY: .28 },
+    { radius: 1.94, width: .34, rotation: [.90,.35,.86],    spinZ:  .096, preX:  .057, preY: -.079, ampX: .28, ampY: .38 },
+    { radius: 2.09, width: .29, rotation: [-.50,-.63,-.48], spinZ: -.082, preX: -.069, preY: -.054, ampX: .35, ampY: .30 },
+    { radius: 2.23, width: .28, rotation: [.35,-.40,.80],   spinZ:  .068, preX:  .049, preY:  .066, ampX: .25, ampY: .32 },
   ];
   const collectorSurface = material({ color: 0x629dca, emissive: 0x216fb0, emissiveIntensity: .75, metalness: .7, roughness: .24 });
   const collectorGlint = material({ color: 0xffefdc, emissive: 0x86eaff, emissiveIntensity: .45, metalness: .62, roughness: .3 });
@@ -207,7 +222,7 @@ export function mountReactor(container, { onStatus } = {}) {
     }
     ring.add(collectors, glints, inlays);
     lineSegments(seams, 0x80a9bb, .3, ring);
-    orbitals.push({ group: ring, mount, base: spec.rotation, speed: spec.speed });
+    orbitals.push({ group: ring, mount, base: spec.rotation, index: orbitalIndex, spec });
     collectorCount += cells * rows;
     inlayCount += cells * 2;
   }
@@ -435,6 +450,7 @@ export function mountReactor(container, { onStatus } = {}) {
     const vw = window.innerWidth || document.documentElement.clientWidth || 1000;
     return rect.bottom >= -80 && rect.top <= vh + 80 && rect.right >= -80 && rect.left <= vw + 80;
   }
+  const colorScratch = new THREE.Color();
   function frame(time) {
     animation = 0;
     if (disposed || lost) return;
@@ -445,19 +461,42 @@ export function mountReactor(container, { onStatus } = {}) {
     const delta = active && lastTime ? Math.min((timestamp - lastTime) / 1000, .06) : 0;
     lastTime = active ? timestamp : 0;
     elapsed += delta;
-    machine.rotation.set(.1 + dragY + pointerTiltY, dragX + elapsed * .012 + pointerTiltX, -.13);
-    machine.position.y = Math.sin(elapsed * .4) * .045;
+    machine.rotation.set(.1 + dragY + pointerTiltY, dragX + elapsed * .045 + pointerTiltX, -.13 + Math.sin(elapsed * .14) * .04);
+    machine.position.y = Math.sin(elapsed * .45) * .045;
     sunUniforms.uTime.value = elapsed;
     plasmaUniforms.uTime.value = elapsed;
-    sun.rotation.y = elapsed * .045;
-    prominences.rotation.z = elapsed * .035;
+    for (const u of enamelUniforms) u.value = elapsed;
+    sun.rotation.y = elapsed * .06;
+    prominences.rotation.z = elapsed * .048;
+
+    // Complex non-colliding multi-axis gyroscopic choreography for the five rings.
     for (const orbital of orbitals) {
-      orbital.group.rotation.z = elapsed * orbital.speed;
-      orbital.mount.rotation.y = orbital.base[1] + Math.sin(elapsed * .016) * .035;
+      const { spec, index } = orbital;
+      orbital.group.rotation.z = elapsed * spec.spinZ + Math.sin(elapsed * .11 + index * 1.2) * .12;
+      orbital.mount.rotation.x = orbital.base[0] + Math.sin(elapsed * spec.preX + index * 1.37) * spec.ampX;
+      orbital.mount.rotation.y = orbital.base[1] + Math.cos(elapsed * spec.preY + index * .93) * spec.ampY + elapsed * (index % 2 ? -.024 : .024);
+      orbital.mount.rotation.z = orbital.base[2] + Math.sin(elapsed * (spec.preX * .68) + index * 2.1) * .18;
     }
-    streams.rotation.z = elapsed * .063;
-    photons.rotation.y = -elapsed * .055;
-    collectorGlint.emissiveIntensity = .42 + Math.sin(elapsed * .5) * .06;
+
+    // Slow cool-spectrum color shift across the solar panels, inlays & traces
+    // (cyan -> teal -> sapphire -> indigo -> aurora violet -> cyan).
+    const hueCycle = .59 + .12 * Math.sin(elapsed * .24);
+    const traceHue = .55 + .14 * Math.sin(elapsed * .31 + 1.4);
+    collectorSurface.color.setHSL(hueCycle, .56, .58);
+    collectorSurface.emissive.setHSL(hueCycle - .03, .72, .38);
+    collectorSurface.emissiveIntensity = .82 + .18 * Math.sin(elapsed * .62);
+    trimMetal.emissive.setHSL(traceHue, .78, .56);
+    trimMetal.emissiveIntensity = .58 + .16 * Math.sin(elapsed * .54 + .8);
+    navigationLight.emissive.setHSL(traceHue, .88, .62);
+    navigationLight.emissiveIntensity = .95 + .22 * Math.sin(elapsed * 1.15);
+    colorScratch.setHSL(.60 + .11 * Math.cos(elapsed * .21), .62, .26);
+    hullInlay.emissive.copy(colorScratch);
+
+    streams.rotation.z = elapsed * .088;
+    streams.rotation.x = Math.sin(elapsed * .17) * .12;
+    photons.rotation.y = -elapsed * .072;
+    collectorGlint.emissive.setHSL(traceHue - .02, .75, .74);
+    collectorGlint.emissiveIntensity = .44 + Math.sin(elapsed * .7) * .10;
 
     updateSunGlow(delta, active);
     renderer.render(scene, camera);
@@ -480,7 +519,9 @@ export function mountReactor(container, { onStatus } = {}) {
     }
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.position.z = 10.05 * height / Math.min(width, Math.max(1, height - 72));
+    const panel = container.parentElement?.getBoundingClientRect() || cachedBounds;
+    const baseHeight = Math.max(1, panel.height);
+    camera.position.z = 10.05 * (baseHeight / Math.min(Math.max(1, panel.width), Math.max(1, baseHeight - 72))) * (height / baseHeight);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     inView = isElementInViewport();

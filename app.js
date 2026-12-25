@@ -51,10 +51,12 @@ for (const project of projectGrid && !projectGrid.querySelector('.project-card')
   const article = document.createElement('article');
   article.className = 'project-card reveal';
   article.dataset.category = project.group;
+  if (project.wip) article.dataset.wip = 'true';
   article.dataset.projectTheme = project.id;
+  const wipTape = project.wip ? '<span class="wip-tape wip-tape-a" aria-hidden="true"><span>WORK IN PROGRESS &middot; WORK IN PROGRESS &middot; WORK IN PROGRESS &middot; WORK IN PROGRESS</span></span><span class="wip-tape wip-tape-b" aria-hidden="true"><span>WORK IN PROGRESS &middot; WORK IN PROGRESS &middot; WORK IN PROGRESS &middot; WORK IN PROGRESS</span></span>' : '';
   article.innerHTML = `
     <button class="project-art-button${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" data-project="${project.id}" aria-label="Read the ${escapeHTML(project.title)} project dossier">
-      <img src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" loading="lazy" />
+      <img src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" loading="lazy" />${wipTape}
       <span class="project-art-meta" aria-hidden="true"><span>PROJECT ${project.number}</span>${project.wip ? '<span class="project-wip-pill">WORK IN PROGRESS</span>' : ''}</span><span class="project-open" aria-hidden="true">↗</span>
     </button>
     <div class="project-content"><div class="project-title-row"><h3><button data-project="${project.id}">${escapeHTML(project.title)}</button></h3><span class="project-category">${escapeHTML(project.category)}</span></div><p>${escapeHTML(project.description)}</p><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div></div>`;
@@ -66,9 +68,11 @@ function openProject(id) {
   const project = projects.find(item => item.id === id);
   if (!project || !projectDialog || !$('#project-dialog-content')) return;
   projectDialog.dataset.projectTheme = project.id;
+  if (project.wip) projectDialog.dataset.wip = 'true';
+  else delete projectDialog.dataset.wip;
   $('#project-dialog-content').innerHTML = `
-    <img class="project-dialog-art${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" />
-    <div class="project-dialog-body"><div class="dossier-line"><div class="eyebrow">${escapeHTML(project.category)}</div><a href="${escapeHTML(project.artwork)}" target="_blank" rel="noopener">Full ${project.imageType === 'screenshot' ? 'screenshot' : 'concept art'} ↗</a></div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><h3 class="dossier-story">Backstory</h3><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p>
+    <div class="project-dialog-art-wrap"><img class="project-dialog-art${project.imageType === 'screenshot' ? ' project-screenshot' : ''}" src="${escapeHTML(project.artwork)}" alt="${escapeHTML(project.imageAlt || project.title)}" width="${project.imageWidth || 1000}" height="${project.imageHeight || 650}" />${project.wip ? '<span class="wip-tape wip-tape-a" aria-hidden="true"><span>WORK IN PROGRESS &middot; WORK IN PROGRESS &middot; WORK IN PROGRESS</span></span>' : ''}</div>
+    <div class="project-dialog-body"><div class="dossier-line"><div class="eyebrow">${escapeHTML(project.category)}</div><a href="${escapeHTML(project.artwork)}" target="_blank" rel="noopener noreferrer">Full ${project.imageType === 'screenshot' ? 'screenshot' : 'concept art'} ↗</a></div><h2 id="project-dialog-title">${escapeHTML(project.title)}</h2>${project.wip ? '<div class="project-wip-banner mono"><span class="wip-pulse"></span> WORK IN PROGRESS · ACTIVE DEVELOPMENT</div>' : ''}<p class="project-dialog-short">${escapeHTML(project.short)}</p><h3 class="dossier-story">Backstory</h3><p class="project-dialog-description">${escapeHTML(project.description)}</p><div class="case-study-grid"><div><h3>THE CHALLENGE</h3><p>${escapeHTML(project.problem)}</p></div><div><h3>THE APPROACH</h3><p>${escapeHTML(project.approach)}</p></div></div><p class="project-dialog-description">${escapeHTML(project.detail)}</p>
       <section class="project-highlights"><h3>Technical highlights</h3>
         <ul>${project.highlights.map(item => '<li>' + escapeHTML(item) + '</li>').join('')}</ul>
       </section><div class="project-tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>${project.url ? `<a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" class="button button-primary">${escapeHTML(project.linkLabel)} <span aria-hidden="true">↗</span></a>` : `<p class="project-demo-note">${project.wip ? 'WORK IN PROGRESS · Currently in active prototype development.' : 'DEVELOPMENT PROJECT · Get in touch for a walkthrough.'}</p><a href="#contact" class="button button-secondary" data-close-project>Ask about this project <span aria-hidden="true">↗</span></a>`}</div>`;
@@ -311,7 +315,6 @@ async function openChat(question = '', sendImmediately = false) {
     sendChat(question);
   }
 }
-for (const button of $$('.chat-launch')) on(button, 'click', () => openChat());
 function appendChatMessage(role, message) {
   $('.chat-intro', chatMessages)?.remove();
   const entry = document.createElement('article');
@@ -592,23 +595,14 @@ function showTerminalStartMenu(introduction = false) {
 showTerminalStartMenu(true);
 function openTerminal() {
   closeMenu();
-  closeTerminalMenus();
   closeOtherDialogs(terminal);
   if (!terminal.open) terminal.showModal();
   if (!terminalOutput.childElementCount) showTerminalStartMenu(true);
   terminalInput.focus();
 }
 for (const button of $$('.terminal-launch, .terminal-shell-launch')) on(button, 'click', openTerminal);
-const terminalMenus = $$('.terminal-tools-menu');
-function closeTerminalMenus() {for (const menu of terminalMenus) menu.open = false;}
-for (const menu of terminalMenus) {
-  on(document, 'pointerdown', event => {if (!menu.contains(event.target)) menu.open = false;});
-  on(menu, 'keydown', event => {
-    if (event.key === 'Escape' && menu.open) {event.preventDefault();menu.open = false;menu.querySelector('summary').focus();}
-  });
-}
 const cyberChallenge = $$('.cyber-challenge-launch').length ? mountCyberChallenge({onComplete: () => recognize('ctf'), beforeOpen: dialog => {
-  closeMenu();closeTerminalMenus();closeOtherDialogs(dialog);
+  closeMenu();closeOtherDialogs(dialog);
 }}) : null;
 lifecycle.cleanup(() => cyberChallenge?.dispose());
 for (const button of $$('.cyber-challenge-launch')) on(button, 'click', () => cyberChallenge?.open());

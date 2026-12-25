@@ -55,22 +55,22 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
   if (lifecycle && !lifecycle.active) return;
 
   const chapters = Array.isArray(guide.chapters) ? guide.chapters : [];
-  const allTables = chapters.flatMap(ch => (ch.tables || []).map(t => ({ ...t, chapterNumber: ch.number, chapterTitle: ch.title })));
+  const glossary = Array.isArray(guide.glossary) ? guide.glossary : [];
   const quickReview = Array.isArray(guide.quickReview) ? guide.quickReview : [];
 
-  let mode = 'chapters'; // 'chapters' | 'tables' | 'review'
+  let mode = 'chapters'; // 'chapters' | 'vocab' | 'review'
   let activeChapterId = chapters[0]?.id || '';
 
   const shell = el('div', 'sg-shell sg-simple');
 
-  // Simple centered view switcher — no categories, search, bookmarks, or progress bars.
+  // Streamlined mode bar focused strictly on core exam bullets, vocab, and last-minute review.
   const modeBar = el('div', 'sg-mode-bar sg-simple-modes');
   modeBar.setAttribute('role', 'tablist');
   modeBar.setAttribute('aria-label', 'Study Guide Views');
 
   const modes = [
-    { id: 'chapters', label: 'Chapters' },
-    { id: 'tables', label: 'Comparison Tables' },
+    { id: 'chapters', label: 'Core Notes' },
+    { id: 'vocab', label: 'Key Vocab' },
     { id: 'review', label: 'Last-Minute Review' },
   ];
   const modeButtons = new Map();
@@ -126,13 +126,6 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
     card.id = `sg-topic-${topic.id}`;
     card.append(el('h3', 'sg-simple-topic-title', topic.title));
 
-    const addProse = (label, text) => {
-      if (!text) return;
-      const box = el('div', 'sg-prose-block');
-      box.append(el('h4', 'sg-edu-label', label), el('p', 'sg-edu-text', text));
-      card.append(box);
-    };
-
     const addList = (label, items, ordered = false) => {
       if (!Array.isArray(items) || !items.length) return;
       const box = el('div', 'sg-prose-block');
@@ -140,10 +133,14 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
       card.append(box);
     };
 
-    addProse('Overview', topic.definition);
-    addProse('How it works', topic.howItWorks);
-    addList('Setup steps', topic.steps, true);
-    addList('Exam takeaways', topic.examDistinctions);
+    // Keep study cards concise: crisp one-line summary + high-yield exam bullets & short steps.
+    if (topic.definition) {
+      const box = el('div', 'sg-prose-block');
+      box.append(el('h4', 'sg-edu-label', 'Key idea'), el('p', 'sg-edu-text', topic.definition));
+      card.append(box);
+    }
+    addList('Must-know exam points', topic.examDistinctions);
+    addList('Quick setup steps', topic.steps, true);
 
     return card;
   }
@@ -166,10 +163,6 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
       topicsGrid.append(buildTopicArticle(topic));
     }
     mainPane.append(topicsGrid);
-
-    if (Array.isArray(chapter.tables) && chapter.tables.length) {
-      for (const table of chapter.tables) mainPane.append(renderTable(table));
-    }
 
     if (Array.isArray(chapter.docs) && chapter.docs.length) {
       const docsCard = el('section', 'sg-docs-card');
@@ -239,20 +232,25 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
     mainPane.append(pager);
   }
 
-  function renderTablesView() {
+  function renderVocabView() {
     mainPane.replaceChildren();
     const head = el('header', 'sg-chapter-header sg-simple-header');
     head.append(
-      el('h3', 'sg-chapter-title', 'Comparison Tables'),
-      el('p', 'sg-chapter-summary', 'Key SC-401 distinctions side by side.'),
+      el('h3', 'sg-chapter-title', 'Key Exam Vocab'),
+      el('p', 'sg-chapter-summary', 'High-yield Microsoft Purview terms you will actually see on SC-401.'),
     );
     mainPane.append(head);
 
-    for (const table of allTables) {
-      const wrap = el('div', 'sg-table-group');
-      wrap.append(el('div', 'sg-table-chapter-ref', `Chapter ${table.chapterNumber} · ${table.chapterTitle}`), renderTable(table));
-      mainPane.append(wrap);
+    const grid = el('div', 'sg-glossary-grid');
+    for (const item of glossary) {
+      const card = el('section', 'sg-glossary-card');
+      const gHead = el('div', 'sg-glossary-head');
+      gHead.append(el('h4', '', item.term));
+      if (item.category) gHead.append(el('span', 'sg-glossary-tag', item.category));
+      card.append(gHead, el('p', '', item.definition));
+      grid.append(card);
     }
+    mainPane.append(grid);
   }
 
   function renderQuickReviewView() {
@@ -276,7 +274,7 @@ export async function mountStudyGuideReader(container, dataUrl, { lifecycle, onP
   function renderAll() {
     renderModeButtons();
     renderChapterStrip();
-    if (mode === 'tables') renderTablesView();
+    if (mode === 'vocab') renderVocabView();
     else if (mode === 'review') renderQuickReviewView();
     else renderChapterView();
   }
