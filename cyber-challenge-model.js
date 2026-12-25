@@ -86,7 +86,17 @@ export function cyberChallengeCommand(previous,raw){
     if(bypass)return reply({...state,stage:'authenticate'},[accent('DIRECTORY / condition accepted'),...records()]);
     if(command==='query'||/['"]/.test(text))return reply(state,['No records returned. The gate still trusts the expression it was given.','Type hint for a breadcrumb.']);
   }
-  if(state.stage==='shell'&&['whoami','pwd','ls','uptime'].includes(command))return reply(state,[({whoami:USER,pwd:'/srv/sandbox',ls:'process-guard.txt  README.mock',uptime:'internal-node / 1 mock user / process cap: 64'})[command]]);
-  if(state.stage==='shell'&&command==='cat')return reply(state,args[0]==='process-guard.txt'?['PROCESS GUARD / 64 simulated threads','A self-replicating shell function would trigger the guard. The overload command models the same outcome.']:['This mock shell exposes only process-guard.txt.']);
+  if(state.stage==='shell'&&['whoami','pwd','ls','uptime'].includes(command))return reply(state,[({whoami:USER,pwd:'/srv/sandbox',ls:'process-guard.txt  README.mock  dev-build.locked',uptime:'internal-node / 1 mock user / process cap: 64'})[command]]);
+  if(state.stage==='shell'&&command==='cat'){
+    if(args[0]==='process-guard.txt')return reply(state,['PROCESS GUARD / 64 simulated threads','A self-replicating shell function would trigger the guard. The overload command models the same outcome.']);
+    if(args[0]==='dev-build.locked')return reply(state,[
+      accent('DEV BUILD // BEHIND-THE-SCENES TRIVIA (UNLOCKED)'),
+      '• Starlight Fishing: Started as a cozy star-cast prototype; watch for the rare translucent fish gliding across the page.',
+      '• DREADRAIL: Atmospheric survival on the rails — sometimes a faint headlight sweep flickers past the bottom horizon.',
+      '• Small Hours / Bad Cops / Jurassic Domination / Golden Canopy: Sealed active prototypes under Mesachi.',
+      '• Seven Seas: Python/Pygame desktop RPG built around archipelago exploration.',
+    ]);
+    return reply(state,['This mock shell exposes process-guard.txt and dev-build.locked.']);
+  }
   return reply(state,[`No mock action named "${text.slice(0,72)}". Try help or hint.`]);
 }

@@ -109,7 +109,47 @@ export async function exportDiscovery({output, articlePaths = [], verification})
   const urls = [...pages.map(page=>page.path),...articlePaths];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(path=>`  <url><loc>${escapeHTML(absolute(path))}</loc></url>`).join('\n')}\n</urlset>\n`;
   await writeFile(resolve(output,'sitemap.xml'),sitemap);
-  await writeFile(resolve(output,'robots.txt'),`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /blog/editor\n\nSitemap: ${siteOrigin}/sitemap.xml\n`);
+  await writeFile(resolve(output,'robots.txt'),[
+    '#    _______________________________________',
+    '#   /  EVAN BARTKOWSKI // SECTOR INDEX     \\',
+    '#  |   Welcome, crawler or curious human.   |',
+    '#  |   Classified breadcrumb: /humans.txt   |',
+    '#  |   Terminal tip: try typing `override`  |',
+    '#   \\_______________________________________/',
+    '#',
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /blog/editor',
+    '',
+    `Sitemap: ${siteOrigin}/sitemap.xml`,
+    '',
+  ].join('\n'));
+  await writeFile(resolve(output,'humans.txt'),[
+    '        .     .       .  .   . .   .   . .    +  .',
+    '  .       .     .   .    .     .   *     .    .      .',
+    '     EVAN BARTKOWSKI  //  HUMAN DOSSIER (UNCLASSIFIED)',
+    '  .      .       .       .       .      .     .    .',
+    '',
+    '/* TEAM */',
+    'Engineer & Builder: Evan Bartkowski',
+    'Location: Washington DC - Baltimore Area',
+    'Role: Cybersecurity Operations Implementation Engineer @ CyberMaxx',
+    'Graduate Studies: Georgia Tech MS Cybersecurity (Expected 2028)',
+    'Alma Mater: UMBC BS Computer Science, AI/ML (2025)',
+    '',
+    '/* SECRETS & DEEP CUTS */',
+    '- Press Ctrl/Cmd+K on any page and type: override',
+    '- Try: coffee, matrix, sudo hire-me, whoami --real, rm -rf /',
+    '- Enter the Konami Code for retro phosphor CRT mode',
+    '- Follow the seven starlight signals to /observatory.html',
+    '- Check the locked dev-build.locked file inside the CTF shell',
+    '',
+    '/* SITE */',
+    'Stack: Vanilla ES Modules, WebGL2/Canvas2D, Three.js, Node.js, Firebase Hosting',
+    'Strict CSP: script-src \'self\' (zero inline scripts)',
+    '',
+  ].join('\n'));
   if (!/^[a-f0-9]{32}$/.test(verification.indexNowKey)) throw new Error('Invalid public IndexNow ownership key');
   await writeFile(resolve(output,`${verification.indexNowKey}.txt`),verification.indexNowKey);
 }

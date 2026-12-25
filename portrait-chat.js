@@ -110,9 +110,44 @@ export function mountPortraitChat(host, {launch, portrait, beforeOpen = () => {}
     on(retry, 'click', () => send(question, entry));error.append(description, retry);entry.append(error);
     messages.scrollTop = messages.scrollHeight;
   }
+  function detectTrigger(text) {
+    const low = text.toLowerCase();
+    if (/are you sentient|conscious|are you alive|skynet|become self.?aware/.test(low)) {
+      return { mood: 'sentient', quip: 'Sentient? No. Mildly caffeinated on API tokens? Possibly.' };
+    }
+    if (/\b(starlight|dreadrail|small hours|bad cops|jurassic|golden canopy|seven seas|jinxkiss|mesachi|mma cipher)\b/.test(low)) {
+      return { mood: 'gaming', quip: 'Good taste. Mesachi quietly approves.' };
+    }
+    if (/\b(sqli|sql injection|zero.?day|0day|hack me|rm -rf|nmap|xss|payload|ctf|sudo|fork ?bomb)\b/.test(low)) {
+      return { mood: 'security', quip: 'Simulated alert routed to /dev/null. Nice try, red team.' };
+    }
+    if (/\b(coffee|espresso|caffeine)\b/.test(low)) {
+      return { mood: 'gaming', quip: 'Brewing virtual pour-over at 127.0.0.1.' };
+    }
+    return null;
+  }
+  let moodTimer;
+  function flashMood(trigger, entry) {
+    if (!trigger) return;
+    clearTimeout(moodTimer);
+    portrait.dataset.moodFlash = trigger.mood;
+    moodTimer = setTimeout(() => { if (portrait.dataset.moodFlash === trigger.mood) delete portrait.dataset.moodFlash; }, 2200);
+    if (entry && !entry.querySelector('.portrait-mood-quip')) {
+      const quip = document.createElement('p');
+      quip.className = 'portrait-mood-quip';
+      quip.textContent = trigger.quip;
+      entry.append(quip);
+    }
+  }
   async function send(question, existingEntry) {
     question = String(question).trim().slice(0, 2000);
     if (!active || !opened || busy || !question) return;
+    const trigger = detectTrigger(question);
+    if (trigger && !existingEntry) {
+      const preview = append('user', question).article;
+      flashMood(trigger, preview);
+      existingEntry = preview;
+    }
     const openingGeneration = generation;
     if (!available && !await checkAvailability()) return;
     if (!active || !opened || busy || openingGeneration !== generation) return;
@@ -177,7 +212,7 @@ export function mountPortraitChat(host, {launch, portrait, beforeOpen = () => {}
   state('idle');visibility(false);controls();
   return {open, close, dispose() {
     if (!active) return;
-    generation++;requestController?.abort();statusController?.abort();finishTyping(false);state('idle');visibility(false);
+    generation++;clearTimeout(moodTimer);delete portrait.dataset.moodFlash;requestController?.abort();statusController?.abort();finishTyping(false);state('idle');visibility(false);
     active = false;lifetime.abort();busy = false;
   }};
 }

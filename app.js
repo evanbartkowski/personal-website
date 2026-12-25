@@ -5,7 +5,8 @@ import { createVirtualShell, VIRTUAL_SHELL_COMMANDS } from './virtual-shell.js';
 import { mountDysonFallback, mountDestinations } from './dyson-fallback.js';
 import { mountVisitorMap } from './visitor-map.js';
 import { mountPortraitChat } from './portrait-chat.js';
-import { mountTerminalVisuals } from './terminal-visuals.js';
+import { mountTerminalVisuals, playTerminalMatrix } from './terminal-visuals.js';
+import { toggleSecretTheme } from './secrets.js';
 import { mountTerminalArcade } from './terminal-game.js';
 import { terminalHelp } from './terminal-help.js';
 import { mountCyberChallenge } from './cyber-challenge.js';
@@ -684,6 +685,48 @@ on($('#terminal-form'), 'submit', event => {
   if (['play', 'game', 'flappy', 'pong'].includes(command)) {showTerminalGame(command === 'pong' ? 'pong' : argument === 'pong' ? 'pong' : 'flappy', command === 'game' && Boolean(terminalGame)); return;}
   if (command === 'quit') {exitTerminalGame(); return;}
   terminalGame?.pause();
+  // Playful secret CLI commands (intercepted before virtualShell so unit tests stay strict).
+  const normalizedRaw = raw.toLowerCase().replace(/\s+/g, ' ');
+  if (/^(?:sudo\s+)?rm\s+-[a-z]*r[a-z]*\s+\/(?:\*|$)/.test(normalizedRaw) || normalizedRaw === 'rm -rf /') {
+    terminalPrint('WARNING: deleting / ... kernel integrity check triggered.\nNice try. This portfolio is read-only — simulating panic recovery…', 'command-line');
+    if (!reducedMotion.matches) terminal.classList.add('terminal-panic');
+    later(() => {
+      terminal.classList.remove('terminal-panic');
+      terminalPrint('SYSTEM RESTORED · Nice try. Zero files harmed.');
+    }, reducedMotion.matches ? 400 : 1900);
+    return;
+  }
+  if (normalizedRaw === 'sudo hire-me' || normalizedRaw === 'sudo hire me') {
+    terminalPrint('[sudo] password for recruiter: ********\nACCESS GRANTED — Evan Bartkowski is open to connecting.');
+    terminalAction('Email Evan ↗', null, `mailto:${profile.email}`);
+    terminalAction('LinkedIn ↗', null, profile.linkedin);
+    terminalResume();
+    return;
+  }
+  if (normalizedRaw === 'whoami --real') {
+    terminalPrint('EVAN BARTKOWSKI // REAL DOSSIER\nCybersecurity Ops Implementation Engineer @ CyberMaxx\nMS Cybersecurity @ Georgia Tech (top 6, expected 2028) · BS CS AI/ML @ UMBC (R1, 2025)\nBuilder of Starlight Fishing, MMA Cipher, JinxKiss & Mesachi worlds.\nBased in the Washington DC–Baltimore Area.');
+    return;
+  }
+  if (command === 'coffee') {
+    const brews = ['Dark roast pour-over', 'Double espresso shot', 'Iced cold brew · zero latency', 'Late-night terminal blend'];
+    const pick = brews[Math.floor(Math.random() * brews.length)];
+    terminalPrint(`   ( (\n    ) )\n  ........\n  |      |]\n  \\      /\n   \`----'\nBrewed: ${pick}. HTTP 418: I am briefly a teapot.`);
+    return;
+  }
+  if (command === 'matrix') {
+    terminalPrint('Wake up, visitor… (digital rain active for 5s, Esc/close to stop)');
+    playTerminalMatrix(terminal, 5200);
+    return;
+  }
+  if (command === 'override') {
+    terminalPrint('OVERRIDE ACCEPTED // CLASSIFIED BREADCRUMBS\n• Enter the Konami Code (↑↑↓↓←→←→BA) or type `crt` for phosphor Pip-Boy mode.\n• Seven starlight signals converge at /observatory.html.\n• Read /humans.txt and /robots.txt for extra ASCII notes.\n• Beat the Cybersecurity Challenge (Hack me) and inspect `cat dev-build.locked` inside the shell.');
+    return;
+  }
+  if (command === 'crt' || command === 'pipboy') {
+    const onCrt = toggleSecretTheme();
+    terminalPrint(onCrt ? 'Phosphor CRT mode enabled. Type `crt` again to disable.' : 'CRT mode disabled. Restored deep space palette.');
+    return;
+  }
   if (terminalSections[command] && !argument) {navigateTo(terminalSections[command]); return;}
   const bareTopic = /^[a-z0-9_-]+(?:\.(?:md|txt))?$/i.test(argument);
   const publicTopic = bareTopic && (Object.hasOwn(terminalSections, normalizeTopic(argument)) || ['profile', 'resume', 'github', 'linkedin'].includes(normalizeTopic(argument)) || findProject(normalizeTopic(argument)));

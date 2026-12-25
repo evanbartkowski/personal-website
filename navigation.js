@@ -1,6 +1,8 @@
 import './visitor-tracking.js';
 import { mountPortfolioPage } from './app.js';
 import { mountSettings } from './settings.js';
+import { mountSecrets } from './secrets.js';
+import { mountLostSector } from './lost-sector.js';
 
 const PAGES = new Set(['/observatory.html', '/echo.html', '/', '/index.html', '/about.html', '/experience.html', '/credentials.html', '/projects.html', '/blog.html', '/blog', '/blog/', '/blog/editor', '/blog/editor/', '/blog/microsoft-information-security-administrator.html']);
 const normalizePath = path => /^\/blog(?:\/editor)?\/?$/.test(path) ? '/blog.html' : path === '/index.html' ? '/' : path;
@@ -42,6 +44,7 @@ async function mountCurrentPage(path = activePath, ticket = generation) {
   // Header actions work as soon as the new document is visible, including
   // while the guide or editor modules are still loading.
   const tools = mountPortfolioPage();
+  const lostCleanup = document.body.dataset.page === 'lost' ? mountLostSector(document.querySelector('#lost')) : null;
   activePage = tools;
   const section = path === '/blog.html' ? await import('./blog.js') :
     path === '/blog/microsoft-information-security-administrator.html' ? await import('./study-guide.js') : null;
@@ -49,7 +52,7 @@ async function mountCurrentPage(path = activePath, ticket = generation) {
   const page = section?.mountBlogPage?.() ?? section?.mountStudyGuidePage?.();
   activePage = {
     beforeLeave: page?.beforeLeave,
-    dispose() { page?.dispose(); tools.dispose(); },
+    dispose() { lostCleanup?.(); page?.dispose(); tools.dispose(); },
   };
   await Promise.all([tools.ready,page?.ready]);
 }
@@ -154,9 +157,15 @@ window.addEventListener('scroll', () => {
   positionFrame = requestAnimationFrame(() => {positionFrame = 0; if (!pending) rememberPosition();});
 }, {passive: true});
 setState('loading');
+mountSecrets();
 const initialTicket = generation;
 await mountCurrentPage(activePath, initialTicket);
 if (initialTicket === generation) {
+  if (new URLSearchParams(location.search).get('open') === 'ctf') {
+    const disclosure = document.querySelector('.home-hack-disclosure');
+    if (disclosure) disclosure.open = true;
+    document.querySelector('.cyber-challenge-launch')?.click();
+  }
   if(location.hash && !document.querySelector('dialog[open]')) restoreScroll(new URL(location.href));
   rememberPosition(); setState('idle');
   document.dispatchEvent(new CustomEvent('portfolio:pagechange', {detail: {path: activePath, url: location.href, navigationId}}));

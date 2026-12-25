@@ -13,12 +13,33 @@
   <a class="skip-link" href="#lost">Skip to content</a>
   <!-- shared:header -->
   <main id="lost" class="section-wrap">
-    <div>
-      <p class="lost-code">404 &nbsp; / &nbsp; Page not found</p>
+    <div class="lost-sector-card">
+      <p class="lost-code">404 &nbsp; / &nbsp; CORRUPTED SECTOR &middot; SSH LOST</p>
       <h1>Signal lost.</h1>
-      <p>This page has drifted out of range. It may have moved, or the link may be incomplete.</p>
-      <a class="button button-primary" href="/">Return home <span aria-hidden="true">→</span></a>
-      <nav aria-label="More destinations"><a href="/experience.html">Experience</a><a href="/projects.html">Projects</a><a href="/blog.html">Blog</a></nav>
+      <p>The requested sector drifted off the star chart. Run a quick diagnostic below, sync the 3 carrier relays, or drop straight back into the sandbox CTF.</p>
+      <div class="lost-console" aria-label="Lost SSH diagnostic terminal">
+        <div class="lost-console-bar"><span>ssh://evanbartkowski.com/sector-404</span><span>STATUS: QUARANTINED</span></div>
+        <div class="lost-console-log" role="log" aria-live="polite">
+          <p class="lost-warn">Connection to sector-404 closed by remote host.</p>
+          <p>Type "help" for diagnostics, or click the glowing relay below to relock carrier signal.</p>
+        </div>
+        <form class="lost-console-form" autocomplete="off">
+          <label for="lost-input">ssh-lost $</label>
+          <input id="lost-input" class="lost-console-input" type="text" maxlength="80" spellcheck="false" placeholder="help / scan / ctf / home" />
+        </form>
+      </div>
+      <div class="lost-relock" role="group" aria-label="Signal relock micro-game">
+        <span class="lost-relock-label lost-relock-status">Signal lock progress: 0/3 — click the pulsing relay.</span>
+        <button type="button" class="lost-node">RELAY 01</button>
+        <button type="button" class="lost-node">RELAY 02</button>
+        <button type="button" class="lost-node">RELAY 03</button>
+        <button type="button" class="lost-node">RELAY 04</button>
+      </div>
+      <div class="lost-actions">
+        <button type="button" class="button button-primary" data-lost-ctf>Jump into CTF <span aria-hidden="true">↗</span></button>
+        <a class="button button-secondary" href="/">Return home <span aria-hidden="true">→</span></a>
+      </div>
+      <nav class="lost-links" aria-label="More destinations"><a href="/experience.html">Experience</a><a href="/projects.html">Projects</a><a href="/credentials.html">Certifications</a><a href="/blog.html">Blog</a></nav>
     </div>
   </main>
   <!-- shared:tools -->

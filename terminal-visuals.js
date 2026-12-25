@@ -82,3 +82,44 @@ export function mountTerminalVisuals(dialog) {
     dialog.dataset.terminalSkyState = 'disposed'; canvas.remove();
   };
 }
+
+// Short, throttled (~22fps), reduced-motion-safe Matrix rain overlay inside the terminal dialog.
+export function playTerminalMatrix(dialog, durationMs = 5200) {
+  if (!dialog || !dialog.open) return;
+  const existing = dialog.querySelector('.terminal-matrix-overlay');
+  if (existing) existing.remove();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'terminal-matrix-overlay';
+  canvas.setAttribute('aria-hidden', 'true');
+  const w = Math.max(1, dialog.clientWidth), h = Math.max(1, dialog.clientHeight);
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  dialog.append(canvas);
+  const cols = Math.min(64, Math.max(12, Math.floor(w / 14)));
+  const drops = Array.from({ length: cols }, () => Math.floor(Math.random() * 20));
+  const glyphs = '01アイウエオカキクケコサシスセソEB★';
+  const started = performance.now();
+  let last = 0, raf = 0;
+  function tick(now) {
+    if (!dialog.open || document.hidden || now - started > durationMs) { canvas.remove(); return; }
+    if (now - last >= 45) {
+      last = now;
+      ctx.fillStyle = 'rgba(0, 8, 2, 0.16)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#5eff84';
+      ctx.font = '13px ui-monospace, SFMono-Regular, Menlo, monospace';
+      for (let i = 0; i < cols; i++) {
+        const ch = glyphs[(Math.random() * glyphs.length) | 0];
+        ctx.fillText(ch, i * 14, drops[i] * 14);
+        if (drops[i] * 14 > h && Math.random() > 0.96) drops[i] = 0;
+        else drops[i]++;
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  const cleanup = () => { cancelAnimationFrame(raf); canvas.remove(); };
+  dialog.addEventListener('close', cleanup, { once: true });
+  raf = requestAnimationFrame(tick);
+}
